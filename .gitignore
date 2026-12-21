@@ -1,0 +1,8 @@
+private/
+个人记录/
+学习回执/
+原始资料/
+.env
+.env.*
+.DS_Store
+Thumbs.db
