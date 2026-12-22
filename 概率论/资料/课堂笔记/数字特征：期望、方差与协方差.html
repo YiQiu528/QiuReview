@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<meta name="artifact-kind" content="doc">
+<title>数字特征：期望、方差与协方差</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:light dark;
+  --page-bg:#f4f6fb;
+  --card:#ffffff;
+  --card2:#f7f9fd;
+  --ink:#1c2333;
+  --ink2:#5b6478;
+  --line:#e3e8f3;
+  --accent:#2f5bea;
+  --accent-soft:#eaeffc;
+  --accent-line:#c4d2f7;
+  --warn:#d9541e;
+  --warn-soft:#fcede4;
+  --warn-line:#f0c9ae;
+  --serif:Georgia,"Times New Roman","STIX Two Text",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page-bg:#12151d;--card:#1a2030;--card2:#151a28;
+    --ink:#e8ebf2;--ink2:#96a0b6;--line:#2b3349;
+    --accent:#7d9bff;--accent-soft:#202942;--accent-line:#3a4a7d;
+    --warn:#ff9b64;--warn-soft:#3a2b1f;--warn-line:#5d422c;
+  }
+}
+html,body{background-color:var(--page-bg)}
+body{font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 60px}
+.hero{padding:36px 0 10px}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
+h1{font-size:clamp(25px,5.6vw,33px);line-height:1.28;margin:8px 0 10px;letter-spacing:.01em}
+.lede{color:var(--ink2);font-size:14.5px;max-width:640px}
+.part{display:flex;align-items:baseline;gap:12px;margin:46px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.pnum{font-family:var(--serif);font-weight:700;font-size:13px;letter-spacing:.14em;color:var(--accent)}
+.part h2{font-size:20px;letter-spacing:.02em}
+.pdesc{margin-left:auto;font-size:12.5px;color:var(--ink2)}
+@media(max-width:560px){.pdesc{display:none}}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;margin-bottom:16px}
+.mod h3{font-size:16.5px;margin:0 0 10px;font-weight:700}
+.mod h3::before{content:"";display:inline-block;width:4px;height:15px;border-radius:2px;background:var(--accent);margin-right:9px;vertical-align:-1px}
+.lead{color:var(--ink2);font-size:14px;margin:0 0 12px}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+b{font-weight:650}
+.small{font-size:13px;color:var(--ink2)}
+/* ---- math ---- */
+.math{font-family:var(--serif)}
+.math i,.mvar{font-style:italic}
+.math sup,.math sub{font-size:68%;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.92em}
+.frac .n{padding:0 4px;border-bottom:1.4px solid currentColor}
+.frac .d{padding:0 4px}
+.bigop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px}
+.bigop .t,.bigop .b{font-size:10.5px;line-height:1.3}
+.bigop .s{font-size:1.6em;line-height:1}
+.fx{overflow-x:auto}
+.formula{font-size:17px;white-space:nowrap;padding:2px 0}
+.hot .formula{font-size:19px}
+/* ---- blocks ---- */
+.fbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.fbox .flabel{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-bottom:6px}
+.hot{border:1.6px solid var(--accent);background:var(--accent-soft)}
+.grid2{display:grid;gap:12px}
+@media(min-width:660px){.grid2{grid-template-columns:1fr 1fr}}
+.fig{margin:12px 0 6px}
+.fig svg{width:100%;height:auto;display:block}
+figcaption,.cap{font-size:12.5px;color:var(--ink2);text-align:center;margin-top:8px}
+svg text{font-family:var(--sans)}
+.sv-txt{fill:var(--ink2)}.sv-val{fill:var(--ink);font-weight:600}
+.ax{stroke:var(--ink2);stroke-width:1.5}
+.grid-l{stroke:var(--line)}
+.bA{fill:var(--accent)}.bB{fill:var(--warn)}
+.posA{fill:var(--accent-soft)}.posB{fill:var(--warn-soft)}
+.curveA{stroke:var(--accent);fill:none}
+.dashW{stroke:var(--warn);stroke-width:2;stroke-dasharray:5 6;fill:none}
+.dashG{stroke:var(--ink2);stroke-width:1;stroke-dasharray:4 4;fill:none}
+/* tables */
+.twrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+.tbl tr th{background:var(--card2);font-weight:600}
+.tbl .hl{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.tbl.min{min-width:430px}
+/* chips & tips */
+.chip{display:inline-block;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);border-radius:999px;padding:3px 13px;font-size:13px;font-weight:600;margin:2px 6px 2px 0}
+.exam{display:inline-block;vertical-align:1px;border:1px solid var(--warn);color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:0 7px;font-size:11.5px;font-weight:700;line-height:19px;letter-spacing:.05em;white-space:nowrap}
+.tip{display:flex;gap:9px;align-items:flex-start;background:var(--warn-soft);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0 2px}
+.tip .exam{margin-top:2px;flex:none}
+.insight{background:var(--card2);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:13.5px;color:var(--ink2);margin:14px 0 2px}
+.insight b{color:var(--ink)}
+ul.pts{margin:4px 0 8px;padding:0;list-style:none}
+ul.pts li{position:relative;padding:0 0 7px 16px;font-size:14px}
+ul.pts li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+/* property list */
+.props{display:grid;gap:0 26px;margin:4px 0;padding:0;list-style:none}
+@media(min-width:680px){.props.two{grid-template-columns:1fr 1fr}}
+.props li{display:flex;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--line);align-items:flex-start}
+.props li:last-child{border-bottom:none}
+.pidx{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.pf{font-size:15.5px;margin-top:1px}
+.pn{font-size:13px;color:var(--ink2);margin-top:3px}
+/* roadmap */
+.rm{display:grid;gap:10px;margin-top:4px}
+@media(min-width:700px){.rm{grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch}}
+.rm-node{background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:12px 14px}
+.rm-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 8px;margin-bottom:7px}
+.rm-name{font-size:15.5px;font-weight:700}
+.rm-f{font-family:var(--serif);font-size:13.5px;margin:5px 0 4px;overflow-x:auto;white-space:nowrap}
+.rm-d{font-size:12.5px;color:var(--ink2)}
+.rm-arr{display:none;align-items:center;justify-content:center;color:var(--accent);font-size:18px;font-weight:700}
+@media(min-width:700px){.rm-arr{display:flex}.rm-arr .av{display:none}.rm-arr .ah{display:inline}}
+/* flow */
+.flow{margin:6px 0 2px}
+.fstep{position:relative;display:flex;gap:12px;padding:0 0 14px}
+.fstep::before{content:"";position:absolute;left:12px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.fstep:last-child{padding-bottom:0}
+.fstep:last-child::before{display:none}
+.fnum{flex:none;width:25px;height:25px;border-radius:50%;background:var(--accent);color:var(--page-bg);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ft{font-weight:650;font-size:14.5px}
+.fd{font-size:13.5px;color:var(--ink2);margin-top:2px}
+/* chain */
+.chain .carr{text-align:center;color:var(--accent);font-size:12.5px;font-weight:600;padding:4px 0}
+.dsteps{margin:6px 0 0;padding:0;list-style:none}
+.dsteps li{position:relative;padding:0 0 7px 18px;font-size:13.5px}
+.dsteps li::before{content:"";position:absolute;left:2px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+/* binomial diagram */
+.bin-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 4px}
+.bcell{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;text-align:center;font-size:14px}
+.bcell small{display:block;font-size:11px;color:var(--ink2);font-family:var(--sans)}
+.bplus{color:var(--ink2);font-size:15px}
+.bin-sum{text-align:center;font-size:16px;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.chips.left{justify-content:flex-start}
+h4.subh{font-size:14.5px;margin:18px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+h4.subh::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent);flex:none}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+<style id="repair-safety-conflicts-v1">@media(max-width:600px){body > main:nth-child(1){padding-left:0!important;padding-right:0!important}}</style></head>
+<body>
+<main class="wrap">
+
+<header class="hero">
+  <p class="kicker">概率论与数理统计 · 课堂笔记</p>
+  <h1>数字特征：期望、方差与协方差</h1>
+  <p class="lede">本讲以常规计算为主；按老师的要求，每讲到一个概念，都要记住它的计算公式。</p>
+</header>
+
+<figure class="mod" data-visual-id="chapter-roadmap" data-visual-title="本章主线：三种数字特征" data-visual-type="结构图" data-visual-relation="期望是基本定义，方差是一维函数的期望，协方差是二维函数的期望，全章都在算数学期望" data-visual-source="方差本质上也是一个数学期望；斜方差是2维随机变量的函数的数学期望，本质上都在计算数学期望">
+  <h3>本章主线</h3>
+  <p class="lead">数字特征刻画数据的集中趋势、离散程度，以及变量之间的关系：</p>
+  <div class="rm" data-grid="">
+    <div class="rm-node">
+      <span class="rm-tag">基本定义</span>
+      <div class="rm-name">数学期望 E(X)</div>
+      <div class="rm-f">取值 × 概率，求和 / 积分</div>
+      <div class="rm-d">集中趋势——平均水平</div>
+    </div>
+    <div class="rm-arr"><span class="av">↓</span><span class="ah">→</span></div>
+    <div class="rm-node">
+      <span class="rm-tag">一维函数的期望</span>
+      <div class="rm-name">方差 D(X)</div>
+      <div class="rm-f">D(X) = E[(X−E(X))²]</div>
+      <div class="rm-d">离散程度——波动大小</div>
+    </div>
+    <div class="rm-arr"><span class="av">↓</span><span class="ah">→</span></div>
+    <div class="rm-node">
+      <span class="rm-tag">二维函数的期望</span>
+      <div class="rm-name">协方差 Cov(X,Y)</div>
+      <div class="rm-f">E[(X−E(X))(Y−E(Y))]</div>
+      <div class="rm-d">两个变量如何联动</div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:12px">从期望到协方差，本质上算的都是数学期望；相关系数本讲未展开。</p>
+</figure>
+
+<div class="part"><span class="pnum">PART 01</span><h2>数学期望</h2><p class="pdesc">定义 · 结论 · 例题 · 性质</p></div>
+
+<section class="mod">
+  <h3>射手问题：为什么要看“平均”</h3>
+  <p class="lead">要比较甲、乙两名射手的水平，不能只盯某一环的概率，要看平均能命中多少环——数学期望由此引入。</p>
+  <figure class="fig" data-visual-id="shooter-distribution" data-visual-title="甲乙射手命中概率分布对比" data-visual-type="分组柱状图" data-visual-relation="甲的10环概率0.7高于乙的0.6，乙的9环概率0.35高于甲的0.2，单项分不出高低，需综合成平均情况" data-visual-source="甲八环0.1九环0.2十环0.7；乙十环0.6九环0.35">
+    <svg viewBox="0 0 640 290" role="img" aria-label="甲乙射手各环数命中概率分组柱状图">
+      <line x1="70" y1="198" x2="620" y2="198" class="grid-l"></line>
+      <line x1="70" y1="156" x2="620" y2="156" class="grid-l"></line>
+      <line x1="70" y1="114" x2="620" y2="114" class="grid-l"></line>
+      <line x1="70" y1="72" x2="620" y2="72" class="grid-l"></line>
+      <text x="62" y="202" text-anchor="end" font-size="11" class="sv-txt">0.2</text>
+      <text x="62" y="160" text-anchor="end" font-size="11" class="sv-txt">0.4</text>
+      <text x="62" y="118" text-anchor="end" font-size="11" class="sv-txt">0.6</text>
+      <text x="62" y="76" text-anchor="end" font-size="11" class="sv-txt">0.8</text>
+      <rect x="109" y="219" width="52" height="21" class="bA"></rect>
+      <rect x="284" y="198" width="52" height="42" class="bA"></rect>
+      <rect x="459" y="93" width="52" height="147" class="bA"></rect>
+      <rect x="344" y="167" width="52" height="73" class="bB"></rect>
+      <rect x="519" y="114" width="52" height="126" class="bB"></rect>
+      <rect x="169" y="218" width="52" height="22" rx="4" class="dashG"></rect>
+      <text x="135" y="212" text-anchor="middle" font-size="12" class="sv-val">0.1</text>
+      <text x="310" y="191" text-anchor="middle" font-size="12" class="sv-val">0.2</text>
+      <text x="485" y="86" text-anchor="middle" font-size="12" class="sv-val">0.7</text>
+      <text x="370" y="160" text-anchor="middle" font-size="12" class="sv-val">0.35</text>
+      <text x="545" y="107" text-anchor="middle" font-size="12" class="sv-val">0.6</text>
+      <text x="195" y="233" text-anchor="middle" font-size="10.5" class="sv-txt">未给出</text>
+      <line x1="60" y1="240" x2="620" y2="240" class="ax"></line>
+      <text x="165" y="264" text-anchor="middle" font-size="13" class="sv-txt">8环</text>
+      <text x="340" y="264" text-anchor="middle" font-size="13" class="sv-txt">9环</text>
+      <text x="515" y="264" text-anchor="middle" font-size="13" class="sv-txt">10环</text>
+      <rect x="486" y="28" width="14" height="14" class="bA"></rect>
+      <text x="506" y="40" font-size="12.5" class="sv-txt">甲</text>
+      <rect x="536" y="28" width="14" height="14" class="bB"></rect>
+      <text x="556" y="40" font-size="12.5" class="sv-txt">乙</text>
+    </svg>
+    <figcaption>甲：8环 0.1、9环 0.2、10环 0.7；乙：9环 0.35、10环 0.6</figcaption>
+  </figure>
+  <p>甲的 10 环概率 <b>0.7</b> 高于乙的 0.6，乙的 9 环概率 <b>0.35</b> 高于甲的 0.2——单看某一环分不出高下。比较水平要综合成<b>平均情况</b>，这个平均命中环数就是数学期望。</p>
+</section>
+
+<section class="mod">
+  <h3>数学期望的基本定义</h3>
+  <p class="lead">分离散、连续两种场合；共同思路是“取值 × 取该值的概率”，再求和或积分。</p>
+  <figure class="fig" data-visual-id="expectation-definitions" data-visual-title="离散与连续场合的期望定义" data-visual-type="公式对照" data-visual-relation="离散为取值乘概率的级数和，连续为取值乘密度的积分，均要求绝对收敛" data-visual-source="Xi×PI乘积的加和；X乘密度函数在-∞到+∞上的积分，绝对收敛才定义">
+    <div class="grid2" data-grid="">
+      <div class="fbox">
+        <div class="flabel">离散场合</div>
+        <p class="small">已知分布列 <span class="math">P(X=<i>x<sub>i</sub></i>)=<i>p<sub>i</sub></i></span>（<span class="math">i</span>=1,2,…，有限或可列）：</p>
+        <p class="fx"><span class="formula math"><i>E</i>(<i>X</i>) = <span class="bigop"><span class="t">∞</span><span class="s">∑</span><span class="b"><i>i</i>=1</span></span><i>x<sub>i</sub>p<sub>i</sub></i></span></p>
+        <p class="small">要求级数<b>绝对收敛</b>。</p>
+      </div>
+      <div class="fbox">
+        <div class="flabel">连续场合</div>
+        <p class="small">已知密度函数 <span class="math"><i>f</i>(<i>x</i>)</span>：</p>
+        <p class="fx"><span class="formula math"><i>E</i>(<i>X</i>) = ∫<sub>−∞</sub><sup>+∞</sup> <i>x</i> <i>f</i>(<i>x</i>) d<i>x</i></span></p>
+        <p class="small">要求积分绝对收敛（存在）。</p>
+      </div>
+    </div>
+  </figure>
+  <p>数学期望记作 <span class="math"><i>E</i>(<i>X</i>)</span>，也叫<b>均值</b>。老师强调：这两个定义是<b>全章最重要的基础</b>，后面的公式都从它们出发。</p>
+</section>
+
+<section class="mod">
+  <h3>两个热身结论</h3>
+  <p class="lead">最简单的离散与连续分布，先把期望算出来备用。</p>
+  <div class="grid2" data-grid="">
+    <figure class="fig" data-visual-id="bernoulli-distribution" data-visual-title="两点（0-1）分布列与期望" data-visual-type="分布表" data-visual-relation="X只取0和1，取1概率为p，期望为p" data-visual-source="0×1-p再加上1×p，数学期望就是p">
+      <div class="fbox">
+        <div class="flabel">0-1（两点）分布</div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th><span class="math"><i>x</i></span></th><th>0</th><th>1</th></tr></thead>
+          <tbody><tr><th><span class="math"><i>P</i></span></th><td><span class="math">1−<i>p</i></span></td><td><span class="math"><i>p</i></span></td></tr></tbody>
+        </table></div>
+        <p class="fx"><span class="formula math"><i>E</i>(<i>X</i>) = 0·(1−<i>p</i>) + 1·<i>p</i> = <b><i>p</i></b></span></p>
+      </div>
+      <figcaption>期望就是取 1 的概率 p；推二项分布时直接用</figcaption>
+    </figure>
+    <figure class="fig" data-visual-id="uniform-expectation" data-visual-title="均匀分布的期望落在区间中点" data-visual-type="数轴示意图" data-visual-relation="均匀密度在[a,b]上恒为1/(b−a)，均值落在区间中点(a+b)/2" data-visual-source="向区间AB上投点，平均下来就在AB中间，是(a+b)/2">
+      <div class="fbox">
+        <div class="flabel">均匀分布 U(a,b)</div>
+        <svg viewBox="0 0 640 160" role="img" aria-label="均匀分布密度与均值位于区间中点的数轴示意">
+          <rect x="120" y="58" width="400" height="14" rx="3" class="posA" style="stroke:var(--accent);stroke-width:1.5"></rect>
+          <text x="320" y="44" text-anchor="middle" font-size="12" class="sv-txt">密度 <tspan class="math" style="font-family:var(--serif)">f(x)=1/(b−a)</tspan>（常数）</text>
+          <line x1="60" y1="112" x2="580" y2="112" class="ax"></line>
+          <line x1="120" y1="106" x2="120" y2="118" class="ax"></line>
+          <line x1="520" y1="106" x2="520" y2="118" class="ax"></line>
+          <line x1="320" y1="58" x2="320" y2="126" class="dashW"></line>
+          <circle cx="320" cy="112" r="5.5" style="fill:var(--warn)"></circle>
+          <text x="120" y="142" text-anchor="middle" font-size="14" class="math" style="fill:var(--ink)"><tspan font-style="italic">a</tspan></text>
+          <text x="520" y="142" text-anchor="middle" font-size="14" class="math" style="fill:var(--ink)"><tspan font-style="italic">b</tspan></text>
+          <text x="320" y="152" text-anchor="middle" font-size="13.5" class="math" style="fill:var(--warn);font-weight:600">(a+b)/2</text>
+        </svg>
+        <p class="fx"><span class="formula math"><i>E</i>(<i>X</i>) = ∫<sub><i>a</i></sub><sup><i>b</i></sup> <i>x</i>·<span class="frac"><span class="n">1</span><span class="d"><i>b</i>−<i>a</i></span></span> d<i>x</i> = <span class="frac"><span class="n"><i>a</i>+<i>b</i></span><span class="d">2</span></span></span></p>
+      </div>
+      <figcaption>把点均匀撒在区间上，平均位置就在中点</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="mod">
+  <h3>例题：由分布函数求期望</h3>
+  <p class="lead">已知 <span class="math"><i>F</i>(<i>x</i>)</span>：x≤0 时为 0，0&lt;x≤4 时为 x/4，x&gt;4 时为 1。求 E(X)。</p>
+  <figure class="fig" data-visual-id="example-df-to-expectation" data-visual-title="分布函数求期望的三步流程" data-visual-type="步骤流程" data-visual-relation="分布函数求导得密度，代入期望定义积分得2" data-visual-source="已知分布函数求密度函数就对分布函数求导数，最后算下来等于2">
+    <div class="flow">
+      <div class="fstep"><span class="fnum">1</span><div><div class="ft">先求密度函数</div><div class="fd">题目给的是分布函数，求导得 <span class="math"><i>f</i>(<i>x</i>) = 1/4</span>（0&lt;x≤4），其余为 0。</div></div></div>
+      <div class="fstep"><span class="fnum">2</span><div><div class="ft">代入定义</div><div class="fd">非零区域 0~4：<span class="math"><i>E</i>(<i>X</i>) = ∫<sub>0</sub><sup>4</sup> <i>x</i>·<span class="frac"><span class="n">1</span><span class="d">4</span></span> d<i>x</i></span></div></div></div>
+      <div class="fstep"><span class="fnum">3</span><div><div class="ft">算积分</div><div class="fd">原函数 <span class="math"><i>x</i>²/8</span>，代入上下限，得 <b>E(X) = 2</b>。</div></div></div>
+    </div>
+  </figure>
+</section>
+
+<section class="mod">
+  <h3>期望的四条性质</h3>
+  <figure class="fig" data-visual-id="expectation-properties" data-visual-title="期望的四条基本性质" data-visual-type="性质对照" data-visual-relation="常数等于自身，线性可提，和可拆，乘积需独立条件" data-visual-source="C的期望等于C本身；AX+B等于A×X的期望加B；独立时乘积的期望等于期望的乘积">
+    <ul class="props two" data-grid="">
+      <li><span class="pidx">1</span><div><div class="pf math">E(C) = C</div><p class="pn">C 为常数：常数的期望就是它本身。</p></div></li>
+      <li><span class="pidx">2</span><div><div class="pf math">E(aX+b) = aE(X) + b</div><p class="pn">a、b 为常数：线性，常数可提出。</p></div></li>
+      <li><span class="pidx">3</span><div><div class="pf math">E(X+Y) = E(X) + E(Y)</div><p class="pn">和的期望等于期望的和。</p></div></li>
+      <li><span class="pidx">4</span><div><div class="pf math">E(XY) = E(X)·E(Y)</div><p class="pn">要求 X、Y <b>相互独立</b>。</p></div></li>
+    </ul>
+  </figure>
+  <div class="tip"><span class="exam">注意</span><span>第 4 条不是对任意两个随机变量都成立——使用前先确认独立。约定：下文 X 表示随机变量，a、b、c 表示常数。</span></div>
+</section>
+
+<div class="part"><span class="pnum">PART 02</span><h2>随机变量函数的期望</h2><p class="pdesc">一维与二维公式 · 典型例题</p></div>
+
+<section class="mod">
+  <h3>函数的期望：从一维到二维</h3>
+  <p class="lead">已知 X 的分布，把 g 直接当作“取值”代入期望公式，就能算 E[g(X)]。</p>
+  <figure class="fig" data-visual-id="function-expectation-formula" data-visual-title="函数期望公式：一维到二维" data-visual-type="公式演化链" data-visual-relation="离散把xi换成g(xi)，连续把x换成g(x)；二维双重求和或二重积分，g(X)=X时退化为基本定义" data-visual-source="把每一个xi带进来乘以pi再加和；连续换成GX乘密度函数积分；二维把XY接代入G再乘以PI接加和">
+    <div class="chain">
+      <div class="fbox"><div class="flabel">① 基本定义</div>
+        <p class="fx"><span class="formula math" style="font-size:15.5px">离散 <i>E</i>(<i>X</i>)=∑<i>x<sub>i</sub>p<sub>i</sub></i>　／　连续 ∫<i>x</i><i>f</i>(<i>x</i>)d<i>x</i></span></p>
+      </div>
+      <div class="carr">↓ 把取值 xᵢ 换成 g(xᵢ)</div>
+      <div class="fbox"><div class="flabel">② 一维函数 Y=g(X)</div>
+        <p class="fx"><span class="formula math" style="font-size:15.5px">离散 <i>E</i>[<i>g</i>(<i>X</i>)]=∑<i>g</i>(<i>x<sub>i</sub></i>)<i>p<sub>i</sub></i>　／　连续 ∫<i>g</i>(<i>x</i>)<i>f</i>(<i>x</i>)d<i>x</i></span></p>
+      </div>
+      <div class="carr">↓ 把 x 换成 (x, y)</div>
+      <div class="fbox"><div class="flabel">③ 二维函数 Z=G(X,Y)</div>
+        <p class="fx"><span class="formula math" style="font-size:15.5px">离散 <i>E</i>(<i>Z</i>)=∑<sub><i>i</i></sub>∑<sub><i>j</i></sub><i>g</i>(<i>x<sub>i</sub></i>,<i>y<sub>j</sub></i>)<i>p<sub>ij</sub></i>　／　连续 ∬<i>g</i>(<i>x</i>,<i>y</i>)<i>f</i>(<i>x</i>,<i>y</i>)d<i>x</i>d<i>y</i></span></p>
+      </div>
+    </div>
+  </figure>
+  <p>令 <span class="math"><i>g</i>(<i>X</i>)=<i>X</i></span>，就退化回基本定义；<span class="math"><i>Z</i>=<i>G</i>(<i>X</i>,<i>Y</i>)</span> 虽由二维变量生成，本身是一维随机变量。</p>
+</section>
+
+<section class="mod">
+  <h3>例题：三种典型计算</h3>
+
+  <h4 class="subh">连续 · X~U(0,2π)，求 E(sinX) 与 E(X²)</h4>
+  <p><span class="math"><i>E</i>(sin<i>X</i>) = ∫<sub>0</sub><sup>2π</sup> sin<i>x</i>·<span class="frac"><span class="n">1</span><span class="d">2π</span></span> d<i>x</i> = <b>0</b></span>——正负面积抵消：</p>
+  <figure class="fig" data-visual-id="example-sin-expectation" data-visual-title="E(sinX)=0 的正负抵消" data-visual-type="函数积分示意" data-visual-relation="sinx在0到2π上正负面积相等抵消，积分得0" data-visual-source="sinx乘2派分之一在0到2派上积分，算下来是0">
+    <svg viewBox="0 0 640 250" role="img" aria-label="sinx在0到2π上正负面积抵消的示意">
+      <path d="M70,120 C111,38 289,38 330,120 Z" class="posA"></path>
+      <path d="M330,120 C371,202 549,202 590,120 Z" class="posB"></path>
+      <path d="M70,120 C111,38 289,38 330,120 C371,202 549,202 590,120" class="curveA" style="stroke-width:3" stroke-linecap="round"></path>
+      <line x1="50" y1="120" x2="605" y2="120" class="ax"></line>
+      <line x1="70" y1="115" x2="70" y2="125" class="ax"></line>
+      <line x1="330" y1="115" x2="330" y2="125" class="ax"></line>
+      <line x1="590" y1="115" x2="590" y2="125" class="ax"></line>
+      <text x="185" y="88" text-anchor="middle" font-size="12.5" style="fill:var(--accent);font-weight:600">+面积</text>
+      <text x="455" y="172" text-anchor="middle" font-size="12.5" style="fill:var(--warn);font-weight:600">−面积</text>
+      <text x="70" y="145" text-anchor="middle" font-size="12" class="sv-txt">0</text>
+      <text x="330" y="145" text-anchor="middle" font-size="12" class="sv-txt">π</text>
+      <text x="590" y="145" text-anchor="middle" font-size="12" class="sv-txt">2π</text>
+    </svg>
+    <figcaption>sin x 在 0~2π 上正负面积相等，积分结果为 0</figcaption>
+  </figure>
+  <p class="small">E(X²) 同法：<span class="math">∫<sub>0</sub><sup>2π</sup> <i>x</i>²·<span class="frac"><span class="n">1</span><span class="d">2π</span></span> d<i>x</i> = <b>4π²/3</b></span>（原函数 x³/3，代入上下限算得）。</p>
+
+  <h4 class="subh">离散 · 求 E(2X²+1) <span class="exam">考点</span></h4>
+  <figure class="fig" data-visual-id="example-2x2-plus-1" data-visual-title="E(2X²+1) 的逐列计算" data-visual-type="计算表格" data-visual-relation="各取值代入2x²+1后乘对应概率，四项相加得5" data-visual-source="把每一个xi带到函数中再乘以相应概率，最后算下来等于5">
+    <div class="twrap">
+      <table class="tbl min">
+        <thead><tr><th><span class="math"><i>x</i></span></th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead>
+        <tbody>
+          <tr><th><span class="math"><i>p</i></span></th><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td></tr>
+          <tr><th><span class="math">2<i>x</i>²+1</span></th><td>3</td><td>1</td><td>3</td><td>9</td></tr>
+          <tr><th>函数值×概率</th><td>0.3</td><td>0.2</td><td>0.9</td><td>3.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+  <p>每个取值代入函数、乘对应概率再加总：<span class="math"><i>E</i>(2<i>X</i>²+1) = 0.3+0.2+0.9+3.6 = <b>5</b></span>。去年考过这类选择题。</p>
+
+  <h4 class="subh">二维 · 由联合分布列求 E(XY)</h4>
+  <figure class="fig" data-visual-id="example-xy-joint" data-visual-title="由联合分布列计算 E(XY)" data-visual-type="计算表格" data-visual-relation="非零概率仅四格，xy值−8、−1、1、8各乘1/4，加总为0" data-visual-source="把XY代入G再乘以PIJ加和，最后算下来是0">
+    <div class="twrap">
+      <table class="tbl">
+        <thead><tr><th>X＼Y</th><th>1</th><th>4</th></tr></thead>
+        <tbody>
+          <tr><th>−2</th><td>0</td><td class="hl">1/4</td></tr>
+          <tr><th>−1</th><td class="hl">1/4</td><td>0</td></tr>
+          <tr><th>1</th><td class="hl">1/4</td><td>0</td></tr>
+          <tr><th>2</th><td>0</td><td class="hl">1/4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+  <p>非零四项：<span class="math">(−8)(¼) + (−1)(¼) + (1)(¼) + (8)(¼) = 0</span>，故 <span class="math"><i>E</i>(<i>XY</i>) = <b>0</b></span>。考察的就是基本计算：逐格代入 <span class="math"><i>x<sub>i</sub>y<sub>j</sub></i></span>、乘 <span class="math"><i>p<sub>ij</sub></i></span>、加总。</p>
+</section>
+
+<div class="part"><span class="pnum">PART 03</span><h2>方差</h2><p class="pdesc">定义 · 公式 · 性质 · 标准化</p></div>
+
+<section class="mod">
+  <h3>方差：度量取值的波动</h3>
+  <p class="lead">取值集中在期望附近则方差小，取值分散则方差大。</p>
+  <figure class="fig" data-visual-id="variance-definition" data-visual-title="方差度量取值偏离中心的程度" data-visual-type="集中分散对比图" data-visual-relation="取值集中方差小、分散方差大；用平方代替绝对值再取期望" data-visual-source="如果X的取值比较集中在数学期望附近方差就比较小；用平方，绝对值计算不方便">
+    <svg viewBox="0 0 640 200" role="img" aria-label="取值集中方差小、取值分散方差大的对比示意">
+      <path d="M70,160 C112,160 136,58 170,58 C204,58 228,160 270,160 Z" class="posA" style="stroke:var(--accent);stroke-width:2.5"></path>
+      <path d="M350,160 C398,160 424,38 470,38 C516,38 542,160 590,160 Z" class="posA" style="stroke:var(--accent);stroke-width:2.5"></path>
+      <line x1="170" y1="58" x2="170" y2="160" class="dashW"></line>
+      <line x1="470" y1="38" x2="470" y2="160" class="dashW"></line>
+      <line x1="60" y1="160" x2="600" y2="160" class="ax"></line>
+      <text x="170" y="186" text-anchor="middle" font-size="12.5" class="sv-txt">取值集中，方差小</text>
+      <text x="470" y="186" text-anchor="middle" font-size="12.5" class="sv-txt">取值分散，方差大</text>
+    </svg>
+    <figcaption>虚线为数学期望的位置</figcaption>
+  </figure>
+  <div class="fbox">
+    <div class="flabel">定义</div>
+    <p class="fx"><span class="formula math"><i>D</i>(<i>X</i>) = <i>E</i>[(<i>X</i> − <i>E</i>(<i>X</i>))²]</span></p>
+    <p class="small">记作 D(X) 或 Var(X)；开方得标准差 <span class="math">σ(<i>X</i>) = <span class="rad"><i>D</i>(<i>X</i>)</span></span>。</p>
+  </div>
+  <ul class="pts">
+    <li>偏离程度本可用绝对值刻画，但绝对值计算不方便，改用<b>平方</b>。</li>
+    <li>E(X) 是确定的数，(X−E(X))² 仍是随机变量，所以再取一次期望——<b>方差本质是 X 的函数的数学期望</b>。</li>
+    <li>用途：统计推断（假设检验、参数估计）的基础；金融中衡量投资风险与收益波动；工业上做质量控制；机器学习中用于模型评估与特征选择。</li>
+  </ul>
+  <div class="insight"><b>提示：方差不是越小越好。</b>过高容易过拟合，过低可能欠拟合——目标是在拟合与泛化之间取得平衡。</div>
+</section>
+
+<section class="mod">
+  <h3>方差怎么算</h3>
+  <p class="lead">两条路：按定义展开，或用常用公式。</p>
+  <figure class="fig" data-visual-id="variance-compute-formula" data-visual-title="方差：定义式与常用公式" data-visual-type="公式对照" data-visual-relation="定义式按场合求和或积分，常用公式为平方的期望减期望的平方" data-visual-source="平方的期望减去期望的平方，考试算方差一般用这个就够了">
+    <div class="grid2" data-grid="">
+      <div class="fbox">
+        <div class="flabel">按定义</div>
+        <p class="fx"><span class="formula math" style="font-size:15px">离散 D(<i>X</i>)=∑(<i>x<sub>i</sub></i>−<i>EX</i>)²<i>p<sub>i</sub></i></span></p>
+        <p class="fx"><span class="formula math" style="font-size:15px">连续 D(<i>X</i>)=∫(<i>x</i>−<i>EX</i>)²<i>f</i>(<i>x</i>)d<i>x</i></span></p>
+        <p class="small">就是把 g(X)=(X−E(X))² 代入函数期望公式。</p>
+      </div>
+      <div class="fbox hot">
+        <div class="flabel">常用公式 · 考试推荐</div>
+        <p class="fx"><span class="formula math"><i>D</i>(<i>X</i>) = <i>E</i>(<i>X</i>²) − [<i>E</i>(<i>X</i>)]²</span></p>
+        <p class="small">只需算期望与平方的期望——“以后考试算方差，一般来说用这个就够了。”</p>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<section class="mod">
+  <h3>方差的性质</h3>
+  <figure class="fig" data-visual-id="variance-properties" data-visual-title="方差的四条基本性质" data-visual-type="性质对照" data-visual-relation="常数方差为0，常数提出要平方，和差含协方差项，独立时都取加号" data-visual-source="CX的方差等于C方乘DX；独立时X加减Y的方差都等于方差的和">
+    <ul class="props two" data-grid="">
+      <li><span class="pidx">1</span><div><div class="pf math">D(C) = 0</div><p class="pn">C 为常数：常数没有波动。</p></div></li>
+      <li><span class="pidx">2</span><div><div class="pf math">D(CX) = C²D(X)</div><p class="pn">常数提出要<b>平方</b>——与期望不同，这个公式以前考试总考。</p></div></li>
+      <li><span class="pidx">3</span><div><div class="pf math">D(X±Y) = D(X)+D(Y) ± 2Cov(X,Y)</div><p class="pn">对任意两个随机变量成立；交叉项就是协方差。</p></div></li>
+      <li><span class="pidx">4</span><div><div class="pf math">D(X±Y) = D(X)+D(Y)</div><p class="pn">X、Y 独立时：加或减<b>都是加号</b>。</p></div></li>
+    </ul>
+  </figure>
+  <div class="tip"><span class="exam">考点</span><span>独立场合每年考选择题，常放进具体分布中：题目给的是“差”时不要写减号——不管加还是减，波动性都是累加的。</span></div>
+</section>
+
+<section class="mod">
+  <h3>标准化变换</h3>
+  <p class="lead">设 E(X)=μ、D(X)=σ²&gt;0，令 X*=(X−μ)/σ，算它的期望与方差。</p>
+  <figure class="fig" data-visual-id="standardization-transform" data-visual-title="标准化变换的期望与方差" data-visual-type="推导与结论" data-visual-relation="X减均值除标准差后期望为0方差为1，即数据标准化的来源" data-visual-source="减去平均值再除以标准差，数学期望是0方差是1">
+    <div class="fbox">
+      <div class="flabel">推导</div>
+      <ul class="dsteps">
+        <li><b>期望：</b>用性质 3 提出常数 1/σ，<span class="math"><i>E</i>(<i>X</i>*) = [<i>E</i>(<i>X</i>)−μ]/σ = <b>0</b></span>。</li>
+        <li><b>方差：</b><span class="math"><i>D</i>(<i>X</i>*) = <i>E</i>(<i>X</i>*²) − 0² = <span class="frac"><span class="n">1</span><span class="d">σ²</span></span><i>E</i>[(<i>X</i>−μ)²] = <span class="frac"><span class="n">σ²</span><span class="d">σ²</span></span> = <b>1</b></span>。</li>
+      </ul>
+      <div class="chips left" style="margin-top:8px"><span class="chip math">E(X*) = 0</span><span class="chip math">D(X*) = 1</span></div>
+    </div>
+  </figure>
+  <p>减去均值、除以标准差后期望为 0、方差为 1——这就是<b>数据标准化</b>的来源；下一部分推正态分布时直接用这个结论。</p>
+</section>
+
+<div class="part"><span class="pnum">PART 04</span><h2>常见分布的期望与方差</h2><p class="pdesc">六类结论 · 三个推导</p></div>
+
+<section class="mod">
+  <h3>常见分布结论速查</h3>
+  <p class="lead">这些结论要求直接记住。</p>
+  <figure class="fig" data-visual-id="common-distributions-summary" data-visual-title="常见分布的期望与方差结论" data-visual-type="汇总表" data-visual-relation="六类常见分布的期望与方差：泊松期望方差同为λ，正态两参数即期望与方差" data-visual-source="均匀分布方差12分之；指数期望是倒数方差是倒数的平方；泊松期望方差都是λ">
+    <div class="twrap">
+      <table class="tbl min">
+        <thead><tr><th>分布</th><th>参数</th><th>E(X)</th><th>D(X)</th></tr></thead>
+        <tbody>
+          <tr><td>0-1（两点）</td><td><span class="math"><i>p</i></span></td><td><span class="math"><i>p</i></span></td><td><span class="math"><i>p</i>(1−<i>p</i>)</span></td></tr>
+          <tr><td>二项</td><td><span class="math"><i>n</i>, <i>p</i></span></td><td><span class="math"><i>np</i></span></td><td><span class="math"><i>np</i>(1−<i>p</i>)</span></td></tr>
+          <tr><td>泊松</td><td><span class="math">λ</span></td><td class="hl"><span class="math">λ</span></td><td class="hl"><span class="math">λ</span></td></tr>
+          <tr><td>均匀</td><td><span class="math"><i>a</i>, <i>b</i></span></td><td><span class="math">(<i>a</i>+<i>b</i>)/2</span></td><td><span class="math">(<i>b</i>−<i>a</i>)²/12</span></td></tr>
+          <tr><td>指数</td><td><span class="math">λ</span></td><td><span class="math">1/λ</span></td><td><span class="math">1/λ²</span></td></tr>
+          <tr><td>正态</td><td><span class="math">μ, σ²</span></td><td class="hl"><span class="math">μ</span></td><td class="hl"><span class="math">σ²</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+  <ul class="pts">
+    <li>记忆点：泊松的期望与方差<b>同为 λ</b>；正态的<b>两个参数就是期望与方差</b>。</li>
+    <li>均匀、指数按常用公式直接代入：均匀 <span class="math"><i>E</i>(<i>X</i>²)=({<i>a</i>²+<i>ab</i>+<i>b</i>²})/3 → D=({(<i>b</i>−<i>a</i>)²})/12</span>；指数 <span class="math"><i>E</i>(<i>X</i>²)=2/λ² → D=1/λ²</span>。</li>
+  </ul>
+</section>
+
+<section class="mod">
+  <h3>三个代表分布的推导要点</h3>
+  <p class="lead">泊松靠凑级数，二项靠拆成 0-1 变量，正态靠标准化。</p>
+
+  <figure class="fig fbox" data-visual-id="poisson-moment-trick" data-visual-title="泊松分布期望方差的推导要点" data-visual-type="推导流程" data-visual-relation="级数约分凑e的λ次方展开得E=λ；拆X²为X(X−1)+X得E(X²)=λ²+λ，方差同为λ" data-visual-source="K的阶乘约掉；平方的期望换成X×X-1再加上X的期望，方差也等于λ">
+    <div class="flabel">泊松分布 P(λ)</div>
+    <p class="fx"><span class="formula math" style="font-size:15px"><i>P</i>(<i>X</i>=<i>k</i>) = <span class="frac"><span class="n">λ<sup><i>k</i></sup></span><span class="d"><i>k</i>!</span></span>e<sup>−λ</sup>，<i>k</i>=0,1,2,…（如单位时间内到达次数，从 0 起）</span></p>
+    <ul class="dsteps">
+      <li><b>求 E(X)：</b><span class="math"><i>k</i>!</span> 约掉一个 k，剩下 <span class="math">λ<sup><i>k</i></sup>/(<i>k</i>−1)!</span>；凑出 <span class="math">e<sup>λ</sup></span> 的级数展开，得 <b>E(X)=λ</b>。</li>
+      <li><b>求 E(X²) 用拆项：</b><span class="math"><i>X</i>² = <i>X</i>(<i>X</i>−1) + <i>X</i></span>；<span class="math"><i>k</i>(<i>k</i>−1)</span> 与 <span class="math"><i>k</i>!</span> 约掉两个，得 E[X(X−1)]=λ²，故 <b>E(X²)=λ²+λ</b>。</li>
+      <li><b>求方差：</b><span class="math"><i>D</i>(<i>X</i>) = λ²+λ−λ² = <b>λ</b></span>。</li>
+    </ul>
+    <p class="small" style="margin-top:6px">级数部分也可用正则性得到：全部概率之和为 1，同样推出该级数等于 e 的 λ 次方。</p>
+  </figure>
+
+  <figure class="fig fbox" data-visual-id="binomial-decomposition" data-visual-title="二项分布的0-1分解" data-visual-type="分解示意" data-visual-relation="X为n个独立0-1(p)变量之和，用性质得E=np、D=np(1-p)" data-visual-source="每个Xi服从01分布，相互独立，和的期望等于期望的和，和的方差等于方差的和">
+    <div class="flabel">二项分布 B(n,p)</div>
+    <p class="small">n 次伯努利试验中 A 发生的次数 X 当作计数器：第 i 次试验 A 出现记 Xᵢ=1、不出现记 0，则每个 Xᵢ 都服从 0-1 分布：</p>
+    <div class="bin-row">
+      <span class="bcell"><span class="math"><i>X</i><sub>1</sub></span><small>0-1(p)</small></span>
+      <span class="bplus">+</span>
+      <span class="bcell"><span class="math"><i>X</i><sub>2</sub></span><small>0-1(p)</small></span>
+      <span class="bplus">⋯</span>
+      <span class="bcell"><span class="math"><i>X<sub>n</sub></i></span><small>0-1(p)</small></span>
+    </div>
+    <div class="carr">相互独立 → 用和的性质 ↓</div>
+    <div class="bin-sum math"><i>X</i> = <i>X</i><sub>1</sub> + <i>X</i><sub>2</sub> + ⋯ + <i>X<sub>n</sub></i> ∼ B(<i>n</i>, <i>p</i>)</div>
+    <div class="chips"><span class="chip math">E(X) = np</span><span class="chip math">D(X) = np(1−p)</span></div>
+    <p class="small" style="margin-top:8px">0-1 的方差前面算过：<span class="math"><i>p</i>−<i>p</i>²=<i>p</i>(1−<i>p</i>)</span>。用性质代替按定义硬算，简单得多。</p>
+  </figure>
+
+  <figure class="fig fbox" data-visual-id="normal-distribution-params" data-visual-title="正态分布的参数即期望与方差" data-visual-type="推导与结论" data-visual-relation="标准化变量Z~N(0,1)期望0方差1，X=μ+σZ还原得E=μ、D=σ²" data-visual-source="Z等于X减谬除以西格玛服从标准正态；X等于谬加上西格玛Z">
+    <div class="flabel">正态分布 N(μ,σ²)</div>
+    <ul class="dsteps">
+      <li>标准化：<span class="math"><i>Z</i> = (<i>X</i>−μ)/σ ∼ N(0,1)</span>；由标准化结论，E(Z)=0、D(Z)=1。</li>
+      <li>反解：<span class="math"><i>X</i> = μ + σ<i>Z</i></span>。</li>
+      <li>用性质：<span class="math"><i>E</i>(<i>X</i>) = μ + σ·0 = <b>μ</b></span>；<span class="math"><i>D</i>(<i>X</i>) = σ²<i>D</i>(<i>Z</i>) = <b>σ²</b></span>。</li>
+    </ul>
+  </figure>
+</section>
+
+<div class="part"><span class="pnum">PART 05</span><h2>协方差</h2><p class="pdesc">动机 · 公式 · 性质 · 练习</p></div>
+
+<section class="mod">
+  <h3>协方差：刻画变量间关系</h3>
+  <p class="lead">对二维 (X,Y)，除各自的期望与方差外，还要刻画 X 与 Y 的相互关系。</p>
+  <figure class="fig" data-visual-id="covariance-definition" data-visual-title="协方差的定义与计算公式" data-visual-type="公式对照" data-visual-relation="协方差为偏差乘积的期望，化简为乘积的期望减期望的乘积，独立时为0" data-visual-source="斜方差就是乘积的期望减去期望的乘积；X与Y相互独立时斜方差是0">
+    <div class="fbox">
+      <div class="flabel">从“独立”推出协方差</div>
+      <p class="small">把乘积展开、逐项取期望（E(X)、E(Y) 视为常数提出）：</p>
+      <p class="fx"><span class="formula math" style="font-size:15.5px"><i>E</i>[(<i>X</i>−<i>EX</i>)(<i>Y</i>−<i>EY</i>)] = <i>E</i>(<i>XY</i>) − <i>E</i>(<i>X</i>)·<i>E</i>(<i>Y</i>)</span></p>
+      <p class="small">X、Y <b>相互独立</b>时，由期望性质 4 它等于 <b>0</b>；不独立时差值不为 0——正好用它度量二者关系，这就是<b>协方差</b>。</p>
+    </div>
+    <div class="grid2" data-grid="">
+      <div class="fbox">
+        <div class="flabel">定义式</div>
+        <p class="fx"><span class="formula math" style="font-size:14.5px">Cov(<i>X</i>,<i>Y</i>)=<i>E</i>[(<i>X</i>−<i>EX</i>)(<i>Y</i>−<i>EY</i>)]</span></p>
+      </div>
+      <div class="fbox hot">
+        <div class="flabel">计算式 · 考试推荐</div>
+        <p class="fx"><span class="formula math" style="font-size:15.5px">Cov(<i>X</i>,<i>Y</i>)=<i>E</i>(<i>XY</i>)−<i>E</i>(<i>X</i>)<i>E</i>(<i>Y</i>)</span></p>
+      </div>
+    </div>
+  </figure>
+  <div class="tip"><span class="exam">考点</span><span>计算就用“乘积的期望减期望的乘积”——去年计算题第三题考的就是协方差。</span></div>
+  <p class="small" style="margin-top:12px">分场合写开：离散 <span class="math">∑∑(<i>x<sub>i</sub></i>−<i>EX</i>)(<i>y<sub>j</sub></i>−<i>EY</i>)<i>p<sub>ij</sub></i></span>；连续 <span class="math">∬(<i>x</i>−<i>EX</i>)(<i>y</i>−<i>EY</i>)<i>f</i>(<i>x</i>,<i>y</i>)d<i>x</i>d<i>y</i></span>——协方差就是二维随机变量函数的期望。</p>
+</section>
+
+<section class="mod">
+  <h3>协方差的性质</h3>
+  <figure class="fig" data-visual-id="covariance-properties" data-visual-title="协方差的六条基本性质" data-visual-type="性质对照" data-visual-relation="自身协方差是方差，可交换，常数可提出，与常数的协方差为0，独立时为0" data-visual-source="X与X的协方差等于X的方差；常数C与X的协方差等于0">
+    <ul class="props two" data-grid="">
+      <li><span class="pidx">1</span><div><div class="pf math">Cov(X,X) = D(X)</div><p class="pn">自己与自己的协方差就是方差。</p></div></li>
+      <li><span class="pidx">2</span><div><div class="pf math">Cov(X,Y) = Cov(Y,X)</div><p class="pn">对称。</p></div></li>
+      <li><span class="pidx">3</span><div><div class="pf math">Cov(aX,bY) = ab·Cov(X,Y)</div><p class="pn">a、b 为常数，可提出。</p></div></li>
+      <li><span class="pidx">4</span><div><div class="pf math">Cov(C,X) = 0</div><p class="pn">C 为常数：常数不受变量影响。</p></div></li>
+      <li><span class="pidx">5</span><div><div class="pf math">Cov(X₁+X₂,Y) = Cov(X₁,Y)+Cov(X₂,Y)</div><p class="pn">和的协方差可拆。</p></div></li>
+      <li><span class="pidx">6</span><div><div class="pf math">X,Y 独立 ⟹ Cov(X,Y)=0</div><p class="pn">与期望性质 4 呼应。</p></div></li>
+    </ul>
+  </figure>
+  <div class="insight">独立条件的结论一脉相承：E(XY)=E(X)E(Y) → 协方差为 0 → 和差的方差等于方差的和。用这些公式前，先检查<b>独立</b>。</div>
+</section>
+
+<section class="mod">
+  <h3>练习：由联合分布列求协方差</h3>
+  <p class="lead">题目已发到学习通；去年考的是连续场合，这道离散场合是该题型中最简单的。</p>
+  <figure class="fig" data-visual-id="covariance-practice-steps" data-visual-title="协方差练习的解题路线" data-visual-type="步骤流程" data-visual-relation="先求边缘分布，再求各期望，再求乘积的期望，最后代协方差公式" data-visual-source="先求边缘分布，求出边缘分布之后再求各自的期望，用乘积的期望减期望的乘积">
+    <div class="flow">
+      <div class="fstep"><span class="fnum">1</span><div><div class="ft">求边缘分布</div><div class="fd">联合分布列按行、按列加和，得到 X 与 Y 各自的分布列。</div></div></div>
+      <div class="fstep"><span class="fnum">2</span><div><div class="ft">求边缘期望</div><div class="fd">由各自的分布列算 E(X) 与 E(Y)。</div></div></div>
+      <div class="fstep"><span class="fnum">3</span><div><div class="ft">求乘积的期望</div><div class="fd">用二维随机变量函数的期望公式算 E(XY)。</div></div></div>
+      <div class="fstep"><span class="fnum">4</span><div><div class="ft">代公式</div><div class="fd"><span class="math">Cov(<i>X</i>,<i>Y</i>) = <i>E</i>(<i>XY</i>) − <i>E</i>(<i>X</i>)<i>E</i>(<i>Y</i>)</span>。</div></div></div>
+    </div>
+  </figure>
+</section>
+
+<section class="mod">
+  <h3>课后任务</h3>
+  <ul class="props" data-grid="">
+    <li><span class="pidx">1</span><div><div class="ft" style="font-weight:650;font-size:14.5px">整理笔记，发到学习通</div><p class="pn">内容：随机变量函数的期望（一维、二维）的定义、方差的计算公式、期望与方差的性质、常见分布的期望与方差；可用豆包等 AI 工具辅助梳理。</p></div></li>
+    <li><span class="pidx">2</span><div><div class="ft" style="font-weight:650;font-size:14.5px">完成协方差练习</div><p class="pn">题目在学习通上，按上一模块的路线做。</p></div></li>
+    <li><span class="pidx">3</span><div><div class="ft" style="font-weight:650;font-size:14.5px">练习签到</div><p class="pn">在学习通完成，尚未签到的同学补签。</p></div></li>
+  </ul>
+</section>
+
+</main>
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#f4f6fb"></rect>
+  <path d="M96,352 C176,352 192,144 256,144 C320,144 336,352 416,352 Z" fill="#d9e2fb"></path>
+  <path d="M96,352 C176,352 192,144 256,144 C320,144 336,352 416,352" fill="none" stroke="#2f5bea" stroke-width="10" stroke-linecap="round"></path>
+  <line x1="256" y1="150" x2="256" y2="352" stroke="#d9541e" stroke-width="8" stroke-dasharray="4 16" stroke-linecap="round"></line>
+  <circle cx="256" cy="144" r="15" fill="#d9541e"></circle>
+  <line x1="88" y1="352" x2="424" y2="352" stroke="#1c2333" stroke-width="9" stroke-linecap="round"></line>
+</svg></template>
+
+</body></html>

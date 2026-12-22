@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="substantive" name="content-status">
+<meta content="mixed" name="artifact-kind">
+<title>触发器核心与时序电路入门</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --page-bg:#f5f6fa; --surface:#ffffff; --surface-2:#eef0f7;
+  --text:#20242f; --muted:#66708a; --accent:#4f46e5; --accent-soft:#e9e9fc;
+  --border:#e3e6ef; --on-accent:#ffffff;
+  --c-keep:#64748b; --c-rst:#2563eb; --c-set:#059669; --c-tog:#b45309;
+  --warn-bg:#faf1df; --warn-bd:#d97706;
+  --wave-j:#6366f1; --wave-k:#0891b2;
+  --radius:12px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page-bg:#0f1218; --surface:#171b26; --surface-2:#1e2331;
+  --text:#e7e9f2; --muted:#98a0b8; --accent:#8f96ff; --accent-soft:#242a45;
+  --border:#2a3042; --on-accent:#111527;
+  --c-keep:#94a3b8; --c-rst:#60a5fa; --c-set:#34d399; --c-tog:#fbbf24;
+  --warn-bg:#2b2517; --warn-bd:#fbbf24;
+  --wave-j:#8f96ff; --wave-k:#22d3ee;
+}}
+html,body{background:var(--page-bg)}
+body{margin:0;font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px}
+.hero{padding:34px 0 24px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--accent-soft),var(--page-bg))}
+.crumb{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.crumb .dot{width:9px;height:9px;border-radius:2px;background:var(--accent);display:inline-block}
+.chip{border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:11.5px;background:var(--surface);font-weight:500}
+h1{font-size:clamp(24px,5.4vw,30px);margin:12px 0 8px;letter-spacing:.01em;line-height:1.3}
+.lede{font-size:14.5px;color:var(--muted);line-height:1.75;margin:0;max-width:660px}
+.verdict{margin-top:16px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:11px 15px;font-size:14px;font-weight:600;color:var(--accent);line-height:1.6}
+main{padding-bottom:56px}
+.part{margin-top:32px}
+.part-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.part-tag{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+.part-head h2{font-size:19px;margin:0}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;margin-top:14px}
+h3{font-size:16px;margin:0;line-height:1.5}
+.mod p{font-size:14.5px;line-height:1.8;margin:10px 0 0}
+.kw{color:var(--accent);font-weight:600}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);padding:1px 6px;border-radius:6px;white-space:nowrap}
+sup{font-size:.7em} sub{font-size:.7em}
+.bar{text-decoration:overline}
+figure.fig{margin:14px 0 0}
+figure.fig>svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto}
+svg text{font-family:var(--font)}
+.sm{font-size:10.5px;fill:var(--muted)}
+.tt{font-size:13px;font-weight:700;fill:var(--text);text-anchor:middle}
+.tl{font-size:12px;font-weight:600;fill:var(--text);text-anchor:middle}
+.tsm2{font-size:10px;fill:var(--muted)}
+.tmain{font-size:13px;font-weight:600;fill:var(--text);text-anchor:middle}
+.tsub{font-size:10.5px;fill:var(--muted);text-anchor:middle}
+.tgood{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+.tbad{font-size:13px;font-weight:600;fill:var(--muted);text-anchor:middle}
+.nbox{fill:var(--surface-2);stroke:var(--border);stroke-width:1.2}
+.nbox.good{fill:var(--accent-soft);stroke:var(--accent)}
+.arc{fill:none;stroke:var(--accent);stroke-width:1.8}
+.st{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.6}
+.stt{font-size:16px;font-weight:700;fill:var(--text);text-anchor:middle}
+.wire{fill:none;stroke:var(--muted);stroke-width:1.4;opacity:.6}
+.wired{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 4;opacity:.75}
+.wire2{fill:none;stroke:var(--muted);stroke-width:1.6}
+.cond{font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:center;vertical-align:middle}
+thead th{background:var(--surface-2);font-weight:600;font-size:12.5px}
+tr.hl td{background:var(--accent-soft)}
+td.ffname{font-weight:700}
+.cheat{min-width:600px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+.badge.req{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.duo{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px}
+.duo>div{flex:1 1 250px;min-width:0}
+.duo-fig svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.eqbig{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 12px;font-size:16.5px;font-weight:600}
+.eqbig code{font-size:inherit;background:none;border:none;padding:0;white-space:normal}
+.motto{margin-top:10px;font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:8px 12px;text-align:center;line-height:1.6}
+.insight{margin-top:12px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 9px 9px 0;padding:10px 14px;font-size:13.5px;line-height:1.7}
+.insight b{color:var(--accent);margin-right:6px}
+.warn{margin-top:12px;background:var(--warn-bg);border-left:3px solid var(--warn-bd);border-radius:0 9px 9px 0;padding:10px 14px;font-size:13.5px;line-height:1.7}
+.lab{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:14px}
+.lab-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lab-q{display:flex;align-items:center;gap:10px}
+.lab-qlabel{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+#labQ{font-size:32px;font-weight:700;color:var(--accent);line-height:1;min-width:20px}
+.lab-meta{display:flex;align-items:center;gap:8px}
+.lab-hint{font-size:12px;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:var(--surface-2)}
+.pill.keep{color:var(--c-keep);border-color:var(--c-keep);background:transparent}
+.pill.rst{color:var(--c-rst);border-color:var(--c-rst);background:transparent}
+.pill.set{color:var(--c-set);border-color:var(--c-set);background:transparent}
+.pill.tog{color:var(--c-tog);border-color:var(--c-tog);background:transparent}
+.lab-sw,.lab-btns{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.sw{font-size:14px;padding:8px 16px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;font-family:var(--font)}
+.sw.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn{font-size:13.5px;padding:8px 14px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:600;font-family:var(--font)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:disabled{opacity:.45;cursor:default}
+.lab-scroll{margin-top:12px;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:4px 2px}
+.lab-scroll svg{display:block;min-width:496px;width:100%;height:auto}
+#labSvg .beat{stroke:var(--border);stroke-dasharray:3 3}
+#labSvg .wcp{fill:none;stroke:var(--muted);stroke-width:1.6}
+#labSvg .wj{fill:none;stroke:var(--wave-j);stroke-width:1.8}
+#labSvg .wk{fill:none;stroke:var(--wave-k);stroke-width:1.8}
+#labSvg .wq{fill:none;stroke:var(--accent);stroke-width:2.4}
+.dot.keep{fill:var(--c-keep)} .dot.rst{fill:var(--c-rst)} .dot.set{fill:var(--c-set)} .dot.tog{fill:var(--c-tog)}
+.lab-log{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.7}
+.lab-log b{font-weight:700}
+.l-set{color:var(--c-set)} .l-rst{color:var(--c-rst)} .l-tog{color:var(--c-tog)} .l-keep{color:var(--c-keep)}
+.flow{list-style:none;margin:12px 0 0;padding:0}
+.flow li{display:flex;gap:12px;padding:9px 0;border-top:1px dashed var(--border)}
+.flow li:first-child{border-top:none;padding-top:2px}
+.fno{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;margin-top:2px}
+.flow b{font-size:14.5px}
+.flow span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+.conv{overflow-x:auto}
+.conv-row{display:flex;align-items:center;gap:9px;min-width:560px;padding:7px 0}
+.conv-in,.conv-out{border:1.5px dashed var(--muted);border-radius:9px;padding:8px 12px;font-size:13px;text-align:center;color:var(--text);flex:none;line-height:1.5}
+.conv-out b{color:var(--accent)}
+.conv-logic{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:9px;padding:8px 12px;font-size:13.5px;font-weight:600;color:var(--accent);text-align:center;flex:none;line-height:1.5}
+.conv-logic small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+.conv-ff{background:var(--accent);color:var(--on-accent);border-radius:9px;padding:11px 14px;font-size:13.5px;font-weight:700;flex:none}
+.conv-arr{color:var(--muted);flex:none;font-size:15px}
+.eqboard{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.eq-step{display:flex;gap:12px;align-items:flex-start}
+.eq-no{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;margin-top:2px}
+.eq-step code{display:inline-block;margin-top:3px}
+.eq-note{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+.fig-note{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+<style>
+html{background-color:var(--page-bg)}
+body{background-color:var(--page-bg);padding-bottom:28px}
+@media (max-width:600px){
+  body > main{width:100% !important;max-width:100% !important;margin-inline:auto !important;padding-left:18px !important;padding-right:18px !important}
+}
+</style></head>
+<body>
+<header class="hero">
+<div class="wrap">
+<div class="crumb"><span class="dot"></span>数字电路 · 课堂整理<span class="chip">第 5 章收尾 → 第 6 章开篇</span></div>
+<h1>触发器核心与时序电路入门</h1>
+<p class="lede">第 5 章以触发器收尾，第 6 章进入时序逻辑电路：五种触发器的功能、时钟沿、波形分析与相互转换一次理清，第 6 章的三方程分析框架也一并给出。凡要求背记的内容均已标注。</p>
+<div class="verdict">结论先说：一个半月自由复习大概率学不好；按老师指出的要求做，大概率能通过，分数不会太低。</div>
+</div>
+</header>
+<main class="wrap">
+<section class="part">
+<div class="part-head"><span class="part-tag">PART 1</span><h2>备考要求与节奏</h2></div>
+<article class="mod">
+<h3>两条路径：自由复习 vs 按要求做</h3>
+<figure class="fig" data-visual-id="exam-judgment-path" data-visual-relation="自由复习一个半月大概率学不好；按老师指出的要求做则大概率通过且分数不太低" data-visual-source="一个半月大概率也学不好……按照这个要求做的话，大概率是能够通过的，而且可能分数不会太低" data-visual-title="备考路径：按要求做 vs 自由复习" data-visual-type="流程示意">
+<svg aria-label="两条复习路径对比" role="img" viewBox="0 0 364 172">
+<defs><marker id="arJ" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8.5" refY="5" viewBox="0 0 10 10"><path d="M0,0L10,5L0,10z" fill="var(--accent)"></path></marker></defs>
+<rect class="nbox" height="48" rx="10" width="106" x="8" y="62"></rect>
+<text class="tmain" x="61" y="83">这门课</text>
+<text class="tsub" x="61" y="100">只剩一个半月</text>
+<path class="wire" d="M114 78 C152 78 152 38 190 38" marker-end="url(#arJ)"></path>
+<path class="wire" d="M114 94 C152 94 152 135 190 135" marker-end="url(#arJ)"></path>
+<rect class="nbox" height="44" rx="10" width="160" x="196" y="16"></rect>
+<text class="tsub" x="276" y="35">自由复习</text>
+<text class="tbad" x="276" y="53">大概率学不好</text>
+<rect class="nbox good" height="54" rx="10" width="160" x="196" y="108"></rect>
+<text class="tsub" x="276" y="127">按指出的要求做</text>
+<text class="tgood" x="276" y="147">大概率通过 · 分数不太低</text>
+</svg>
+</figure>
+<p>对完全的初学者，直接啃教材或看视频很难抓住重点；跟着划定的“记什么、不记什么”走，效率不是最高，但足够高。教材里很多考点就是一道题——按例题把方程和特性表过一遍，<span class="kw">最多做两遍即可掌握</span>。</p>
+</article>
+<article class="mod">
+<h3>最后 6 周：省下六成精力抓核心</h3>
+<p>正常复习这门课约需 <span class="kw">100 小时</span>；按这套要求推进，可省出约 <span class="kw">60%</span> 的精力（概数），集中投在核心内容上。</p>
+<p>剩最后 6 周，尽量到场；学校有出勤要求，之后会<span class="kw">不定期点名</span>。</p>
+</article>
+</section>
+<section class="part">
+<div class="part-head"><span class="part-tag">PART 2</span><h2>第 5 章：触发器逻辑功能</h2></div>
+<article class="mod">
+<h3>五种触发器，一张表记全</h3>
+<figure class="fig" data-visual-id="ff-cheatsheet" data-visual-relation="D、JK、T、T′、SR 的输入端数、特性方程与功能口诀；JK 方程要求背，T 方程要求记" data-visual-source="JK方程……要求背下来的之一；T方程正好就是一个异或形式……要求记一下；SR没有太本质的区别……含约束条件" data-visual-title="五种触发器速查：端口·方程·口诀·记忆要求" data-visual-type="速查对比表">
+<div class="tbl"><table class="cheat">
+<thead><tr><th>触发器</th><th>输入端</th><th>特性方程</th><th>功能口诀</th><th>记忆要求</th></tr></thead>
+<tbody>
+<tr><td class="ffname">D</td><td>D ×1</td><td>Q<sup>n+1</sup> = D</td><td>次态随 D</td><td><span class="badge">易记</span></td></tr>
+<tr class="hl"><td class="ffname">JK</td><td>J、K ×2</td><td>Q<sup>n+1</sup> = J·<span class="bar">Q</span><sup>n</sup> + <span class="bar">K</span>·Q<sup>n</sup></td><td>00 不动 · 11 反转</td><td><span class="badge req">要求背</span></td></tr>
+<tr><td class="ffname">T</td><td>T ×1</td><td>Q<sup>n+1</sup> = T ⊕ Q<sup>n</sup></td><td>0 保持 · 1 翻转</td><td><span class="badge req">要求记</span></td></tr>
+<tr><td class="ffname">T′</td><td>仅 CP</td><td>Q<sup>n+1</sup> = <span class="bar">Q</span><sup>n</sup></td><td>每来一个脉冲翻转</td><td><span class="badge">形式简单</span></td></tr>
+<tr><td class="ffname">SR</td><td>S、R ×2</td><td>以特性表 + 约束条件为准</td><td>同最初引入的 SR</td><td><span class="badge">不再展开</span></td></tr>
+</tbody>
+</table></div>
+</figure>
+<p class="fig-note">SR 的特性表与最初引入时没有本质区别，含约束条件；主从等结构按课堂要求不再展开。</p>
+</article>
+<article class="mod">
+<h3>D 触发器：次态就是 D</h3>
+<figure class="fig" data-visual-id="dff-table-state" data-visual-relation="特性表即方程 Q^{n+1}=D 的体现；D=1 使 0→1，D=0 使 1→0，不满足则保持" data-visual-source="这个表其实就是它这个方程的体现……D触发器是特别容易记忆的；从0态到1态……条件就是D=1；从1态到0态……D=0" data-visual-title="D 触发器特性表与状态图" data-visual-type="特性表与状态图">
+<div class="duo">
+<div class="tbl"><table class="feat">
+<thead><tr><th>D</th><th>Q<sup>n+1</sup></th><th>动作</th></tr></thead>
+<tbody><tr><td>0</td><td>0</td><td>置 0</td></tr><tr><td>1</td><td>1</td><td>置 1</td></tr></tbody>
+</table></div>
+<div class="duo-fig">
+<svg aria-label="D 触发器状态图" role="img" viewBox="0 0 300 160">
+<defs><marker id="arD" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8.5" refY="5" viewBox="0 0 10 10"><path d="M0,0L10,5L0,10z" fill="var(--accent)"></path></marker></defs>
+<circle class="st" cx="74" cy="92" r="26"></circle><text class="stt" x="74" y="98">0</text>
+<circle class="st" cx="226" cy="92" r="26"></circle><text class="stt" x="226" y="98">1</text>
+<path class="arc" d="M87 75 Q150 28 213 75" marker-end="url(#arD)"></path>
+<text class="cond" x="150" y="40">D=1</text>
+<path class="arc" d="M213 109 Q150 156 87 109" marker-end="url(#arD)"></path>
+<text class="cond" x="150" y="149">D=0</text>
+<path class="wire" d="M52 79 A13 13 0 1 0 52 105" marker-end="url(#arD)"></path>
+<text class="tsm2" x="34" y="130">D=0</text>
+<path class="wire" d="M248 79 A13 13 0 1 1 248 105" marker-end="url(#arD)"></path>
+<text class="tsm2" x="266" y="130">D=1</text>
+</svg>
+</div>
+</div>
+</figure>
+<p>只有一个输入端 D，特性表就是方程 Q<sup>n+1</sup>=D 的体现，特别容易记。</p>
+</article>
+<article class="mod">
+<h3>JK 触发器：两个输入端，四种动作</h3>
+<figure class="fig" data-visual-id="jk-truth-table" data-visual-relation="J、K 四种组合对应保持、置0、置1、翻转；方程 Q^{n+1}=J·Q̄ⁿ+K̄·Qⁿ 要求背下来" data-visual-source="J和K都是0……维持状态不变；J=0 K=1……Q=0……一一的时候实现一个翻转；这个方程对我们的要求是要背下来的" data-visual-title="JK 触发器特性表与特性方程" data-visual-type="特性表与方程">
+<div class="duo">
+<div class="tbl"><table class="feat">
+<thead><tr><th>J</th><th>K</th><th>Q<sup>n+1</sup></th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>Q<sup>n</sup></td><td>保持</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>置 0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>置 1</td></tr>
+<tr><td>1</td><td>1</td><td><span class="bar">Q</span><sup>n</sup></td><td>翻转</td></tr>
+</tbody>
+</table></div>
+<div>
+<div class="eqbig">Q<sup>n+1</sup> = J·<span class="bar">Q</span><sup>n</sup> + <span class="bar">K</span>·Q<sup>n</sup><span class="badge req">要求背</span></div>
+<div class="motto">记法：00 不动，11 反转；01、10 相当于 SR 的置 0、置 1</div>
+</div>
+</div>
+</figure>
+<p>JK 比 D 多一个输入端，形式上复杂一些，但按四种组合仍然好记。方程由特性表经卡诺图化简得到——三个变量（J、K、Q<sup>n</sup>），形式上直接可写。这是教材中<span class="kw">少数要求背下来</span>的方程之一；再进一层的任务是简化形式的特性表。</p>
+</article>
+<article class="mod">
+<h3>JK 状态转换图：一方固定，一方随意</h3>
+<figure class="fig" data-visual-id="jk-state-diagram" data-visual-relation="四个转换条件由特性表合并得出：一方固定，另一方为无关项×" data-visual-source="从0~1……J定1K定×……1~0……J=×K=1……零至零 J=0 K=×……类似的1~1" data-visual-title="JK 触发器状态转换图" data-visual-type="状态图">
+<svg aria-label="JK 触发器状态转换图" role="img" viewBox="0 0 316 200">
+<defs><marker id="arS" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8.5" refY="5" viewBox="0 0 10 10"><path d="M0,0L10,5L0,10z" fill="var(--accent)"></path></marker></defs>
+<circle class="st" cx="84" cy="98" r="27"></circle><text class="stt" x="84" y="104">0</text>
+<circle class="st" cx="232" cy="98" r="27"></circle><text class="stt" x="232" y="104">1</text>
+<path class="arc" d="M98 76 Q158 26 218 76" marker-end="url(#arS)"></path>
+<text class="cond" x="158" y="42">J=1，K=×</text>
+<path class="arc" d="M218 120 Q158 170 98 120" marker-end="url(#arS)"></path>
+<text class="cond" x="158" y="166">J=×，K=1</text>
+<path class="wire" d="M61 85 A14 14 0 1 0 61 111" marker-end="url(#arS)"></path>
+<text class="tsm2" x="50" y="141">J=0，K=×</text>
+<path class="wire" d="M255 85 A14 14 0 1 1 255 111" marker-end="url(#arS)"></path>
+<text class="tsm2" x="266" y="141">J=×，K=0</text>
+</svg>
+</figure>
+<p><span class="kw">×</span> 表示该端无要求。这个图考得比较紧，但只要知道方程或简化特性表，这些条件都能方便地推出来。</p>
+</article>
+<article class="mod">
+<h3>T 触发器：一个异或就记住</h3>
+<figure class="fig" data-visual-id="tff-feature" data-visual-relation="T=0 保持、T=1 翻转；方程 Q^{n+1}=T⊕Qⁿ，异或形式好记，要求记" data-visual-source="根据这个T触发器的特性表……正好就是一个异或形式了，这个方程要求记一下；状态转换图跟刚才画法一样，0~1、1~0" data-visual-title="T 触发器特性表、方程与状态图" data-visual-type="特性表·方程·状态图">
+<div class="duo">
+<div>
+<div class="tbl"><table class="feat">
+<thead><tr><th>T</th><th>Q<sup>n+1</sup></th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Q<sup>n</sup></td><td>保持</td></tr>
+<tr><td>1</td><td><span class="bar">Q</span><sup>n</sup></td><td>翻转</td></tr>
+</tbody>
+</table></div>
+<div class="eqbig">Q<sup>n+1</sup> = T ⊕ Q<sup>n</sup><span class="badge req">要求记</span></div>
+<p class="fig-note">展开即 T·<span class="bar">Q</span><sup>n</sup> + <span class="bar">T</span>·Q<sup>n</sup>——正好是异或形式，好记。</p>
+</div>
+<div class="duo-fig">
+<svg aria-label="T 触发器状态图" role="img" viewBox="0 0 300 144">
+<defs><marker id="arT" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8.5" refY="5" viewBox="0 0 10 10"><path d="M0,0L10,5L0,10z" fill="var(--accent)"></path></marker></defs>
+<circle class="st" cx="74" cy="78" r="25"></circle><text class="stt" x="74" y="84">0</text>
+<circle class="st" cx="226" cy="78" r="25"></circle><text class="stt" x="226" y="84">1</text>
+<path class="arc" d="M88 61 Q150 16 212 61" marker-end="url(#arT)"></path>
+<text class="cond" x="150" y="30">T=1</text>
+<path class="arc" d="M212 95 Q150 140 88 95" marker-end="url(#arT)"></path>
+<text class="cond" x="150" y="134">T=1</text>
+</svg>
+</div>
+</div>
+</figure>
+<p class="fig-note">T=0 时保持原状态（0→0、1→1）；状态图与状态转换图画法和前面相同。</p>
+</article>
+<article class="mod">
+<h3>T′ 触发器：来一个脉冲翻一次</h3>
+<figure class="fig" data-visual-id="tprime-toggle" data-visual-relation="每来一个时钟脉冲翻转一次：Qⁿ⁺¹=Q̄ⁿ，0→1、1→0 交替" data-visual-source="T′触发器……QN+1=Q̄ⁿ，时钟脉冲来一次触发器就翻转一次，从0~1，从1~0" data-visual-title="T′ 触发器逐拍翻转示意" data-visual-type="波形示意">
+<div class="duo">
+<div>
+<div class="eqbig">Q<sup>n+1</sup> = <span class="bar">Q</span><sup>n</sup></div>
+<p class="fig-note">符号只有 CP 一个输入；状态在 0→1、1→0 之间交替。</p>
+</div>
+<div class="duo-fig">
+<svg aria-label="T′ 触发器逐拍翻转波形" role="img" viewBox="0 0 320 120">
+<text class="sm" x="12" y="47">CP</text>
+<path class="wcp" d="M40 58 H50 V30 H66 V58 H110 V30 H126 V58 H170 V30 H186 V58 H230 V30 H246 V58 H292"></path>
+<text class="sm" x="12" y="99">Q</text>
+<path class="wq" d="M40 104 H66 V88 H126 V104 H186 V88 H246 V104 H292"></path>
+<circle class="dot tog" cx="66" cy="88" r="3.5"></circle>
+<circle class="dot tog" cx="126" cy="104" r="3.5"></circle>
+<circle class="dot tog" cx="186" cy="88" r="3.5"></circle>
+<circle class="dot tog" cx="246" cy="104" r="3.5"></circle>
+</svg>
+</div>
+</div>
+</figure>
+</article>
+</section>
+<section class="part">
+<div class="part-head"><span class="part-tag">PART 3</span><h2>时钟沿与波形分析</h2></div>
+<article class="mod">
+<h3>初态与次态，由时钟有效沿划分</h3>
+<div class="duo">
+<figure class="fig" data-visual-id="jk-clock-edge" data-visual-relation="有效沿之前记作 Qⁿ、之后记作 Qⁿ⁺¹；J、K、D 取沿到达之前瞬间的值，中途跳变不取" data-visual-source="区别N和N+1的就是靠这个时钟……下降沿到达之前是N，到达之后是QN+1；只看最接近时钟点的那个时刻，最后一瞬间那一下" data-visual-title="时钟沿划分初态与次态" data-visual-type="时间轴示意" style="margin:12px 0 0;flex:1 1 260px">
+<svg aria-label="时钟沿划分初态与次态" role="img" viewBox="0 0 340 166">
+<text class="sm" x="10" y="46">CP</text>
+<text class="sm" x="10" y="82">J</text>
+<text class="sm" x="10" y="114">K</text>
+<path class="wcp" d="M34 36 H206 V54 H324"></path>
+<path class="wj" d="M34 72 H324"></path>
+<path class="wk" d="M34 104 H120 V120 H324"></path>
+<line class="beat" x1="210" x2="210" y1="24" y2="136"></line>
+<line opacity=".7" stroke="var(--accent)" stroke-dasharray="2 3" stroke-width="1" x1="196" x2="196" y1="30" y2="126"></line>
+<circle cx="196" cy="72" fill="none" r="4" stroke="var(--accent)" stroke-width="1.6"></circle>
+<circle cx="196" cy="120" fill="none" r="4" stroke="var(--accent)" stroke-width="1.6"></circle>
+<text class="cond" text-anchor="middle" x="210" y="16">时钟有效沿（此例：下降沿）</text>
+<text class="tsm2" fill="var(--accent)" text-anchor="end" x="190" y="64">取沿前瞬间的值</text>
+<text class="tsm2" x="126" y="99">中途跳变，不取</text>
+<text class="sm" text-anchor="middle" x="122" y="152">此前：Qⁿ（初态）</text>
+<text class="sm" text-anchor="middle" x="270" y="152">此后：Qⁿ⁺¹（次态）</text>
+</svg>
+</figure>
+<figure class="fig" data-visual-id="jk-logic-symbol" data-visual-relation="时钟输入端标小圈表示下降沿触发，无小圈则为上升沿触发" data-visual-source="时钟这一块标了一个下降的一个小圈……意思就是下降沿触发" data-visual-title="JK 触发器逻辑符号" data-visual-type="符号示意" style="margin:12px 0 0;flex:1 1 200px">
+<svg aria-label="JK 触发器逻辑符号" role="img" viewBox="0 0 250 132">
+<rect class="nbox" height="100" rx="8" width="100" x="80" y="16"></rect>
+<text class="tl" x="130" y="71">JK</text>
+<line class="wire2" x1="36" x2="80" y1="40" y2="40"></line>
+<line class="wire2" x1="36" x2="74" y1="66" y2="66"></line>
+<circle cx="79" cy="66" fill="var(--surface)" r="5" stroke="var(--accent)" stroke-width="2"></circle>
+<line class="wire2" x1="36" x2="80" y1="92" y2="92"></line>
+<text class="tsm2" x="56" y="34">J</text>
+<text class="tsm2" x="50" y="60">CP</text>
+<text class="tsm2" x="56" y="86">K</text>
+<line class="wire2" x1="180" x2="214" y1="40" y2="40"></line>
+<line class="wire2" x1="180" x2="214" y1="92" y2="92"></line>
+<text class="tsm2" x="192" y="34">Q</text>
+<text class="tsm2" x="188" y="86">Q̄</text>
+</svg>
+</figure>
+</div>
+<p>有效沿之前的状态记作 Q<sup>n</sup>（初态），之后记作 Q<sup>n+1</sup>（次态）；用上升沿还是下降沿取决于具体器件，题目会标注清楚。J、K、D 取<span class="kw">沿到达之前瞬间</span>的值，中间的来回跳变一概不取。</p>
+<div class="insight"><b>要点</b> 记住方程只是第一步，更关键的是变量的时间含义：N 时刻的 J、K、Q 决定 N+1 时刻的 Q——“现在决定未来”。</div>
+</article>
+<article class="mod">
+<h3>波形例题：一道题走完特性表</h3>
+<p>下降沿触发、初态 Q=0，依次按 <code>J K = 00 → 10 → 01 → 11 → 00</code> 逐拍分析。先自己画，再用下面的演示核对；课后也建议按同样步骤把第二道波形题画一遍。</p>
+<div class="lab" data-visual-id="jk-waveform-lab" data-visual-relation="拨动 J、K 后打下降沿：按特性表在沿时刻更新 Q，逐拍呈现保持、置0、置1、翻转" data-visual-source="把这个虚线画下来……下降沿……J和K是00保持……J=1K=0则Q=1……J=0K=1等于0……J=1K=1翻转……一道题就可以把它掌握住" data-visual-title="JK 触发器波形交互实验室" data-visual-type="交互演示">
+<div class="lab-head">
+<div class="lab-q"><span class="lab-qlabel">Q</span><span id="labQ">0</span></div>
+<div class="lab-meta"><span class="pill" id="labAct">待机</span><span class="lab-hint">下降沿触发 · 初态 Q=0</span></div>
+</div>
+<div class="lab-sw">
+<button class="sw" id="swJ">J = 0</button>
+<button class="sw" id="swK">K = 0</button>
+</div>
+<div class="lab-btns">
+<button class="btn pri" id="btnClock">时钟 ↓（下降沿）</button>
+<button class="btn" id="btnDemo">播放例题</button>
+<button class="btn" id="btnReset">重置</button>
+</div>
+<div class="lab-scroll"><svg aria-label="JK 触发器波形演示" id="labSvg" role="img" viewBox="0 0 496 182"></svg></div>
+<div class="lab-log" id="labLog">先拨 J、K，再点「时钟 ↓」产生下降沿；例题顺序：J K = 00 → 10 → 01 → 11 → 00。</div>
+</div>
+<div class="insight"><b>易错点</b> J=0、K=1 是“置 0”：若 Q 本来就是 0，波形看似没动，但那是置 0 在起作用，不是保持。</div>
+</article>
+</section>
+<section class="part">
+<div class="part-head"><span class="part-tag">PART 4</span><h2>触发器的相互转换</h2></div>
+<article class="mod">
+<h3>黑盒子视角：一片 D 触发器转换出其余</h3>
+<p>从使用者角度，不必关心黑盒子里装的是什么——只要外端口行为符合目标触发器的变化规律即可。给 D 触发器配上不同的组合逻辑（利用 Q、<span class="bar">Q</span> 反馈），就能让它对外呈现其他触发器的功能：</p>
+<figure class="fig" data-visual-id="ff-conversion-map" data-visual-relation="令 D 等于目标触发器的特性方程右端：JK 为 J·Q̄ⁿ+K̄·Qⁿ，T 为 T⊕Qⁿ，T′ 直接接 Q̄ⁿ" data-visual-source="用一个D触发器配合组合逻辑电路……D=J·Q̄ⁿ或上K̄·Qⁿ……T触发器D等于T⊕Qⁿ……同或门取Q̄ⁿ端……T′直接连线就可以了" data-visual-title="用 D 触发器 + 组合逻辑构成 JK / T / T′" data-visual-type="转换框图">
+<div class="conv">
+<div class="conv-row">
+<div class="conv-in">J、K<br><small>输入</small></div><span class="conv-arr">→</span>
+<div class="conv-logic">D = J·<span class="bar">Q</span><sup>n</sup> + <span class="bar">K</span>·Q<sup>n</sup><small>组合逻辑 · 反馈 Q、<span class="bar">Q</span></small></div>
+<span class="conv-arr">→</span><div class="conv-ff">D 触发器</div><span class="conv-arr">→</span>
+<div class="conv-out">对外具备<br><b>JK 功能</b></div>
+</div>
+<div class="conv-row">
+<div class="conv-in">T<br><small>输入</small></div><span class="conv-arr">→</span>
+<div class="conv-logic">D = T ⊕ Q<sup>n</sup><small>若给的是同或门，反馈改接 <span class="bar">Q</span><sup>n</sup> 端，效果相同</small></div>
+<span class="conv-arr">→</span><div class="conv-ff">D 触发器</div><span class="conv-arr">→</span>
+<div class="conv-out">对外具备<br><b>T 功能</b></div>
+</div>
+<div class="conv-row">
+<div class="conv-in">—<br><small>无输入</small></div><span class="conv-arr">→</span>
+<div class="conv-logic">D = <span class="bar">Q</span><sup>n</sup><small>直接连线即可</small></div>
+<span class="conv-arr">→</span><div class="conv-ff">D 触发器</div><span class="conv-arr">→</span>
+<div class="conv-out">对外具备<br><b>T′ 功能</b></div>
+</div>
+</div>
+</figure>
+<p>撇开电路只看表达式，就是把目标触发器方程的右端赋给 D；代入电路后，D 触发器“沿到取 D”的行为，恰好复现出目标触发器的规律。</p>
+</article>
+</section>
+<section class="part">
+<div class="part-head"><span class="part-tag">PART 5</span><h2>第 6 章：时序逻辑电路开篇</h2></div>
+<article class="mod">
+<h3>时序电路 = 组合逻辑 + 存储 + 反馈</h3>
+<p>时序电路的输出受<span class="kw">之前状态</span>影响，因此必须带存储电路，并把状态反馈回输入。第 6 章的分析工作围绕三个方程展开；其中<span class="kw">输出方程与激励方程大概率会考</span>，必须掌握：</p>
+<figure class="fig" data-visual-id="seq-analysis-flow" data-visual-relation="先写输出方程与激励方程，再把激励代入 Q^{n+1}=D 得到状态方程，是分析的主线" data-visual-source="工作会围绕输出方程、激励方程以及状态方程来进行分析……状态方程一定意义上可能是更关注的一个对象" data-visual-title="时序电路三方程分析流程" data-visual-type="分析流程">
+<ol class="flow">
+<li><span class="fno">1</span><div><b>输出方程</b><span>输出信号与输入信号、状态变量（Q<sub>0</sub>、Q<sub>1</sub>…）的关系</span></div></li>
+<li><span class="fno">2</span><div><b>激励方程</b><span>各触发器输入端收到什么信号（如 D<sub>0</sub>、D<sub>1</sub>、J、K）</span></div></li>
+<li><span class="fno">3</span><div><b>状态方程</b><span>把激励代入 Q<sup>n+1</sup>=D，得到 Q<sup>n</sup>→Q<sup>n+1</sup> 的转换关系——最关注的一步</span></div></li>
+</ol>
+</figure>
+</article>
+<article class="mod">
+<h3>同步还是异步，看时钟是否统一</h3>
+<figure class="fig" data-visual-id="sync-async-compare" data-visual-relation="两触发器共用同一 CP 为同步；时钟各不相同甚至没有 CP 为异步" data-visual-source="他们的时钟是同一个……FM1上面有同样的CP，是一个同步电路；右侧FM0和FM1的CP不是同一个，是一个异步电路" data-visual-title="同步与异步电路对比" data-visual-type="对比示意">
+<svg aria-label="同步与异步电路对比" role="img" viewBox="0 0 464 158">
+<text class="tt" x="178" y="22">同步</text>
+<text class="tt" x="358" y="22">异步</text>
+<line stroke="var(--border)" stroke-width="1" x1="252" x2="252" y1="30" y2="142"></line>
+<rect class="nbox" height="30" rx="6" width="64" x="146" y="36"></rect><text class="tl" x="178" y="55">FF0</text>
+<rect class="nbox" height="30" rx="6" width="64" x="146" y="104"></rect><text class="tl" x="178" y="123">FF1</text>
+<text class="sm" x="34" y="93">CP</text>
+<path class="wire2" d="M48 89 H70"></path>
+<circle cx="70" cy="89" fill="var(--muted)" r="3"></circle>
+<path class="wire2" d="M70 89 V51 H146"></path>
+<path class="wire2" d="M70 89 V119 H146"></path>
+<text class="tsm2" x="82" y="96">同一 CP</text>
+<rect class="nbox" height="30" rx="6" width="64" x="326" y="36"></rect><text class="tl" x="358" y="55">FF0</text>
+<rect class="nbox" height="30" rx="6" width="64" x="326" y="104"></rect><text class="tl" x="358" y="123">FF1</text>
+<path class="wire2" d="M292 51 H326"></path>
+<text class="tsm2" x="302" y="44">CP</text>
+<path class="wired" d="M292 119 H326"></path>
+<text class="tsm2" x="309" y="141">另一时钟</text>
+</svg>
+</figure>
+<p class="fig-note">判据只有一条：所有触发器共用同一 CP → 同步；时钟不统一、甚至没有时钟脉冲 → 异步。</p>
+</article>
+<article class="mod">
+<h3>例题：两片 D 触发器的三步分析</h3>
+<p>电路里是两个 D 触发器加一些组合逻辑，按三步把方程写出来：</p>
+<div class="eqboard">
+<div class="eq-step"><span class="eq-no">1</span><div><b>输出方程</b><br><code>Y = A · (Q<sub>0</sub> + Q<sub>1</sub>)</code><span class="eq-note">Q<sub>0</sub>、Q<sub>1</sub> 相或后，再与上输入 A</span></div></div>
+<div class="eq-step"><span class="eq-no">2</span><div><b>激励方程</b><br><code>D<sub>1</sub> = <span class="bar">Q</span><sub>0</sub><sup>n</sup> · A</code><span class="eq-note">顺引线即可读出；D<sub>0</sub> 同样沿 FF0 的连线直接写出</span></div></div>
+<div class="eq-step"><span class="eq-no">3</span><div><b>状态方程</b><br><code>Q<sub>0</sub><sup>n+1</sup> = D<sub>0</sub> ； Q<sub>1</sub><sup>n+1</sup> = <span class="bar">Q</span><sub>0</sub><sup>n</sup> · A</code><span class="eq-note">把激励代入 Q<sup>n+1</sup>=D，一个简单代入即得</span></div></div>
+</div>
+<div class="warn"><b>写法要求</b> n 与 n+1 必须标注——只写“Q”无法区分现态与次态，这类写法按错处理。</div>
+</article>
+</section>
+<article class="mod">
+<h3>接下来：实验课与大创报名</h3>
+<p>下周上<span class="kw">实验课</span>。大创项目现在可以从老师这里报名：可提供电源、示波器、信号源、开发板等非教学设备，有需要的同学直接登记。</p>
+</article>
+</main>
+
+<template id="share-cover"><svg height="512" viewBox="0 0 512 512" width="512" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f5f6fa" height="512" width="512"></rect>
+<path d="M64 150 H120 V106 H204 V150 H288 V106 H372 V150 H448" fill="none" stroke="#c3c6f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"></path>
+<rect fill="#4f46e5" height="112" rx="18" width="140" x="186" y="228"></rect>
+<g stroke="#4f46e5" stroke-linecap="round" stroke-width="9">
+<line x1="140" x2="186" y1="258" y2="258"></line>
+<line x1="140" x2="164" y1="284" y2="284"></line>
+<line x1="140" x2="186" y1="310" y2="310"></line>
+</g>
+<circle cx="172" cy="284" fill="#f5f6fa" r="10" stroke="#4f46e5" stroke-width="7"></circle>
+<g stroke="#4f46e5" stroke-linecap="round" stroke-width="9">
+<line x1="326" x2="372" y1="258" y2="258"></line>
+<line x1="326" x2="372" y1="310" y2="310"></line>
+</g>
+<circle cx="384" cy="258" fill="#4f46e5" r="9"></circle>
+<circle cx="384" cy="310" fill="#4f46e5" r="9"></circle>
+<path d="M64 416 H150 V376 H236 V416 H322 V376 H408 V416 H448" fill="none" stroke="#a5b4fc" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"></path>
+<circle cx="150" cy="416" fill="#4f46e5" r="10"></circle>
+<circle cx="236" cy="416" fill="#4f46e5" r="10"></circle>
+<circle cx="322" cy="416" fill="#4f46e5" r="10"></circle>
+<circle cx="408" cy="416" fill="#4f46e5" r="10"></circle>
+</svg></template>
+
+</body></html>

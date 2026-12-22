@@ -1,0 +1,779 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<meta name="artifact-kind" content="mixed">
+<title>定时器与计数器：从一条通路到方波程序</title>
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --page-bg:#eef3f5;--surface:#ffffff;--surface-2:#f5f9fa;
+  --text:#16303a;--muted:#5c7681;
+  --accent:#0e7490;--accent-soft:#def0f5;--accent-deep:#0a5468;
+  --warn:#a85a08;--warn-soft:#f9ecd9;--ok:#177a45;
+  --border:#d8e4e9;--border-strong:#b7cdd5;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#0d161a;--surface:#14232a;--surface-2:#0f1c22;
+    --text:#dbe9ee;--muted:#8fa8b1;
+    --accent:#4cc4e4;--accent-soft:#11333e;--accent-deep:#7fd6ec;
+    --warn:#e0a458;--warn-soft:#33270f;--ok:#5fc487;
+    --border:#223640;--border-strong:#35515c;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:light dark}
+html,body{background-color:var(--page-bg)}
+body{color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.68;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 72px}
+/* ---------- header ---------- */
+.hero{position:relative;padding:46px 0 26px;border-bottom:1px solid var(--border);overflow:hidden}
+.hwave{position:absolute;right:16px;top:46px;width:230px;color:var(--accent);opacity:.13;pointer-events:none}
+@media (max-width:760px){.hwave{display:none}}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
+h1{font-size:clamp(24px,5.4vw,33px);line-height:1.28;font-weight:700;margin:10px 0 10px;max-width:620px}
+.sub{color:var(--muted);font-size:14.5px;max-width:600px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12.5px;color:var(--muted);border:1px solid var(--border-strong);border-radius:999px;padding:4px 11px;background:var(--surface)}
+.chip b{color:var(--accent);font-weight:600;font-family:var(--mono)}
+/* ---------- parts & cards ---------- */
+.part{margin-top:44px}
+.part-h{display:flex;align-items:baseline;gap:10px}
+.part-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent)}
+.part-t{font-size:19px;font-weight:700}
+.part-line{height:1px;background:linear-gradient(90deg,var(--border-strong),transparent);margin:12px 0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 1px 2px rgba(22,48,58,.04)}
+@media (max-width:560px){.card{padding:16px 14px}}
+h2{font-size:17px;font-weight:700;margin-bottom:8px}
+p{margin:8px 0}
+p.kw, .kw{color:var(--accent);font-weight:600}
+.muted{color:var(--muted);font-size:13.5px}
+.mono{font-family:var(--mono)}
+.ovl{text-decoration:overline}
+/* ---------- figures ---------- */
+.fig{margin:14px 0 2px}
+.figcap{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+/* ---------- register bits ---------- */
+.reg{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+.reggrp{flex:1 1 240px;min-width:230px}
+.grp-lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--muted);margin-bottom:6px;letter-spacing:.05em}
+.grp-lab b{color:var(--text);font-weight:600}
+.bitrow{display:flex;gap:5px}
+.bit{flex:1 0 0;min-width:48px;border:1.5px solid var(--border-strong);border-radius:9px;background:var(--surface-2);padding:8px 2px 7px;text-align:center;cursor:pointer;color:var(--text);font-family:var(--font);transition:border-color .15s,background .15s}
+.bit .bn{display:block;font-family:var(--mono);font-weight:700;font-size:13px}
+.bit .br{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.bit:hover{border-color:var(--accent)}
+.bit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bit.sel{border-color:var(--accent);background:var(--accent-soft)}
+.bit.sel .bn{color:var(--accent)}
+.bitinfo{margin-top:12px;padding:10px 13px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);font-size:13.5px;min-height:44px}
+.bitinfo b{color:var(--accent);font-family:var(--mono)}
+/* ---------- tables ---------- */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;line-height:1.55}
+thead th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
+tbody th{color:var(--text);font-weight:600;white-space:nowrap}
+td .mono,th .mono{font-size:12.5px}
+tr.hl td,tr.hl th{background:var(--accent-soft)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;white-space:nowrap}
+@media (prefers-color-scheme: dark){.tag{color:#06222b}}
+.tag.dim{background:var(--border-strong);color:var(--text)}
+.tag.wn{background:var(--warn);color:#fff}
+@media (prefers-color-scheme: dark){.tag.wn{color:#2a1c05}}
+/* ---------- blocks & arrows (HTML 图) ---------- */
+.circuit{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:12px}
+@media (max-width:680px){.circuit{flex-direction:column;align-items:stretch}.ck-ar{transform:rotate(90deg);align-self:center}}
+.ck{border:1.5px solid var(--border-strong);border-radius:10px;background:var(--surface-2);padding:9px 12px;font-size:13.5px;font-weight:600;text-align:center;min-width:88px}
+.ck small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+.ck.on{border-color:var(--accent);background:var(--accent-soft)}
+.ck.on small{color:var(--accent);opacity:.85}
+.ck-ar{align-self:center;font-size:19px;font-weight:800;color:var(--accent);opacity:.4;transition:opacity .15s}
+.ck-ar.on{opacity:1}
+.two-src{display:flex;flex-direction:column;gap:8px;flex:1 1 150px}
+.ck.big{flex:1 1 150px}
+.ck button-style{all:unset}
+button.ck{cursor:pointer;font-family:var(--font)}
+.cnt-val{display:block;font-family:var(--mono);font-size:21px;font-weight:700;letter-spacing:.02em}
+.cnt-bar{display:block;height:5px;border-radius:3px;background:var(--border);margin-top:7px;overflow:hidden}
+.cnt-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .12s linear}
+.cnt.run{border-color:var(--accent)}
+.cnt.ovf{border-color:var(--warn)}
+.cnt.ovf .cnt-val{color:var(--warn)}
+/* controls & status */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.btn.down{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.statline{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{font-size:12.5px;font-weight:600;padding:3px 11px;border-radius:999px;border:1px solid var(--border-strong);color:var(--muted)}
+.stat.ok{border-color:var(--ok);color:var(--ok)}
+.stat.warn{border-color:var(--warn);color:var(--warn)}
+.of{margin-top:12px;font-size:13px;color:var(--muted);border:1px dashed var(--border-strong);border-radius:9px;padding:8px 12px;line-height:1.6}
+.of.fire{border-style:solid;border-color:var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:600;animation:pp 1s ease infinite}
+@keyframes pp{50%{opacity:.7}}
+/* mode2 reload */
+.rld{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+@media (max-width:680px){.rld{flex-direction:column}.rld-mid span{display:inline-block;transform:rotate(90deg);margin:2px 0}}
+.rld-mid{flex:0 0 auto;align-self:center;text-align:center;font-size:11.5px;color:var(--muted);max-width:110px;line-height:1.5}
+.rld-mid span{display:block;font-size:20px;font-weight:800;color:var(--accent);opacity:.5;transition:.2s}
+.rld-mid.fire span{opacity:1;color:var(--warn)}
+.regbox{flex:1 1 150px;border:1.5px solid var(--border-strong);border-radius:10px;background:var(--surface-2);padding:10px 12px;text-align:center}
+.regbox b{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:600}
+.regbox .big{display:block;font-family:var(--mono);font-size:24px;font-weight:700;margin:2px 0}
+.regbox small{display:block;font-size:11px;color:var(--muted)}
+#tlBox{border-color:var(--accent)}
+#tlBox.ovf{border-color:var(--warn)}
+#tlBox.ovf .big{color:var(--warn)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.step{display:flex;gap:11px;border:1px solid var(--border);border-radius:10px;padding:11px 12px;background:var(--surface-2)}
+.step-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+@media (prefers-color-scheme: dark){.step-n{color:#06222b}}
+.step b{display:block;font-size:13.5px;margin-bottom:2px}
+.step span{font-size:12.5px;color:var(--muted);line-height:1.55;display:block}
+/* formula & calc */
+.f-main{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:13px 12px;text-align:center;line-height:1.6}
+.f-sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.7}
+.cal{font-family:var(--mono);font-size:13.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;line-height:2}
+.cal b{color:var(--accent)}
+.cal .fline{color:var(--accent);font-weight:700}
+.reschip{margin-top:10px;font-size:13.5px;border:1px solid var(--accent);color:var(--accent);border-radius:9px;padding:8px 12px;display:inline-block;background:var(--accent-soft)}
+.reschip b{font-family:var(--mono)}
+/* hex panels */
+.hex2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:640px){.hex2{grid-template-columns:1fr}}
+.hexp{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface-2)}
+.hexp h3{font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--accent)}
+.hexp .hline{font-family:var(--mono);font-size:13px;line-height:1.95;color:var(--text)}
+.hexp .hline em{font-style:normal;color:var(--muted)}
+/* code */
+.codepanel{background:#0e2028;color:#d7e6ec;border-radius:12px;padding:15px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.8px;line-height:1.85;margin-top:12px}
+.codepanel .lb{color:#4cc4e4;font-weight:600}
+.codepanel .cm{color:#7fa3ae}
+.run4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px;margin-top:12px}
+.run4 span{font-size:13px;color:var(--text);border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 9px 9px 0;padding:8px 12px;line-height:1.6}
+.run4 b{color:var(--accent);font-family:var(--mono);margin-right:4px}
+/* bit fill cells */
+.cells{display:flex;gap:6px;margin:8px 0 4px}
+.cell{flex:1 0 0;border:1.5px solid var(--border-strong);border-radius:8px;background:var(--surface-2);padding:6px 3px;text-align:center}
+.cell .cn{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.cell .cv{display:block;font-family:var(--mono);font-size:19px;font-weight:700}
+.cell .cr{display:block;font-size:10px;color:var(--muted);margin-top:1px;line-height:1.4}
+.cell.one{border-color:var(--accent);background:var(--accent-soft)}
+.cell.one .cv{color:var(--accent)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px;font-size:13px}
+.chd{border:1px solid var(--border-strong);border-radius:9px;padding:6px 11px;background:var(--surface-2);font-weight:600}
+.chd em{font-style:normal;color:var(--accent);font-family:var(--mono)}
+.chain .ar{color:var(--accent);font-weight:800;opacity:.6}
+.exrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;font-size:12.5px;color:var(--muted)}
+.exrow span{border:1px dashed var(--border-strong);border-radius:8px;padding:4px 10px}
+.exrow b{color:var(--accent);font-family:var(--mono);font-weight:700}
+/* errs & insight */
+.errs{margin-top:12px;list-style:none}
+.errs li{position:relative;padding:6px 0 6px 24px;font-size:13.5px;line-height:1.6;border-bottom:1px dashed var(--border)}
+.errs li:last-child{border-bottom:none}
+.errs li::before{content:"⚠";position:absolute;left:2px;color:var(--warn);font-size:12.5px}
+.errs b{color:var(--warn);font-weight:600}
+.insight{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px;margin:16px 0}
+.insight h2{font-size:15px;color:var(--text)}
+.insight ul{list-style:none;margin-top:6px}
+.insight li{position:relative;padding:5px 0 5px 16px;font-size:13.5px;color:var(--muted);line-height:1.65}
+.insight li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.55}
+.insight b{color:var(--text);font-weight:600}
+/* svg text */
+svg .wt{fill:var(--muted);font-size:12px;font-family:var(--font)}
+svg .wt.strong{fill:var(--text);font-weight:700}
+svg .wg{stroke:var(--border);stroke-dasharray:3 4}
+svg .wv{stroke:var(--accent);stroke-width:3.5;fill:none}
+svg .wd{fill:var(--accent)}
+svg .w1{stroke:var(--muted);stroke-width:2;fill:none}
+svg .wr{stroke:var(--muted);fill:var(--surface-2)}
+svg .wn{fill:var(--accent)}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <svg class="hwave" viewBox="0 0 320 90" aria-hidden="true"><path d="M4 62 H50 V22 H104 V62 H158 V22 H212 V62 H266 V22 H316" fill="none" stroke="currentColor" stroke-width="7"></path></svg>
+  <div class="kicker">8051 单片机 · 第 10 章 定时器 / 计数器</div>
+  <h1>定时器与计数器：从一条通路到方波程序</h1>
+  <p class="sub">两个控制寄存器、两种常用方式、一条会溢出的计数通路——最后落到考试 99% 要考的方波程序设计。</p>
+  <div class="chips">
+    <span class="chip">方式1 · <b>16 位</b></span>
+    <span class="chip">方式2 · <b>8 位自动重装</b></span>
+    <span class="chip">TCON 88H · 可位寻址</span>
+    <span class="chip">TMOD 89H · 整字节写</span>
+  </div>
+</header>
+
+<!-- ================= PART 1 ================= -->
+<section class="part">
+  <div class="part-h"><span class="part-num">Part 1</span><span class="part-t">本质与控制寄存器</span></div>
+  <div class="part-line"></div>
+
+  <div class="card">
+    <h2>两种功能，本质都是加 1</h2>
+    <p>定时器有<b class="kw">计数</b>和<b class="kw">定时</b>两个功能，但都是在加 1 计数，只是计的内容不一样：定时数的是内部<b>机器周期</b>，计数数的是<b>引脚上的外部脉冲</b>。</p>
+    <figure class="fig" data-visual-id="timer-two-functions" data-visual-title="定时器两种功能的关系" data-visual-type="概念示意图" data-visual-relation="计数与定时同源于加 1 计数，差别只在脉冲来源是机器周期还是外部引脚" data-visual-source="它有两个功能，一个是计数功能，一个是定时功能……实际上都是在计数，只是计的内容不一样">
+      <div class="circuit">
+        <div class="two-src">
+          <div class="ck on">定时<small>数内部机器周期</small></div>
+          <div class="ck on">计数<small>数引脚外部脉冲</small></div>
+        </div>
+        <span class="ck-ar on">→</span>
+        <div class="ck big on">16 位加 1 计数器<small>每来一个脉冲 +1</small></div>
+        <span class="ck-ar on">→</span>
+        <div class="ck big">计满 65536<small>溢出 → TF0 置 1 → 申请中断</small></div>
+      </div>
+      <figcaption class="figcap">一套计数器，两种脉冲来源；后面的控制寄存器都在为这条通路服务。</figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>TCON：启动位与溢出标志</h2>
+    <p>TCON 字节地址 <b class="kw mono">88H</b>，能被 8 整除，<b>可以位寻址</b>——所以能单独写 SETB TR0、清 TF0 这样的位操作。左 4 位管定时器：TR 负责<b>启动 / 停止</b>，TF 是<b>溢出标志</b>；右 4 位与外中断有关。</p>
+    <figure class="fig" data-visual-id="tcon-bit-layout" data-visual-title="TCON 位分布（可点按）" data-visual-type="位分布图（交互）" data-visual-relation="TCON 左 4 位属定时器（TR 启停、TF 溢出标志），右 4 位属外中断" data-visual-source="控制字右边这四位和外中断有关，左边四位和定时器有关……TR0 TR1 用来启动和停止定时器……TF1 和 TF0 是溢出标志">
+      <div class="reg" id="tconBits">
+        <div class="reggrp">
+          <div class="grp-lab"><b>高 4 位 · 定时器</b><span>T1 在前，T0 在后</span></div>
+          <div class="bitrow">
+            <button type="button" class="bit" data-k="TF1"><span class="bn">TF1</span><span class="br">溢出</span></button>
+            <button type="button" class="bit" data-k="TR1"><span class="bn">TR1</span><span class="br">启停</span></button>
+            <button type="button" class="bit" data-k="TF0"><span class="bn">TF0</span><span class="br">溢出</span></button>
+            <button type="button" class="bit" data-k="TR0"><span class="bn">TR0</span><span class="br">启停</span></button>
+          </div>
+        </div>
+        <div class="reggrp">
+          <div class="grp-lab"><b>低 4 位 · 外中断</b><span>课堂略讲</span></div>
+          <div class="bitrow">
+            <button type="button" class="bit" data-k="IE1"><span class="bn">IE1</span><span class="br">请求</span></button>
+            <button type="button" class="bit" data-k="IT1"><span class="bn">IT1</span><span class="br">触发</span></button>
+            <button type="button" class="bit" data-k="IE0"><span class="bn">IE0</span><span class="br">请求</span></button>
+            <button type="button" class="bit" data-k="IT0"><span class="bn">IT0</span><span class="br">触发</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="bitinfo" id="tconInfo">点按任意一位，查看它的作用。想启动定时器就写 <b>SETB TR0</b>（或 TR1），想关就清 0。</div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>TMOD：高 4 位管 T1，低 4 位管 T0</h2>
+    <p>方式控制寄存器 TMOD 地址 <b class="kw mono">89H</b>，<b>只能整字节写，不能位寻址</b>。它分左右两半：高 4 位控制 T1，低 4 位控制 T0，设置时先分清改哪一路。每 4 位里：GATE 门控、<span class="mono">C/<span class="ovl">T</span></span> 选定时/计数、M1 M0 选工作方式。</p>
+    <figure class="fig" data-visual-id="tmod-bit-layout" data-visual-title="TMOD 位分组（可点按）" data-visual-type="位分布图（交互）" data-visual-relation="TMOD 分左右两半分别控制 T1 与 T0，每组 GATE、C/T、M1、M0 四位" data-visual-source="方式控制寄存器地址是 89H，只能是整个字节控制的……左边部分用来控制定时器 T1，右边部分控制定时器 T0……每组 4 位里面 M1 M0 表示定时器的工作方式">
+      <div class="reg" id="tmodBits">
+        <div class="reggrp">
+          <div class="grp-lab"><b>高 4 位 · T1</b><span>例题未用</span></div>
+          <div class="bitrow">
+            <button type="button" class="bit" data-k="GATE1"><span class="bn">GATE</span><span class="br">门控</span></button>
+            <button type="button" class="bit" data-k="CT1"><span class="bn">C/<span class="ovl">T</span></span><span class="br">定时/计数</span></button>
+            <button type="button" class="bit" data-k="M11"><span class="bn">M1</span><span class="br">方式</span></button>
+            <button type="button" class="bit" data-k="M01"><span class="bn">M0</span><span class="br">方式</span></button>
+          </div>
+        </div>
+        <div class="reggrp">
+          <div class="grp-lab"><b>低 4 位 · T0</b><span>例题使用</span></div>
+          <div class="bitrow">
+            <button type="button" class="bit" data-k="GATE0"><span class="bn">GATE</span><span class="br">门控</span></button>
+            <button type="button" class="bit" data-k="CT0"><span class="bn">C/<span class="ovl">T</span></span><span class="br">定时/计数</span></button>
+            <button type="button" class="bit" data-k="M10"><span class="bn">M1</span><span class="br">方式</span></button>
+            <button type="button" class="bit" data-k="M00"><span class="bn">M0</span><span class="br">方式</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="bitinfo" id="tmodInfo">点按任意一位，查看它的作用。左半边管 T1，右半边管 T0，写方式字时别串位。</div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>M1 M0：四种工作方式</h2>
+    <p class="muted">本课只用方式 1 和方式 2；方式 0 非考研同学可跳过；方式 3 涉及波特率发生器，留到串行口章节。</p>
+    <figure class="fig" data-visual-id="timer-mode-table" data-visual-title="定时器四种工作方式对照" data-visual-type="方式对照表" data-visual-relation="M1M0 的四种组合分别对应 13 位、16 位、8 位自动重装，以及 T0 拆分、T1 作波特率发生器" data-visual-source="M1 M0 表示定时器的工作方式，是 13 位定时还是 16 位定时还是 8 位定时……方式 3 T0 分两个 8 位定时器，T1 作为波特率发生器……现在用 16 位定时和 8 位定时">
+      <div class="tscroll"><table>
+        <thead><tr><th>M1 M0</th><th>方式</th><th>含义</th><th>课堂安排</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">00</td><td>方式 0</td><td>13 位定时/计数</td><td>非考研同学不用关心</td></tr>
+          <tr class="hl"><td class="mono"><b>01</b></td><td><b>方式 1</b></td><td>16 位：TH+TL 连起来用，计满 65536 溢出</td><td><span class="tag">本课重点</span></td></tr>
+          <tr class="hl"><td class="mono"><b>10</b></td><td><b>方式 2</b></td><td>8 位：TL 计数，TH 备份初值，自动重装</td><td><span class="tag">本课重点</span></td></tr>
+          <tr><td class="mono">11</td><td>方式 3</td><td>T0 拆成两个 8 位定时器；T1 作波特率发生器</td><td><span class="tag dim">暂不讨论</span></td></tr>
+        </tbody>
+      </table></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="part">
+  <div class="part-h"><span class="part-num">Part 2</span><span class="part-t">一条通路讲清计数、门控与中断</span></div>
+  <div class="part-line"></div>
+
+  <div class="card">
+    <h2>方式 1 计数通路，直接上手操作</h2>
+    <p>方式 1 把 TH、TL 连成 16 位一起用。看四个关键件：<b>脉冲源</b>（<span class="mono">C/<span class="ovl">T</span></span> 选）、<b>与门</b>（TR0 和 GATE 路共同控制）、<b>16 位计数器</b>、<b>溢出标志</b>。点 TR0 启动，再试 GATE 和按钮：</p>
+    <figure class="fig" data-visual-id="mode1-circuit-demo" data-visual-title="方式1 计数通路与门控（可操作）" data-visual-type="通路交互演示" data-visual-relation="C/T 选择脉冲来源，TR0 与 GATE/P3.2 共同打开与门；计满 65536 溢出置 TF0 并转 000BH" data-visual-source="定时相当于开关往上打震荡电路……一个机器周期加1……溢出的时候它就在这放个标志一同时申请中断……get 设成 1，按下去的时候就暂停">
+      <div class="circuit">
+        <div class="two-src">
+          <button type="button" class="ck on" id="srcT">晶振 ÷12<small>机器周期脉冲</small></button>
+          <button type="button" class="ck" id="srcX">P3.4（T0 脚）<small>外部脉冲</small></button>
+        </div>
+        <span class="ck-ar" id="arA">→</span>
+        <div class="ck" id="ctSw"><b class="mono">C/<span class="ovl">T</span></b><small id="ctLab">0 · 定时</small></div>
+        <span class="ck-ar" id="arB">→</span>
+        <div class="ck" id="andBlk"><b>与门</b><small>TR0=<span id="andTr">0</span> · GATE 路=<span id="andGt">—</span></small></div>
+        <span class="ck-ar" id="arC">→</span>
+        <div class="ck cnt" id="cntBox"><span class="cnt-val" id="cntVal">65530</span><small>16 位计数器 · 满 65536 溢出</small><span class="cnt-bar"><i id="cntBar"></i></span></div>
+      </div>
+      <div class="of" id="ofRow">计满 65536 → TF0 置 1 → 申请中断 → 转入 000BH，服务程序重装初值 65530</div>
+      <div class="ctrl">
+        <button type="button" class="btn" id="cTr">TR0 = 0</button>
+        <button type="button" class="btn" id="cGate">GATE = 0</button>
+        <button type="button" class="btn" id="cInt">按住 P3.2（=0）</button>
+        <button type="button" class="btn" id="cRst">重装初值</button>
+      </div>
+      <div class="statline"><span class="stat" id="stRun">已停止</span><span class="stat" id="stTf">TF0 = 0</span></div>
+      <div class="bitinfo" id="expl">TR0 = 0：与门关着，不计数。程序里 SETB TR0 后才开始。</div>
+      <figcaption class="figcap">演示以初值 <b>65530</b> 起步——对应"6 罐打包"：再计 6 个脉冲即溢出、申请中断、重装初值继续。计数模式下脉冲代表引脚事件，此处按固定节奏自动送入。</figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>从晶振到机器周期</h2>
+    <p><b>振荡周期</b>是晶振频率的倒数；<b class="kw">12 个振荡周期 = 1 个机器周期</b>；每来一个机器周期，计数器加 1。</p>
+    <figure class="fig" data-visual-id="timing-cadence" data-visual-title="晶振到机器周期的换算链" data-visual-type="换算链图" data-visual-relation="振荡频率除以 12 得机器频率，每个机器周期输出一个脉冲使计数器加 1" data-visual-source="12 个震荡周期就是一个机器周期……震荡频率除以一个 12 就是机器的一个频率……一个机器周期就来一个脉冲，把这个计数器加 1">
+      <div class="chain">
+        <span class="chd">晶振 f<sub>osc</sub></span><span class="ar">→</span>
+        <span class="chd">振荡周期 = 1/f<sub>osc</sub></span><span class="ar">→</span>
+        <span class="chd">×12 = 机器周期</span><span class="ar">→</span>
+        <span class="chd">每机器周期 <em>+1</em></span>
+      </div>
+      <div class="exrow">
+        <span>12MHz → 机器周期 <b>1μs</b></span>
+        <span>6MHz → 机器周期 <b>2μs</b></span>
+      </div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>GATE 门控：篮球暂停按钮</h2>
+    <p><span class="mono">GATE=0</span>：只看 TR0，=1 就一直数，引脚不起作用。<span class="mono">GATE=1</span>：还要 <b class="mono">P3.2（INT0）</b>为高电平才数——松开时上拉电阻把引脚拉成 1，照常计数；按下接 GND 变 0，暂停。老师用篮球计时打比方：休息时按住按钮，开赛松开继续。要用按钮，设置时 <b class="kw">GATE 必须写 1</b>。</p>
+    <figure class="fig" data-visual-id="gate-control-demo" data-visual-title="GATE 门控与暂停按钮" data-visual-type="接线与状态对照图" data-visual-relation="GATE=0 时仅 TR0 决定计数；GATE=1 时还需 P3.2 为高电平，按下按钮（低电平）即暂停" data-visual-source="这个 get 是 0 的话……就看这个 TR……假如说这个 get 设成是 1……你按下去的时候……就是你要暂停的时候，把暂停按下去">
+      <div class="tscroll"><table>
+        <thead><tr><th>GATE</th><th>TR0</th><th>P3.2（INT0）</th><th>计数器</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">0</td><td class="mono">1</td><td>不起作用</td><td><span class="tag">计数</span></td></tr>
+          <tr><td class="mono">1</td><td class="mono">1</td><td class="mono">1（松开，上拉）</td><td><span class="tag">计数</span></td></tr>
+          <tr><td class="mono">1</td><td class="mono">1</td><td class="mono">0（按下接 GND）</td><td><span class="tag wn">暂停</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="figscroll" style="margin-top:12px">
+      <svg viewBox="0 0 460 150" style="min-width:430px;width:100%">
+        <line x1="40" y1="28" x2="420" y2="28" class="w1"></line>
+        <text x="40" y="16" class="wt strong">+5V</text>
+        <rect x="222" y="28" width="16" height="38" rx="3" class="wr"></rect>
+        <text x="246" y="52" class="wt">上拉电阻</text>
+        <line x1="230" y1="66" x2="230" y2="92" class="w1"></line>
+        <circle cx="230" cy="92" r="5" class="wn"></circle>
+        <text x="128" y="97" class="wt strong">P3.2 / INT0</text>
+        <line x1="235" y1="92" x2="320" y2="92" class="w1"></line>
+        <circle cx="324" cy="92" r="4" class="wn"></circle>
+        <line x1="329" y1="90" x2="366" y2="70" class="w1"></line>
+        <circle cx="371" cy="92" r="4" class="wn"></circle>
+        <text x="310" y="60" class="wt">按钮（按下闭合）</text>
+        <line x1="375" y1="92" x2="398" y2="92" class="w1"></line>
+        <line x1="388" y1="104" x2="408" y2="104" class="w1"></line>
+        <line x1="392" y1="111" x2="404" y2="111" class="w1"></line>
+        <line x1="396" y1="118" x2="400" y2="118" class="w1"></line>
+        <text x="412" y="115" class="wt">GND</text>
+        <text x="40" y="142" class="wt">松开：电阻把引脚拉成 1 · 按下：引脚接 GND = 0</text>
+      </svg>
+      </div>
+      <figcaption class="figcap">引脚位置见教材第 30 页引脚图：P3.4 是 T0 的计数脉冲输入，P3.2 是 INT0。按下/松开的效果可在上面的通路演示里试。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="part">
+  <div class="part-h"><span class="part-num">Part 3</span><span class="part-t">方式 1 与方式 2：溢出之后见分晓</span></div>
+  <div class="part-line"></div>
+
+  <div class="card">
+    <h2>关键差别：会不会自动重装</h2>
+    <p>两种方式的前半段完全一样——<span class="mono">C/<span class="ovl">T</span></span> 选脉冲源、TR 启停；差别集中在<b class="kw">溢出之后</b>：方式 1 归 0 后初值要靠程序重写，漏写就会从 0 数到 65536；方式 2 的 TH 备份初值，溢出瞬间自动装回 TL。</p>
+    <figure class="fig" data-visual-id="mode1-vs-mode2" data-visual-title="方式1 与方式2 关键区别" data-visual-type="对照矩阵" data-visual-relation="方式1 十六位不自动重装，须程序重写初值；方式2 八位、TH0 备份初值并自动装回 TL0" data-visual-source="方式一，是 16 位的，不是初值，一定要我们写进去，不能自动重装的……方式二，是 8 位的初值是可以自动重装的，就这区别">
+      <div class="tscroll"><table>
+        <thead><tr><th></th><th>方式 1 · 16 位</th><th>方式 2 · 8 位自动重装</th></tr></thead>
+        <tbody>
+          <tr><th>计数器构成</th><td>高 8 位 + 低 8 位连起来用，计满 65536</td><td>TL 单独计，计满 256</td></tr>
+          <tr><th>6 罐打包的初值</th><td class="mono">65530（65536−6）</td><td class="mono">250（256−6），TH、TL 同放 250</td></tr>
+          <tr><th>溢出之后</th><td>归 0，初值由程序重写</td><td>TH 自动把 250 装回 TL</td></tr>
+          <tr><th>漏写初值会怎样</th><td>从 0 数到 65536 才溢出——6 罐变成 65536 才打包</td><td>不会发生：机制自动补初值</td></tr>
+        </tbody>
+      </table></div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>亲手触发一次自动重装</h2>
+    <p>点"+1"看 TL0 计到 256 的瞬间：TH0 把 <b class="mono">250</b> 自动装回 TL0，<b>不需要程序参与</b>。</p>
+    <figure class="fig" data-visual-id="mode2-reload-demo" data-visual-title="方式2 自动重装演示（可操作）" data-visual-type="重装演示（交互）" data-visual-relation="TH0 与 TL0 同放初值 250，TL0 每脉冲加 1，计到 256 溢出后 TH0 自动把 250 重装进 TL0" data-visual-source="它是在高八位计存器里面放 250，低八位计存器里面也放个 250……到了 256 以后呢，它就会溢出……它自动把它的一个 250 就送给它……这叫自动重装">
+      <div class="rld">
+        <div class="regbox"><b>TH0</b><span class="big">250</span><small>初值备份（不动）</small></div>
+        <div class="rld-mid" id="rlArrow"><span>→</span>溢出瞬间<br>自动装回 250</div>
+        <div class="regbox" id="tlBox"><b>TL0</b><span class="big" id="tlVal">250</span><small>正在计数</small><span class="cnt-bar"><i id="tlBar"></i></span></div>
+      </div>
+      <div class="of" id="rlMsg">每来一个脉冲 TL0 加 1，目标 256（2 的 8 次方）</div>
+      <div class="ctrl">
+        <button type="button" class="btn" id="rlStep">+1 脉冲</button>
+        <button type="button" class="btn" id="rlAuto">自动计数</button>
+        <button type="button" class="btn" id="rlRst">复位</button>
+      </div>
+      <figcaption class="figcap">方式 1 没有这套机制：溢出后自动归 0，初值必须由程序在服务程序里重写。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PART 4 ================= -->
+<section class="part">
+  <div class="part-h"><span class="part-num">Part 4</span><span class="part-t">初始化与初值计算</span></div>
+  <div class="part-line"></div>
+
+  <div class="card">
+    <h2>初始化四步</h2>
+    <p class="muted">定时器用前必须初始化——"准备工作做好，它才计数"。</p>
+    <figure class="fig" data-visual-id="timer-init-steps" data-visual-title="定时器初始化四步" data-visual-type="步骤流程图" data-visual-relation="先送 TMOD 方式控制字，再送计数初值，设定中断允许，最后 TR0/TR1 启动" data-visual-source="要根据要求给方式寄存器送一个方式控制字……要送好初值……给中断允许控制字要设定好……要启动，启动或者静止，TR0 或者 TR1">
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span><div><b>写方式控制字 TMOD</b><span>选 T0/T1 半边、方式 1/2、定时还是计数、要不要门控</span></div></div>
+        <div class="step"><span class="step-n">2</span><div><b>装计数初值 TH/TL</b><span>要计多久，取决于"盆里先放多少水"</span></div></div>
+        <div class="step"><span class="step-n">3</span><div><b>开中断允许 IE</b><span>EA 总中断 + ET0/ET1 分中断，用中断方式缺一不可</span></div></div>
+        <div class="step"><span class="step-n">4</span><div><b>启动</b><span>SETB TR0/TR1 开始计数；清 0 即停止</span></div></div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>初值公式，不用背</h2>
+    <p>初值可以直接从"盆里的水"想出来：初值是盆里<b>先放的水</b>，剩的水一滴一滴滴完，滴完的时间就是定时时长。</p>
+    <figure class="fig" data-visual-id="init-value-formula" data-visual-title="计数初值计算公式" data-visual-type="公式卡" data-visual-relation="计数长度 = 计满值减初值，乘以机器周期即为定时时间；方式1 用 65536，方式2 用 256" data-visual-source="6536（65536）减去初值，是不是这个就是你要计数的值……乘以机器周期……那么这个公式理解吗……方式2 和方式1 区别就在于一个是 8 位的一个是 16 位的">
+      <div class="f-main">定时时间 =（计满值 − 初值 X）× 机器周期</div>
+      <div class="f-sub">计满值：方式 1 = 2<sup>16</sup> = 65536 · 方式 2 = 2<sup>8</sup> = 256<br>
+      机器周期 = 12 ÷ 晶振频率（12MHz → 1μs，6MHz → 2μs）<br>
+      反推初值：X = 计满值 − 定时时间 ÷ 机器周期</div>
+      <div class="exrow"><span>快检：12MHz · 方式 1 · 定时 1ms → 机器周期 1μs → X = <b>65536 − 1000</b>（再转十六进制）</span></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PART 5 ================= -->
+<section class="part">
+  <div class="part-h"><span class="part-num">Part 5</span><span class="part-t">例题：500μs 方波（T0 · 中断方式）</span></div>
+  <div class="part-line"></div>
+
+  <div class="card">
+    <h2>题意与波形：半周期取反 P1.2</h2>
+    <p>晶振 <b class="mono">6MHz</b>，用 <b>定时器 0、方式 1</b>，在 <b class="mono">P1.2</b> 上产生<b class="kw">周期 500μs</b> 的方波，中断方式实现。方波 1 和 0 的时间各半 → 定时取<b>半周期 250μs</b>，每次溢出把 P1.2 <b class="kw">取反</b>。</p>
+    <figure class="fig" data-visual-id="square-wave-example" data-visual-title="500μs 方波与定时取半周期" data-visual-type="波形示意图" data-visual-relation="方波高低电平各占一半，定时取半周期 250μs，每次溢出把输出引脚取反" data-visual-source="方波就是 1 的时间和 0 的时间是一样的……250 是高电平，250 是低电平……不停地把这个引角取反">
+      <div class="figscroll">
+      <svg viewBox="0 0 680 180" style="min-width:560px;width:100%">
+        <line x1="60" y1="30" x2="60" y2="132" class="wg"></line>
+        <line x1="200" y1="30" x2="200" y2="132" class="wg"></line>
+        <line x1="340" y1="30" x2="340" y2="132" class="wg"></line>
+        <line x1="480" y1="30" x2="480" y2="132" class="wg"></line>
+        <line x1="620" y1="30" x2="620" y2="132" class="wg"></line>
+        <text x="14" y="40" class="wt strong">P1.2</text>
+        <text x="40" y="52" class="wt">1</text>
+        <text x="40" y="108" class="wt">0</text>
+        <path d="M60 48 H200 V104 H340 V48 H480 V104 H620" class="wv"></path>
+        <circle cx="200" cy="104" r="4.5" class="wd"></circle>
+        <circle cx="340" cy="48" r="4.5" class="wd"></circle>
+        <circle cx="480" cy="104" r="4.5" class="wd"></circle>
+        <circle cx="620" cy="48" r="4.5" class="wd"></circle>
+        <line x1="60" y1="26" x2="200" y2="26" class="w1"></line>
+        <text x="130" y="18" text-anchor="middle" class="wt strong">定时 250μs（半周期）</text>
+        <text x="352" y="24" class="wt">溢出瞬间 CPL P1.2 取反</text>
+        <text x="60" y="152" text-anchor="middle" class="wt">0</text>
+        <text x="200" y="152" text-anchor="middle" class="wt">250</text>
+        <text x="340" y="152" text-anchor="middle" class="wt">500</text>
+        <text x="480" y="152" text-anchor="middle" class="wt">750</text>
+        <text x="620" y="152" text-anchor="middle" class="wt">1000</text>
+        <text x="628" y="172" text-anchor="end" class="wt">单位 μs · 机器周期 2μs → 每半周期数 125 个</text>
+      </svg>
+      </div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>方式字 01H，初值 65411</h2>
+    <p>三个量定下来程序就有了：<b>方式字</b>、<b>初值</b>、初值的<b>十六进制</b>形式。</p>
+    <figure class="fig" data-visual-id="example-tmod-word" data-visual-title="实例方式字的确定" data-visual-type="位填充图" data-visual-relation="T0 半字节 GATE=0、C/T=0、M1M0=01，T1 未用写 0，得 TMOD=01H" data-visual-source="这两位是不是应该是零一……现在是机器脉冲，所以这个要设零……没有说要门控……T 没有怎么办，随便你写什么，我们就写零……它的 16 进制是 01H">
+      <div class="grp-lab"><b>高 4 位 · T1</b><span>本例未用，全部写 0</span></div>
+      <div class="cells">
+        <div class="cell"><span class="cn">GATE</span><span class="cv">0</span><span class="cr">未用</span></div>
+        <div class="cell"><span class="cn">C/<span class="ovl">T</span></span><span class="cv">0</span><span class="cr">未用</span></div>
+        <div class="cell"><span class="cn">M1</span><span class="cv">0</span><span class="cr">未用</span></div>
+        <div class="cell"><span class="cn">M0</span><span class="cv">0</span><span class="cr">未用</span></div>
+      </div>
+      <div class="grp-lab"><b>低 4 位 · T0</b><span>逐位说明理由</span></div>
+      <div class="cells">
+        <div class="cell"><span class="cn">GATE</span><span class="cv">0</span><span class="cr">不用门控</span></div>
+        <div class="cell"><span class="cn">C/<span class="ovl">T</span></span><span class="cv">0</span><span class="cr">定时·数机器脉冲</span></div>
+        <div class="cell"><span class="cn">M1</span><span class="cv">0</span><span class="cr">方式 1</span></div>
+        <div class="cell one"><span class="cn">M0</span><span class="cv">1</span><span class="cr">方式 1（16 位）</span></div>
+      </div>
+      <div class="reschip">TMOD = 0000 0001B = <b>01H</b></div>
+    </figure>
+    <figure class="fig" data-visual-id="init-value-calc" data-visual-title="实例初值计算" data-visual-type="公式推演" data-visual-relation="机器周期 2μs，定时 250μs 需计 125 个，X = 65536 − 125 = 65411" data-visual-source="65536-X 等于多少？等于 125……X 就等于 65536 减 125……65536 就是 2 的 16 次方">
+      <div class="cal">
+        <div class="hline">机器周期 = 12 ÷ 6MHz = <b>2μs</b></div>
+        <div class="hline">定时时长 = 半周期 = 500μs ÷ 2 = <b>250μs</b></div>
+        <div class="hline fline">(65536 − X) × 2μs = 250μs</div>
+        <div class="hline">→ 65536 − X = 125 → X = 65536 − 125 = <b>65411</b></div>
+      </div>
+      <div class="reschip">65411 = FF83H：高 8 位 <b>FF</b> → TH0 · 低 8 位 <b>83</b> → TL0</div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>65411 → FF83H：两种算法</h2>
+    <p class="muted">汇编要写十六进制，转换必须会算。倒除法列竖式最稳；先化 125 = 7DH，再用 10000H 借位减更快。</p>
+    <figure class="fig" data-visual-id="hex-conversion" data-visual-title="65411 转 FF83H 的两种算法" data-visual-type="算法对照图" data-visual-relation="除 16 取余逐位得 FF83；或用 10000H 减 7DH 逐位借 16 更快" data-visual-source="65411÷16 上是 4088 余数写上去……65536 就是 1000H 这个……把 125 换成 16 进制……不够减怎么办？减借 1 借 16">
+      <div class="hex2" data-grid="">
+        <div class="hexp">
+          <h3>① 除 16 取余（倒除法）</h3>
+          <div class="hline">65411 ÷ 16 = 4088 … <b>3</b><br>
+          4088 ÷ 16 = 255 … <b>8</b><br>
+          255 ÷ 16 = 15 … 15 → <b>F</b><br>
+          15 ÷ 16 = 0 … 15 → <b>F</b><br>
+          <em>余数从下往上读 →</em> <b style="color:var(--accent)">FF83H</b></div>
+        </div>
+        <div class="hexp">
+          <h3>② 10000H − 007DH（借位减）</h3>
+          <div class="hline">65536 就是 10000H；125 = 7DH<br>
+          16 − 13(D) = <b>3</b><br>
+          借 1 后：16 − 1 − 7 = <b>8</b><br>
+          再借：16 − 1 − 0 = <b>F</b><br>
+          再借：16 − 1 − 0 = <b>F</b><br>
+          <em>→</em> <b style="color:var(--accent)">FF83H</b></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>中断入口地址表</h2>
+    <p class="muted">溢出后转到对应入口地址执行服务程序，地址要在程序里用 ORG 写明。</p>
+    <figure class="fig" data-visual-id="interrupt-vector-table" data-visual-title="中断入口地址一览" data-visual-type="地址对照表" data-visual-relation="定时器 0 溢出后跳到 000BH 执行中断程序，0003—0023 为各中断入口地址" data-visual-source="还记得吧，这个终端入口地址是多少？前面说的 0003 000B 0013 001B 0023……这个就是定时器 0 的一个入口地址">
+      <div class="tscroll"><table>
+        <thead><tr><th>入口地址</th><th>中断源</th><th>使用场合</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">0003H</td><td>外中断 0</td><td>—</td></tr>
+          <tr class="hl"><td class="mono"><b>000BH</b></td><td><b>定时器 0</b></td><td><span class="tag">例题使用</span></td></tr>
+          <tr><td class="mono">0013H</td><td>外中断 1</td><td>—</td></tr>
+          <tr class="hl"><td class="mono"><b>001BH</b></td><td><b>定时器 1</b></td><td><span class="tag">课堂练习使用</span></td></tr>
+          <tr><td class="mono">0023H</td><td>串行口</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>完整程序：后台计数的方波</h2>
+    <p>主程序把四步初始化做完后踏步；定时器像<b class="kw">后台助手</b>自己计时，到点进中断服务程序，主程序不受影响。</p>
+    <figure class="fig" data-visual-id="square-wave-program" data-visual-title="500μs 方波完整程序" data-visual-type="代码注解" data-visual-relation="初始化后主程序自由运行，每次溢出进 000BH 服务程序取反 P1.2 并重写初值" data-visual-source="0000H 是转到主程序……000BH 一旦中断来的话就跳到这个程序去……orl 01H……SETB EA 开总中断，SETB ET0 开定时器 0 中断……SETB TR0 启动定时器……不停地把这个引角取反">
+      <pre class="codepanel">        <span class="lb">ORG</span>   0000H
+        <span class="lb">LJMP</span>  MAIN          <span class="cm">; 上电转主程序</span>
+        <span class="lb">ORG</span>   000BH          <span class="cm">; T0 中断入口</span>
+        <span class="lb">LJMP</span>  T0IS           <span class="cm">; 溢出 → 跳服务程序</span>
+MAIN:   <span class="lb">MOV</span>   SP,#30H        <span class="cm">; 设堆栈</span>
+        <span class="lb">ANL</span>   TMOD,#0F0H     <span class="cm">; 清低 4 位，不动 T1 的设置</span>
+        <span class="lb">ORL</span>   TMOD,#01H      <span class="cm">; T0：GATE=0 C/T=0 方式1</span>
+        <span class="lb">MOV</span>   TH0,#0FFH      <span class="cm">; 装初值 FF83H（=65411）高 8 位</span>
+        <span class="lb">MOV</span>   TL0,#083H      <span class="cm">; 低 8 位</span>
+        <span class="lb">SETB</span>  EA             <span class="cm">; 开总中断</span>
+        <span class="lb">SETB</span>  ET0            <span class="cm">; 开 T0 中断</span>
+        <span class="lb">SETB</span>  TR0            <span class="cm">; 启动 T0，后台开始计时</span>
+        <span class="lb">SJMP</span>  $              <span class="cm">; 踏步（也可做其他事）</span>
+T0IS:   <span class="lb">MOV</span>   TH0,#0FFH      <span class="cm">; 方式1 不自动重装：重写初值</span>
+        <span class="lb">MOV</span>   TL0,#083H
+        <span class="lb">CPL</span>   P1.2           <span class="cm">; 取反输出 → 方波</span>
+        <span class="lb">RETI</span>                 <span class="cm">; 返回断点</span></pre>
+      <div class="run4">
+        <span><b>1</b>初始化完成、SETB TR0 后，定时器在后台每个机器周期加 1</span>
+        <span><b>2</b>主程序接着做自己的事（这里 SJMP $ 踏步），互不影响</span>
+        <span><b>3</b>计满 65536 溢出 → CPU 转 000BH：重装初值 → CPL P1.2 → RETI</span>
+        <span><b>4</b>回到断点，主程序继续；定时器又开始下一轮计时</span>
+      </div>
+      <figcaption class="figcap">ANL + ORL 配合是关键技巧：与 0F0H 保住 T1 半字节、或 01H 写入 T0 新值。练习时改成 T1 怎么动，见下表。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PART 6 ================= -->
+<section class="part">
+  <div class="part-h"><span class="part-num">Part 6</span><span class="part-t">课堂练习与考前提醒</span></div>
+  <div class="part-line"></div>
+
+  <div class="card">
+    <h2>改成 T1 · 2ms：只动这些行</h2>
+    <p>老师布置：仿照例题改成 <b class="kw">T1、方式 1、晶振 12MHz、P1.2 输出周期 2ms 方波</b>——能独立改对，说明定时器真的会用了（期末开卷也要会"改"）。</p>
+    <figure class="fig" data-visual-id="t1-2ms-exercise" data-visual-title="T1 · 2ms 练习改动对照" data-visual-type="改动对照表" data-visual-relation="换 T1 需改中断入口、TMOD 高4位、寄存器名与初值；总中断、取反与返回指令不变" data-visual-source="允许中断里面第一是不用改的，还 CPL P1.2 不用改……这这三个就不用改，其他都改下来……你要先把高四位清零……2毫秒是周期啊，对，你要除2">
+      <div class="tscroll"><table>
+        <thead><tr><th>改动项</th><th>例题（T0 · 500μs）</th><th>练习（T1 · 2ms）</th></tr></thead>
+        <tbody>
+          <tr><th>定时时长</th><td>500μs ÷ 2 = 250μs</td><td>2ms ÷ 2 = <b>1ms</b>（周期要除 2）</td></tr>
+          <tr><th>机器周期</th><td class="mono">2μs（6MHz）</td><td class="mono">1μs（12MHz）</td></tr>
+          <tr><th>计数长度</th><td class="mono">125</td><td class="mono">1000</td></tr>
+          <tr><th>初值</th><td class="mono">65411 = FF83H</td><td class="mono">64536 = FC18H</td></tr>
+          <tr><th>TH / TL</th><td class="mono">TH0=0FFH · TL0=083H</td><td class="mono">TH1=0FCH · TL1=018H</td></tr>
+          <tr><th>中断入口</th><td class="mono">ORG 000BH</td><td class="mono">ORG 001BH</td></tr>
+          <tr><th>TMOD 方式字</th><td class="mono">01H（低 4 位=0001）</td><td class="mono">10H（高 4 位=0001）</td></tr>
+          <tr><th>清半字节掩码</th><td class="mono">ANL TMOD,#0F0H</td><td class="mono">ANL TMOD,#0FH（清高 4 位）</td></tr>
+          <tr><th>写入方式</th><td class="mono">ORL TMOD,#01H</td><td class="mono">ORL TMOD,#10H</td></tr>
+          <tr><th>允许与启动</th><td class="mono">SETB ET0 · SETB TR0</td><td class="mono">SETB ET1 · SETB TR1</td></tr>
+        </tbody>
+      </table></div>
+      <figcaption class="figcap">不用改的：ORG 0000H、MOV SP,#30H、SETB EA、CPL P1.2、RETI。中断服务程序的标号只要和 LJMP 处配对即可，改叫 T1IS 也行。</figcaption>
+    </figure>
+    <ul class="errs">
+      <li>2ms 是<b>整个方波周期</b>，定时值要再除 2 = 1ms——课上就有同学忘了除。</li>
+      <li>T1 的中断入口是 <b class="mono">001BH</b>，不是 000BH。</li>
+      <li>掩码方向别写反：改 T1 清<b>高</b> 4 位用 <span class="mono">#0FH</span>，照抄 #0F0H 就错了。</li>
+      <li>十六进制以字母开头要<b>补前导 0</b>：0FCH、018H、0F0H；数字开头不用（如 30H）。</li>
+    </ul>
+  </div>
+
+  <div class="insight">
+    <h2>开卷也抄不对：这一章为什么值得吃透</h2>
+    <ul>
+      <li>老师明确提示：定时器<b>应用实例考试 99% 要考</b>；期末开卷——"翻到了也抄不对"，会逐行"改"才算会。</li>
+      <li>课堂改题暴露的失分点很集中：忘除 2、漏改入口地址与 TMOD 半字节、掩码方向、前导 0——都是"抄模板"抄出来的错。</li>
+      <li>初值公式不必背：想成"盆里剩的水 × 每滴一滴的时间"，考场上能现场推出来。</li>
+      <li>老师提醒：即将转入实验室上课，课堂面授机会不多，讲课内容与考试直接挂钩。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#eef4f6"></rect>
+<rect x="104" y="184" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="104" y="236" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="104" y="288" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="104" y="340" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="374" y="184" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="374" y="236" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="374" y="288" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="374" y="340" width="34" height="14" rx="3" fill="#4a6672"></rect>
+<rect x="134" y="152" width="244" height="208" rx="18" fill="#16303a"></rect>
+<path d="M168 296 H208 V222 H258 V296 H308 V222 H348" fill="none" stroke="#4cc4e4" stroke-width="12" stroke-linejoin="miter"></path>
+<circle cx="348" cy="296" r="14" fill="none" stroke="#8adcee" stroke-width="6"></circle>
+</svg></template>
+
+</body></html>

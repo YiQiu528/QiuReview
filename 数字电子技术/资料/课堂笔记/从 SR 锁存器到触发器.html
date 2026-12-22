@@ -1,0 +1,837 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="substantive" name="content-status">
+<title>从 SR 锁存器到触发器</title>
+<meta content="mixed" name="artifact-kind">
+<style>
+:root{
+  --page-bg:#f2f5f7;--surface:#ffffff;--surface-2:#edf2f5;--text:#1a2430;--muted:#5c6c7b;
+  --accent:#0d8d9c;--accent-strong:#0a6f7c;--accent-soft:rgba(13,141,156,.10);
+  --border:#dbe4ea;--warn:#c05a17;--warn-soft:rgba(192,90,23,.10);
+  --wave-ink:#33434f;--wave-q:#0d8d9c;--on-accent:#ffffff;
+  --font:system-ui,-apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Courier New",monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{--page-bg:#0b1218;--surface:#121c24;--surface-2:#0f1a21;--text:#e6edf3;--muted:#8fa1b0;
+    --accent:#3ec9d8;--accent-strong:#7fdce7;--accent-soft:rgba(62,201,216,.13);
+    --border:#243440;--warn:#ef9a52;--warn-soft:rgba(239,154,82,.13);
+    --wave-ink:#b3c2ce;--wave-q:#3ec9d8;--on-accent:#062a2e;}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page-bg);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.78}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px 70px}
+
+.hero{padding:42px 0 8px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--accent-strong)}
+h1{font-size:30px;line-height:1.25;margin:10px 0 8px;letter-spacing:.01em}
+.lede{color:var(--muted);font-size:15.5px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12px;font-family:var(--mono);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:3px 11px;background:var(--surface)}
+
+.part{margin-top:46px}
+.part-head{display:flex;gap:14px;align-items:baseline;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:18px}
+.part-no{font-family:var(--mono);font-size:27px;font-weight:700;color:var(--accent);opacity:.55;line-height:1}
+.part-title{font-size:19px;margin:0;line-height:1.4}
+.part-sub{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin:0 0 16px}
+.card>h3{margin:0 0 10px;font-size:17px;line-height:1.45}
+.card p{margin:8px 0;font-size:14.5px}
+.mnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+figure{margin:16px 0 6px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.65}
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px;padding:8px 6px}
+.figscroll svg{display:block;width:100%;min-width:600px;height:auto}
+svg text{font-family:var(--mono)}
+
+.wire{stroke:var(--wave-ink);stroke-width:1.8;fill:none;stroke-linecap:round}
+.gatebody{fill:var(--surface);stroke:var(--wave-ink);stroke-width:1.8}
+.dot{fill:var(--wave-ink)}
+.wlab{font-size:14px;font-weight:700;fill:var(--text)}
+.qout{fill:var(--wave-q)}
+.ovl{stroke:var(--text);stroke-width:1.5;fill:none}
+.gname{font-size:11px;fill:var(--muted);font-family:var(--font)}
+.ctl{font-size:12.5px;font-weight:700;fill:var(--text)}
+.shade{fill:var(--accent-soft)}
+.wgrid{stroke:var(--border);stroke-width:1;fill:none}
+.tr{stroke:var(--wave-ink);stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.tr2{stroke:var(--muted);stroke-width:2;fill:none;opacity:.9;stroke-linejoin:round}
+.tr.q{stroke:var(--wave-q);stroke-width:2.8}
+.wrlabel{font-size:13px;font-weight:700;fill:var(--text)}
+.ann{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.annT{font-size:11.5px;font-weight:700;fill:var(--accent-strong);text-anchor:middle}
+.nbox{fill:var(--surface-2);stroke:var(--wave-ink);stroke-width:1.6}
+.ntt{font-size:15px;font-weight:700;fill:var(--text)}
+.ntt2{font-size:13.5px;font-weight:700;fill:var(--text);font-family:var(--font)}
+.nsub{font-size:12px;fill:var(--muted);font-family:var(--font)}
+.mono{font-family:var(--mono)}
+.pwA{stroke:var(--warn);stroke-width:2.2;fill:none;stroke-linecap:round}
+.pwB{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round}
+.nchipA{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.4}
+.nresA{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+.nchipB{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.nresB{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.nconc{fill:var(--surface-2);stroke:var(--border)}
+.nconct{font-size:13.5px;font-weight:600;fill:var(--text);font-family:var(--font);text-anchor:middle}
+.blk{fill:var(--surface-2);stroke:var(--wave-ink);stroke-width:1.6}
+.cpnet{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:4 4}
+.cplab{font-size:12px;font-weight:700;fill:var(--accent-strong)}
+.tgsm path{fill:var(--surface);stroke:var(--wave-ink);stroke-width:1.5}
+.t0line{stroke:var(--warn);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.t0T{font-size:12.5px;font-weight:700;fill:var(--warn);text-anchor:middle}
+.dwin{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3}
+.dwinT{font-size:12px;font-weight:700;fill:var(--accent-strong);text-anchor:middle}
+
+#tgfig .fw path,#tgfig .fb path{transition:opacity .25s}
+#tgfig .fw.on path,#tgfig .fb.on path{stroke:var(--wave-q);stroke-width:2.4;stroke-dasharray:7 5;animation:tflow 1.1s linear infinite}
+#tgfig .fw.off path,#tgfig .fb.off path{opacity:.22}
+#tgfig .fw.off text{opacity:.45}
+#tgfig .tg{transition:opacity .25s}
+#tgfig .tg.g-on .glyph{stroke:var(--wave-q);fill:var(--accent-soft)}
+#tgfig .tg.g-off{opacity:.32}
+@keyframes tflow{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){#tgfig .fw.on path,#tgfig .fb.on path{animation:none;stroke-dasharray:none}}
+
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.m{font-family:var(--mono);text-align:center;white-space:nowrap}
+table.wide{min-width:520px}
+tr.bad td{background:var(--warn-soft)}
+tr.bad td.m{color:var(--warn);font-weight:700}
+td .s{color:var(--muted);font-size:12.5px}
+
+.callout{border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.insight{font-size:13.5px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:9px 13px;margin:12px 0}
+.insight b{color:var(--text)}
+ul.pts{margin:8px 0;padding-left:0;list-style:none}
+ul.pts li{position:relative;padding-left:18px;margin:7px 0;font-size:14.5px}
+ul.pts li::before{content:"";position:absolute;left:2px;top:.66em;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+
+.evo{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0 4px}
+.evo-node{flex:1 1 128px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-2)}
+.evo-node b{display:block;font-size:13.5px;line-height:1.4}
+.evo-node span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px;line-height:1.5}
+.evo-arr{align-self:center;color:var(--accent);font-weight:700;font-size:16px}
+.evo-node.todo{border-style:dashed}
+
+.demo{border:1px dashed var(--border);border-radius:12px;padding:14px;background:var(--surface-2);margin:14px 0 4px}
+.demo-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--mono);font-size:14px;padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong);font-weight:700}
+.btn .v{font-weight:700}
+.btn.race{border-color:var(--warn);color:var(--warn);font-weight:700}
+.btn.race:hover{background:var(--warn-soft)}
+.seg{display:inline-flex;border:1.5px solid var(--border);border-radius:9px;overflow:hidden}
+.seg button{font-family:var(--mono);font-size:13.5px;padding:7px 14px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.leds{display:flex;gap:10px;margin-left:auto}
+.ledbox{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ledbox>span{font-size:12px;font-family:var(--mono);color:var(--muted)}
+.led{width:58px;height:42px;border-radius:9px;border:1.5px solid var(--border);display:grid;place-items:center;font-family:var(--mono);font-size:20px;font-weight:700;background:var(--surface)}
+.led.sm{width:46px;height:36px;font-size:16px}
+.led.one{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.led.zero{color:var(--muted)}
+.led.bad{background:var(--warn);border-color:var(--warn);color:var(--on-accent)}
+.demo-status{font-size:13.5px;margin:12px 0 0;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+.demo-status.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.demo-msg{font-size:13.5px;margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-soft);border:1px dashed var(--warn);color:var(--warn)}
+.vizhead{margin:14px 0 4px}
+.pend{font-size:13px;color:var(--muted);border-top:1px dashed var(--border);padding-top:10px;margin-top:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.duo>div{border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface-2)}
+.duo h4{margin:0 0 4px;font-size:14px}
+.duo p{margin:0;font-size:13px;color:var(--muted)}
+.wlegend{list-style:none;margin:12px 0 0;padding:0;font-size:13px;color:var(--muted)}
+.wlegend li{margin:5px 0;padding-left:26px;position:relative}
+.wlegend .no{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-family:var(--mono);font-size:11px;font-weight:700;display:grid;place-items:center}
+
+@media (max-width:560px){
+  h1{font-size:24px}
+  .card{padding:16px}
+  .leds{margin-left:0}
+  .duo{grid-template-columns:1fr}
+  .part-no{font-size:22px}
+}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+<style>html{background-color:var(--page-bg)}</style></head>
+<body>
+<div class="wrap">
+<header class="hero">
+<p class="kicker">数字逻辑 · 课堂录音整理</p>
+<h1>从 SR 锁存器到触发器</h1>
+<p class="lede">主线只有一条：先让电路学会“保持”，再学会“确定地写入”——从两个门的双稳态，一路推到看时钟沿的主从结构。</p>
+<div class="chips">
+<span class="chip">时序电路入门</span>
+<span class="chip">锁存器 → 触发器</span>
+<span class="chip">含 2 个交互演示</span>
+</div>
+</header>
+<main>
+<section class="card">
+<h3>本讲主线：从双稳态到边沿触发</h3>
+<figure class="evo" data-visual-id="latch-evolution" data-visual-relation="双稳态核加使能控制写入时机，S/R 绑互补成 D 锁存器，集成八路并加三态输出，最后进入主从边沿触发" data-visual-source="把这个电路呢再搞个复杂一点……好，那接下来呢，我们来说触发器吧" data-visual-title="锁存器演进主线" data-visual-type="流程示意图">
+<div class="evo-node"><b>基本 SR 锁存器</b><span>双稳态核：两个门交叉耦合</span></div>
+<span class="evo-arr">→</span>
+<div class="evo-node"><b>门控 SR</b><span>加使能 E，控制写入时机</span></div>
+<span class="evo-arr">→</span>
+<div class="evo-node"><b>D 锁存器</b><span>S/R 绑成互补，一根数据线</span></div>
+<span class="evo-arr">→</span>
+<div class="evo-node"><b>373 八 D 锁存器</b><span>集成八路 + 三态输出</span></div>
+<span class="evo-arr">→</span>
+<div class="evo-node todo"><b>主从触发器</b><span>看时钟沿（录音到此中断）</span></div>
+</figure>
+</section>
+<div class="part">
+<div class="part-head">
+<span class="part-no">01</span>
+<div>
+<h2 class="part-title">双稳态核心 · 基本 SR 锁存器</h2>
+<p class="part-sub">两个门互相“看住”对方——状态为什么保得住，又哪里会出问题</p>
+</div>
+</div>
+<section class="card">
+<h3>或非门交叉耦合：四种输入</h3>
+<figure class="viz" data-visual-id="nor-latch-circuit" data-visual-relation="R 与 Q̄ 进上门输出 Q，S 与 Q 进下门输出 Q̄，输出交叉反馈构成双稳态" data-visual-source="这是Q，这是Q非……你加上1信号以后，这两个地方一定是0" data-visual-title="或非门交叉耦合 SR 锁存器电路" data-visual-type="电路示意图">
+<div class="figscroll">
+<svg aria-label="或非门交叉耦合 SR 锁存器电路图" role="img" viewBox="0 0 760 252">
+<path class="wire" d="M100 37 H404"></path>
+<path class="wire" d="M100 159 H404"></path>
+<path class="wire" d="M457 46 H690"></path>
+<path class="wire" d="M640 46 V230 H352 V177 H404"></path>
+<path class="wire" d="M457 168 H600"></path>
+<path class="wire" d="M580 168 V96 H360 V55 H404"></path>
+<path class="gatebody" d="M0 0 Q14 18 0 36 Q22 36 44 18 Q22 0 0 0 Z" transform="translate(400,28)"></path>
+<circle class="gatebody" cx="452.5" cy="46" r="4.5"></circle>
+<path class="gatebody" d="M0 0 Q14 18 0 36 Q22 36 44 18 Q22 0 0 0 Z" transform="translate(400,150)"></path>
+<circle class="gatebody" cx="452.5" cy="168" r="4.5"></circle>
+<circle class="dot" cx="640" cy="46" r="3.2"></circle>
+<circle class="dot" cx="580" cy="168" r="3.2"></circle>
+<path class="ovl" d="M605 160 H620"></path>
+<text class="wlab" x="700" y="50">Q</text>
+<text class="wlab" x="606" y="172">Q̄</text>
+<text class="wlab" text-anchor="end" x="92" y="42">R</text>
+<text class="wlab" text-anchor="end" x="92" y="164">S</text>
+<text class="gname" text-anchor="middle" x="422" y="21">或非</text>
+<text class="gname" text-anchor="middle" x="422" y="143">或非</text>
+</svg>
+</div>
+<figcaption>两个或非门首尾交叉：各自的输出替对方“看家”，撤掉输入也能自持——这就是双稳态。</figcaption>
+</figure>
+<div class="tscroll">
+<table>
+<thead><tr><th>S</th><th>R</th><th>次态 Q<sup>n+1</sup></th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="m">0</td><td class="m">0</td><td class="m">Q<sup>n</sup></td><td>保持：初态 0 还是 0，初态 1 还是 1</td></tr>
+<tr><td class="m">1</td><td class="m">0</td><td class="m">1</td><td>置 1（Set）</td></tr>
+<tr><td class="m">0</td><td class="m">1</td><td class="m">0</td><td>清零（Reset）</td></tr>
+<tr class="bad"><td class="m">1</td><td class="m">1</td><td class="m">Q=Q̄=0</td><td>非互补；同时撤销会竞态 → 禁止（见下）</td></tr>
+</tbody>
+</table>
+</div>
+<p>四种输入里三种规规矩矩，只有 S=R=1 埋着问题——下面专门看它。</p>
+</section>
+<section class="card">
+<h3>禁止态：错在释放，不在锁住</h3>
+<p>S=R=1 时，或非门见到 1 就输出 0，Q 与 Q̄ 同时为 0。形式上本该互补，这里不再纠结形式，按门的实际物理特性看：<b>等于 00 本身没有问题</b>，它是真实存在的门级状态。</p>
+<figure class="viz" data-visual-id="sr-race-paths" data-visual-relation="从 S=R=1 同时回 0，先分析上门得次态 1，先分析下门得次态 0，两者都稳定却互为否定" data-visual-source="一个是次态是0态，一个是次态是1态……谁先抢到算谁的了" data-visual-title="禁止态同时释放的两种分析路径" data-visual-type="路径示意图">
+<div class="figscroll">
+<svg aria-label="禁止态同时释放的两条分析路径" role="img" viewBox="0 0 760 336">
+<rect class="nbox" height="72" rx="12" width="176" x="24" y="120"></rect>
+<text class="ntt mono" text-anchor="middle" x="112" y="150">S=R=1</text>
+<text class="nsub" text-anchor="middle" x="112" y="174">Q=Q̄=0（都为 0）</text>
+<path class="wire" d="M200 156 H250"></path>
+<circle class="dot" cx="250" cy="156" r="3"></circle>
+<text class="nsub" x="258" y="146">同时撤销 → 都回 0</text>
+<path class="pwA" d="M250 156 V84 H320"></path>
+<rect class="nchipA" height="60" rx="10" width="196" x="320" y="54"></rect>
+<text class="ntt2" text-anchor="middle" x="418" y="78">先算上门（R 侧）</text>
+<text class="nsub mono" text-anchor="middle" x="418" y="100">0或0=0 → Q→1 → 压下门</text>
+<path class="pwA" d="M516 84 H560"></path>
+<rect class="nresA" height="66" rx="10" width="176" x="560" y="50"></rect>
+<text class="ntt mono" text-anchor="middle" x="648" y="78">Q=1，Q̄=0</text>
+<text class="nsub" text-anchor="middle" x="648" y="102">稳定 ✓</text>
+<path class="pwB" d="M250 156 V232 H320"></path>
+<rect class="nchipB" height="60" rx="10" width="196" x="320" y="202"></rect>
+<text class="ntt2" text-anchor="middle" x="418" y="226">先算下门（S 侧）</text>
+<text class="nsub mono" text-anchor="middle" x="418" y="248">0或0=0 → Q̄→1 → 压上门</text>
+<path class="pwB" d="M516 232 H560"></path>
+<rect class="nresB" height="66" rx="10" width="176" x="560" y="198"></rect>
+<text class="ntt mono" text-anchor="middle" x="648" y="226">Q=0，Q̄=1</text>
+<text class="nsub" text-anchor="middle" x="648" y="250">稳定 ✓</text>
+<rect class="nconc" height="36" rx="9" width="712" x="24" y="284"></rect>
+<text class="nconct" x="380" y="307">两条路径都稳定、却互为否定 —— 谁先抢到算谁的</text>
+</svg>
+</div>
+<figcaption>从 S=R=1 同时撤销出发：先算哪个门，就落到哪个稳定结果——两条路都成立，却互为否定。</figcaption>
+</figure>
+<p>结果取决于哪个门延时长——<b>谁先抢到算谁的</b>。若工艺把两个门的延时做得完全一致，结果就悬在随机的一瞬。这种情况不允许出现。</p>
+<div class="callout warn"><b>约束 S·R=0：</b>排除 S=R=1。注意 Q=Q̄=0 并非“器件坏了”——加约束防的是同时释放后的竞态，不是否认这个状态存在。</div>
+</section>
+<section class="card">
+<h3>动手试：基本 SR 锁存器</h3>
+<p>点 S、R 试四种组合；做出 S=R=1 后点“同时撤销”——同一次操作，结果可能每次都不一样。</p>
+<div class="demo" data-visual-id="sr-latch-demo" data-visual-relation="切换 S、R 观察 Q 与 Q̄；S=R=1 后同时撤销，演示竞态的随机结果" data-visual-source="谁先抢到算谁的了……我们就给它加一个约束条件，就是S与上R=0" data-visual-title="基本 SR 锁存器交互演示" data-visual-type="交互原型">
+<div class="demo-row">
+<div class="btns">
+<button class="btn sw" id="d1-s" type="button">S = <span class="v">0</span></button>
+<button class="btn sw" id="d1-r" type="button">R = <span class="v">0</span></button>
+<button class="btn race" hidden="" id="d1-race" type="button">同时撤销 S、R → 00</button>
+</div>
+<div class="leds">
+<div class="ledbox"><span>Q</span><output class="led" id="d1-q">0</output></div>
+<div class="ledbox"><span>Q̄</span><output class="led" id="d1-qb">1</output></div>
+</div>
+</div>
+<p class="demo-status" id="d1-st"></p>
+<p class="demo-msg" hidden="" id="d1-msg"></p>
+</div>
+</section>
+<section class="card">
+<h3>变体：与非门版，低电平有效</h3>
+<div class="callout"><b>先做等效再下结论：</b>一看到“或”形的符号别急着按或非分析——从等效角度看，这是<b>与非门</b>。两个与非门交叉耦合，同样是双稳态结构。</div>
+<figure class="viz" data-visual-id="nand-latch-circuit" data-visual-relation="S 与 Q̄ 进上与非门出 Q，R 与 Q 进下与非门出 Q̄；输入端小圈表示低电平有效" data-visual-source="从等效的角度来说……这是个与非门……它上面有这个分号，所以这是一个低电平有效" data-visual-title="与非门交叉耦合 SR 锁存器电路" data-visual-type="电路示意图">
+<div class="figscroll">
+<svg aria-label="与非门交叉耦合 SR 锁存器电路图" role="img" viewBox="0 0 760 252">
+<path class="wire" d="M100 37 H391"></path>
+<path class="wire" d="M100 159 H391"></path>
+<path class="wire" d="M457 46 H690"></path>
+<path class="wire" d="M640 46 V230 H352 V177 H400"></path>
+<path class="wire" d="M457 168 H600"></path>
+<path class="wire" d="M580 168 V96 H360 V55 H400"></path>
+<path class="gatebody" d="M0 0 H22 A18 18 0 0 1 22 36 H0 Z" transform="translate(400,28)"></path>
+<path class="gatebody" d="M0 0 H22 A18 18 0 0 1 22 36 H0 Z" transform="translate(400,150)"></path>
+<circle class="gatebody" cx="395.5" cy="37" r="4.5"></circle>
+<circle class="gatebody" cx="395.5" cy="159" r="4.5"></circle>
+<circle class="gatebody" cx="452.5" cy="46" r="4.5"></circle>
+<circle class="gatebody" cx="452.5" cy="168" r="4.5"></circle>
+<circle class="dot" cx="640" cy="46" r="3.2"></circle>
+<circle class="dot" cx="580" cy="168" r="3.2"></circle>
+<path class="ovl" d="M605 160 H620"></path>
+<text class="wlab" x="700" y="50">Q</text>
+<text class="wlab" x="606" y="172">Q̄</text>
+<text class="wlab" text-anchor="end" x="86" y="42">S</text>
+<text class="wlab" text-anchor="end" x="86" y="164">R</text>
+<text class="gname" text-anchor="middle" x="418" y="21">与非</text>
+<text class="gname" text-anchor="middle" x="418" y="143">与非</text>
+</svg>
+</div>
+<figcaption>与非门交叉耦合；输入端小圈表示低电平有效（即 S̄、R̄），其余结构与或非版一一对应。</figcaption>
+</figure>
+<div class="tscroll">
+<table>
+<thead><tr><th>S̄（S）</th><th>R̄（R）</th><th>次态 Q<sup>n+1</sup></th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="m">1</td><td class="m">1</td><td class="m">Q<sup>n</sup></td><td>两边都无效 → 保持</td></tr>
+<tr><td class="m">0</td><td class="m">1</td><td class="m">1</td><td>S 有效（低）→ 置 1</td></tr>
+<tr><td class="m">1</td><td class="m">0</td><td class="m">0</td><td>R 有效（低）→ 清零</td></tr>
+<tr class="bad"><td class="m">0</td><td class="m">0</td><td class="m">Q=Q̄=1</td><td>同时撤回（都回 1）又见竞态 → 禁止</td></tr>
+</tbody>
+</table>
+</div>
+<p>记名字就够了：<b>S = Set，置 1；R = Reset，清零</b>。约束与或非版等价：<b>不允许 S̄、R̄ 同为 0，即 S·R=0</b>——只是输入换成了低电平有效。</p>
+</section>
+</div>
+<div class="part">
+<div class="part-head">
+<span class="part-no">02</span>
+<div>
+<h2 class="part-title">写入时机 · 门控 SR 锁存器</h2>
+<p class="part-sub">用使能 E 决定什么时候允许写入</p>
+</div>
+</div>
+<section class="card">
+<h3>加使能：两个与门当门卫</h3>
+<p>在基本 SR 锁存器前面加两个与门——这两个与门就是<b>使能（E）控制电路</b>，决定什么时候允许写入。</p>
+<figure class="viz" data-visual-id="gated-latch-circuit" data-visual-relation="S、R 各经一个与门与 E 相与后进基本 SR 锁存器；E=0 恒封锁，E=1 直通" data-visual-source="左侧这两个与门它其实就是所谓的使能信号控制电路……E=1的话……就是S和R" data-visual-title="门控（使能）SR 锁存器电路" data-visual-type="电路示意图">
+<div class="figscroll">
+<svg aria-label="门控 SR 锁存器电路图" role="img" viewBox="0 0 760 252">
+<path class="wire" d="M100 28 H404"></path>
+<path class="wire" d="M100 46 H230"></path>
+<path class="wire" d="M100 150 H404"></path>
+<path class="wire" d="M100 168 H230"></path>
+<path class="wire" d="M274 37 H348 V28 H404"></path>
+<path class="wire" d="M274 159 H348 V150 H404"></path>
+<path class="wire" d="M457 46 H690"></path>
+<path class="wire" d="M640 46 V230 H352 V177 H404"></path>
+<path class="wire" d="M457 168 H600"></path>
+<path class="wire" d="M580 168 V96 H360 V55 H404"></path>
+<path class="gatebody" d="M0 0 H22 A18 18 0 0 1 22 36 H0 Z" transform="translate(230,19)"></path>
+<path class="gatebody" d="M0 0 H22 A18 18 0 0 1 22 36 H0 Z" transform="translate(230,141)"></path>
+<path class="gatebody" d="M0 0 Q14 18 0 36 Q22 36 44 18 Q22 0 0 0 Z" transform="translate(400,28)"></path>
+<circle class="gatebody" cx="452.5" cy="46" r="4.5"></circle>
+<path class="gatebody" d="M0 0 Q14 18 0 36 Q22 36 44 18 Q22 0 0 0 Z" transform="translate(400,150)"></path>
+<circle class="gatebody" cx="452.5" cy="168" r="4.5"></circle>
+<circle class="dot" cx="640" cy="46" r="3.2"></circle>
+<circle class="dot" cx="580" cy="168" r="3.2"></circle>
+<path class="ovl" d="M605 160 H620"></path>
+<text class="wlab" x="700" y="50">Q</text>
+<text class="wlab" x="606" y="172">Q̄</text>
+<text class="wlab" text-anchor="end" x="92" y="32">S</text>
+<text class="wlab" text-anchor="end" x="92" y="50">E</text>
+<text class="wlab" text-anchor="end" x="92" y="154">R</text>
+<text class="wlab" text-anchor="end" x="92" y="172">E</text>
+<text class="gname" x="288" y="33">G3</text>
+<text class="gname" x="288" y="155">G4</text>
+</svg>
+</div>
+<figcaption>左边两个与门是使能控制电路，右边是上一节的基本 SR 锁存器（或非门）；上下两个 E 是同一信号。</figcaption>
+</figure>
+<ul class="pts">
+<li><b>E=0：</b>G3=G4=0，基本 SR 输入恒 00 → 状态不变；S、R 随便跳都不影响。</li>
+<li><b>E=1：</b>与 1 相与不变，G3=S、G4=R → 退化为基本 SR 锁存器。</li>
+</ul>
+<div class="tscroll">
+<table class="wide">
+<thead><tr><th>E</th><th>S</th><th>R</th><th>次态 Q<sup>n+1</sup></th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="m">0</td><td class="m">×</td><td class="m">×</td><td class="m">Q<sup>n</sup></td><td>与门封锁，S、R 不起作用</td></tr>
+<tr><td class="m">1</td><td class="m">0</td><td class="m">0</td><td class="m">Q<sup>n</sup></td><td>保持</td></tr>
+<tr><td class="m">1</td><td class="m">1</td><td class="m">0</td><td class="m">1</td><td>置 1（S 高电平有效）</td></tr>
+<tr><td class="m">1</td><td class="m">0</td><td class="m">1</td><td class="m">0</td><td>清零（R 高电平有效）</td></tr>
+<tr class="bad"><td class="m">1</td><td class="m">1</td><td class="m">1</td><td class="m">Q=Q̄=0</td><td>禁止（约束 S·R=0）</td></tr>
+</tbody>
+</table>
+</div>
+<p>熟练后不用逐门代算：E=1 时，<b>S=1 即置 1、R=1 即清零</b>。</p>
+</section>
+<section class="card">
+<h3>波形：E 是唯一的闸门</h3>
+<figure class="viz" data-visual-id="gated-latch-waveform" data-visual-relation="E=0 时 S/R 跳变被封锁、Q 原电平延长；E=1 时按置1/清零更新 Q" data-visual-source="E=0的话Q3和Q4一定是零……R有效的话那么Q就跳到0，Q非跳到1" data-visual-title="使能信号下的 S/R/Q 波形" data-visual-type="时序波形图">
+<div class="figscroll">
+<svg aria-label="门控 SR 锁存器波形图" role="img" viewBox="0 0 780 474">
+<rect class="shade" height="450" width="100" x="220" y="12"></rect>
+<rect class="shade" height="450" width="100" x="420" y="12"></rect>
+<rect class="shade" height="450" width="120" x="620" y="12"></rect>
+<path class="wgrid" d="M220 12 V462 M320 12 V462 M420 12 V462 M520 12 V462 M620 12 V462"></path>
+<path class="wgrid" d="M120 90 H740 M120 150 H740 M120 210 H740 M120 270 H740 M120 330 H740 M120 390 H740 M120 450 H740"></path>
+<text class="wrlabel" x="14" y="82">E</text>
+<text class="wrlabel" x="14" y="142">S</text>
+<text class="wrlabel" x="14" y="202">R</text>
+<text class="wrlabel" x="14" y="262">Q3</text>
+<text class="wrlabel" x="14" y="322">Q4</text>
+<text class="wrlabel" x="14" y="382">Q</text>
+<text class="wrlabel" x="14" y="442">Q̄</text>
+<path class="tr" d="M120 90 H220 V64 H320 V90 H420 V64 H520 V90 H620 V64 H740"></path>
+<path class="tr" d="M120 150 H160 V124 H550 V150 H740"></path>
+<path class="tr" d="M120 124 H180 V150 H590 V124 H740"></path>
+<path class="tr2" d="M120 270 H220 V244 H320 V270 H420 V244 H520 V270 H740"></path>
+<path class="tr2" d="M120 330 H620 V304 H740"></path>
+<path class="tr q" d="M120 390 H220 V364 H620 V390 H740"></path>
+<path class="tr" d="M120 424 H220 V450 H620 V424 H740" style="stroke:var(--muted)"></path>
+<circle class="ann" cx="160" cy="21" r="10"></circle><text class="annT" x="160" y="25">1</text>
+<circle class="ann" cx="270" cy="21" r="10"></circle><text class="annT" x="270" y="25">2</text>
+<circle class="ann" cx="370" cy="21" r="10"></circle><text class="annT" x="370" y="25">3</text>
+<circle class="ann" cx="470" cy="21" r="10"></circle><text class="annT" x="470" y="25">4</text>
+<circle class="ann" cx="570" cy="21" r="10"></circle><text class="annT" x="570" y="25">5</text>
+<circle class="ann" cx="680" cy="21" r="10"></circle><text class="annT" x="680" y="25">6</text>
+</svg>
+</div>
+<figcaption>底色区间为 E=1——只有这里 S、R 才被放行；初始 Q=0。</figcaption>
+</figure>
+<ul class="wlegend">
+<li><span class="no">1</span>E=0：G3=G4 恒 0，S、R 怎么跳都进不去，Q 原电平延长。</li>
+<li><span class="no">2</span>E=1：S=1、R=0 → 置 1，Q 跳到 1（此刻 Q3=S、Q4=R）。</li>
+<li><span class="no">3</span>E=0：Q3=Q4=0，Q 保持 1。</li>
+<li><span class="no">4</span>E=1 又遇 S=1：这次是“置 1”写进来的 1——波形与“保持”相同，含义不同。</li>
+<li><span class="no">5</span>E=0 段：S 跳 0、R 跳 1，全被锁死。</li>
+<li><span class="no">6</span>E=1：R 有效 → 清零，Q 跳到 0。</li>
+</ul>
+<p class="mnote">Q3、Q4 熟练后可跳过：E=1 时它们就是 S 和 R，E=0 时恒为 0。可以照着区间自己把波形补全，体会每一段的含义。</p>
+<div class="insight"><b>同样的“1”，含义可以不同：</b>第 3 段的 1 是保持延长的，第 4 段的 1 是置 1 写进的——画时序图要跟着含义走，不是照抄形状。</div>
+</section>
+<section class="card">
+<h3>动手试：门控 SR 锁存器</h3>
+<p>先把 E 拨到 0，随便切 S、R——输出纹丝不动；再拨到 1，写入才生效。</p>
+<div class="demo" data-visual-id="gated-latch-demo" data-visual-relation="E=0 时切换 S/R 输出不变；E=1 时按置1/清零/保持更新，S=R=1 为禁止态" data-visual-source="E=0的话Q3和Q4一定是零……这儿的S和R已经不起作用了，因为E已经等于0了" data-visual-title="门控 SR 锁存器交互演示" data-visual-type="交互原型">
+<div class="demo-row">
+<div class="btns">
+<button class="btn sw" id="d2-e" type="button">E = <span class="v">0</span></button>
+<button class="btn sw" id="d2-s" type="button">S = <span class="v">0</span></button>
+<button class="btn sw" id="d2-r" type="button">R = <span class="v">0</span></button>
+</div>
+<div class="leds">
+<div class="ledbox"><span>G3</span><output class="led sm" id="d2-g3">0</output></div>
+<div class="ledbox"><span>G4</span><output class="led sm" id="d2-g4">0</output></div>
+<div class="ledbox"><span>Q</span><output class="led sm" id="d2-q">0</output></div>
+<div class="ledbox"><span>Q̄</span><output class="led sm" id="d2-qb">1</output></div>
+</div>
+</div>
+<p class="demo-status" id="d2-st"></p>
+</div>
+</section>
+</div>
+<div class="part">
+<div class="part-head">
+<span class="part-no">03</span>
+<div>
+<h2 class="part-title">一根数据线 · D 锁存器</h2>
+<p class="part-sub">把 S、R 绑成一对互补信号，一根数据线搞定</p>
+</div>
+</div>
+<section class="card">
+<h3>D 锁存器：S、R 绑成互补</h3>
+<p>给门控结构加一个非门，让 R 永远等于 S 的反：<b>S=D、R=D̄</b>。S=R=1 从结构上就不会出现，禁止态天然消失。</p>
+<figure class="viz" data-visual-id="d-latch-circuit" data-visual-relation="D 直通与门 G3（与 E），经非门后与门 G4（与 E），S、R 恒互补，E=1 时 Q=D" data-visual-source="现在S端其实就是D端……R是不是永远等于S非……Q=D呀这么一个说法" data-visual-title="逻辑门控 D 锁存器电路" data-visual-type="电路示意图">
+<div class="figscroll">
+<svg aria-label="逻辑门控 D 锁存器电路图" role="img" viewBox="0 0 760 252">
+<path class="wire" d="M100 28 H404"></path>
+<path class="wire" d="M130 46 H230"></path>
+<path class="wire" d="M110 28 V89 H150"></path>
+<path class="wire" d="M185 89 H205 V150 H230"></path>
+<path class="wire" d="M130 168 H230"></path>
+<path class="wire" d="M274 37 H348 V28 H404"></path>
+<path class="wire" d="M274 159 H348 V150 H404"></path>
+<path class="wire" d="M457 46 H690"></path>
+<path class="wire" d="M640 46 V230 H352 V177 H404"></path>
+<path class="wire" d="M457 168 H600"></path>
+<path class="wire" d="M580 168 V96 H360 V55 H404"></path>
+<circle class="dot" cx="110" cy="28" r="3"></circle>
+<path class="gatebody" d="M0 0 L26 13 L0 26 Z" transform="translate(150,76)"></path>
+<circle class="gatebody" cx="180.5" cy="89" r="4.5"></circle>
+<path class="gatebody" d="M0 0 H22 A18 18 0 0 1 22 36 H0 Z" transform="translate(230,19)"></path>
+<path class="gatebody" d="M0 0 H22 A18 18 0 0 1 22 36 H0 Z" transform="translate(230,141)"></path>
+<path class="gatebody" d="M0 0 Q14 18 0 36 Q22 36 44 18 Q22 0 0 0 Z" transform="translate(400,28)"></path>
+<circle class="gatebody" cx="452.5" cy="46" r="4.5"></circle>
+<path class="gatebody" d="M0 0 Q14 18 0 36 Q22 36 44 18 Q22 0 0 0 Z" transform="translate(400,150)"></path>
+<circle class="gatebody" cx="452.5" cy="168" r="4.5"></circle>
+<circle class="dot" cx="640" cy="46" r="3.2"></circle>
+<circle class="dot" cx="580" cy="168" r="3.2"></circle>
+<path class="ovl" d="M605 160 H620"></path>
+<text class="wlab" x="700" y="50">Q</text>
+<text class="wlab" x="606" y="172">Q̄</text>
+<text class="wlab" text-anchor="end" x="92" y="32">D</text>
+<text class="wlab" text-anchor="end" x="122" y="50">E</text>
+<text class="wlab" text-anchor="end" x="122" y="172">E</text>
+<text class="gname" text-anchor="middle" x="163" y="71">非</text>
+<text class="gname" x="288" y="33">G3</text>
+<text class="gname" x="288" y="155">G4</text>
+</svg>
+</div>
+<figcaption>D 一路直通 G3，一路经非门到 G4（再各与 E 相与）——非门保证 S=D、R=D̄ 恒互补；右边是或非门锁存器。</figcaption>
+</figure>
+<ul class="pts">
+<li><b>E=1（高电平有效）：</b>D=0 → R 有效 → Q=0；D=1 → S 有效 → Q=1。合起来：<b>Q=D</b>。</li>
+<li><b>E=0：</b>G3=G4=0，保持。</li>
+</ul>
+</section>
+<section class="card">
+<h3>传输门版：用开关代替与门</h3>
+<p>把“与门封锁”换成两个传输门：TG1 管直通，TG2 管反馈成环。判断通断不用琢磨内部电压区间——<b>只看小圈：圈端要 0，非圈端要 1</b>。</p>
+<figure class="viz" data-visual-id="tg-latch-circuit" data-visual-relation="E=1 时 TG1 导通、TG2 断开，Q=D；E=0 时 TG2 导通接通反馈，两级非门成双稳态保持" data-visual-source="E=1……那是不是TG1导通……E=0……TG2导通……不正好就是一个双稳态结构嘛" data-visual-title="传输门控 D 锁存器电路" data-visual-type="交互电路图">
+<div class="vizhead">
+<div aria-label="切换使能 E" class="seg" id="tgseg" role="group">
+<button class="on" data-e="1" type="button">E = 1（透明）</button>
+<button data-e="0" type="button">E = 0（保持）</button>
+</div>
+</div>
+<div class="figscroll">
+<svg aria-label="传输门控 D 锁存器电路图（可切换 E）" id="tgfig" role="img" viewBox="0 0 760 248">
+<g class="fw on" id="tgc-fwd">
+<path class="wire" d="M60 70 H120"></path>
+<path class="wire" d="M164 70 H210"></path>
+<path class="wire" d="M245 70 H290"></path>
+<path class="wire" d="M325 70 H690"></path>
+<text class="wlab" text-anchor="end" x="52" y="74">D</text>
+</g>
+<circle class="dot" cx="200" cy="70" r="3"></circle>
+<circle class="dot" cx="280" cy="70" r="3"></circle>
+<circle class="dot" cx="660" cy="70" r="3"></circle>
+<path class="gatebody" d="M0 0 L26 13 L0 26 Z" transform="translate(210,57)"></path>
+<circle class="gatebody" cx="240.5" cy="70" r="4.5"></circle>
+<path class="gatebody" d="M0 0 L26 13 L0 26 Z" transform="translate(290,57)"></path>
+<circle class="gatebody" cx="330.5" cy="70" r="4.5"></circle>
+<text class="gname" text-anchor="middle" x="223" y="52">非</text>
+<text class="gname" text-anchor="middle" x="303" y="52">非</text>
+<text class="wlab qout" x="700" y="74">Q</text>
+<path class="wire" d="M280 70 V28 H470"></path>
+<text class="wlab" x="478" y="32">Q̄</text>
+<g class="tg g-on" id="tgc-tg1">
+<path class="glyph" d="M120 58 L146 70 L120 82 Z" style="fill:var(--surface);stroke:var(--wave-ink);stroke-width:1.8"></path>
+<path class="glyph" d="M164 58 L140 70 L164 82 Z" style="fill:var(--surface);stroke:var(--wave-ink);stroke-width:1.8"></path>
+<path class="wire" d="M142 58 V44"></path>
+<circle class="gatebody" cx="142" cy="39" r="4"></circle>
+<text class="ctl" text-anchor="middle" x="142" y="30">Ē</text>
+<path class="wire" d="M142 82 V96"></path>
+<text class="ctl" text-anchor="middle" x="142" y="112">C</text>
+</g>
+<g class="fb off" id="tgc-fb">
+<path class="wire" d="M660 70 V190 H424"></path>
+<path class="wire" d="M380 190 H200 V70"></path>
+</g>
+<g class="tg g-off" id="tgc-tg2">
+<path class="glyph" d="M380 178 L404 190 L380 202 Z" style="fill:var(--surface);stroke:var(--wave-ink);stroke-width:1.8"></path>
+<path class="glyph" d="M424 178 L400 190 L424 202 Z" style="fill:var(--surface);stroke:var(--wave-ink);stroke-width:1.8"></path>
+<path class="wire" d="M402 178 V164"></path>
+<circle class="gatebody" cx="402" cy="159" r="4"></circle>
+<text class="ctl" text-anchor="middle" x="402" y="150">C</text>
+<path class="wire" d="M402 202 V216"></path>
+<text class="ctl" text-anchor="middle" x="402" y="232">Ē</text>
+</g>
+</svg>
+</div>
+<p class="demo-status" id="tgc-st"></p>
+<figcaption>TG1 串在 D→Q 主路上，TG2 接在反馈环上；两级非门中间引出 Q̄。点上方按钮切换 E，看两条通路如何接力。</figcaption>
+</figure>
+</section>
+<section class="card">
+<h3>波形：透明与冻结</h3>
+<figure class="viz" data-visual-id="tg-latch-waveform" data-visual-relation="E=0 期间 D 跳变被忽略、Q 保持；E=1 期间 Q 完全复刻 D" data-visual-source="E=0的期间你就不用管了……在E=1的期间，那你这个Q这结果是不是随着D来走就行了" data-visual-title="传输门 D 锁存器波形" data-visual-type="时序波形图">
+<div class="figscroll">
+<svg aria-label="传输门 D 锁存器波形图" role="img" viewBox="0 0 780 268">
+<rect class="shade" height="234" width="120" x="310" y="12"></rect>
+<rect class="shade" height="234" width="180" x="550" y="12"></rect>
+<path class="wgrid" d="M310 12 V246 M430 12 V246 M550 12 V246"></path>
+<path class="wgrid" d="M120 90 H730 M120 160 H730 M120 230 H730"></path>
+<text class="wrlabel" x="14" y="82">E</text>
+<text class="wrlabel" x="14" y="152">D</text>
+<text class="wrlabel" x="14" y="222">Q</text>
+<path class="tr" d="M120 90 H310 V64 H430 V90 H550 V64 H730"></path>
+<path class="tr" d="M120 160 H180 V134 H240 V160 H290 V134 H490 V160 H730"></path>
+<path class="tr q" d="M120 230 H310 V204 H550 V230 H610 V204 H670 V230 H730"></path>
+<circle class="ann" cx="180" cy="21" r="10"></circle><text class="annT" x="180" y="25">1</text>
+<circle class="ann" cx="370" cy="21" r="10"></circle><text class="annT" x="370" y="25">2</text>
+<circle class="ann" cx="490" cy="21" r="10"></circle><text class="annT" x="490" y="25">3</text>
+<circle class="ann" cx="640" cy="21" r="10"></circle><text class="annT" x="640" y="25">4</text>
+</svg>
+</div>
+<figcaption>底色区间为 E=1；初始 Q=0。</figcaption>
+</figure>
+<ul class="wlegend">
+<li><span class="no">1</span>E=0：TG1 断开，D 怎么跳都进不来，Q 原样延长。</li>
+<li><span class="no">2</span>E=1：TG1 通，Q=D——直接跳到 1。</li>
+<li><span class="no">3</span>E=0：冻结，Q 保持 1。</li>
+<li><span class="no">4</span>再来 E=1：先按 D=0 把 Q 拉到 0；之后 D 跳一下，Q 跟一下。</li>
+</ul>
+<p class="mnote">E=0 原样延长、E=1 照抄 D——比逐门推导更直接。</p>
+</section>
+</div>
+<div class="part">
+<div class="part-head">
+<span class="part-no">04</span>
+<div>
+<h2 class="part-title">集成实例 · 373 与真实时间</h2>
+<p class="part-sub">八路集成、三态输出，以及真实器件的时间要求</p>
+</div>
+</div>
+<section class="card">
+<h3>373：八路 D 锁存器</h3>
+<p>Q7…Q0 正好八路。内部结构不展开，直接看功能表——关键在两个控制端：<b>OĒ</b>（输出使能，低有效）与 <b>LE</b>（锁存使能）。</p>
+<div class="tscroll">
+<table class="wide">
+<thead><tr><th>OĒ</th><th>LE</th><th>内部锁存</th><th>输出 Q7…Q0</th></tr></thead>
+<tbody>
+<tr><td class="m">1</td><td class="m">×</td><td>不用考虑输入</td><td>三态门关闭：<b>高阻</b>，悬浮、状态未知</td></tr>
+<tr><td class="m">0</td><td class="m">1</td><td>跟随 D（透明）</td><td>三态门打开，实时读出</td></tr>
+<tr><td class="m">0</td><td class="m">0</td><td>锁存 D*</td><td>三态门打开，读出锁存值</td></tr>
+</tbody>
+</table>
+</div>
+<p>锁存的那一刻要抠准：<b>LE 由高变低之前那一瞬间的 D</b>，记作 D*——是它决定锁存值。LE=0 后 D 再怎么变都进不来，内部状态经三态门读到 Q7…Q0。</p>
+<figure class="viz" data-visual-id="ic373-timing" data-visual-relation="LE=1 期间 Q 跟随 D，t0 下降沿前一瞬采样 D* 并冻结，此后 D 变化无效" data-visual-source="O……要求的是低电平……Le是一……Le是0……由高变低之前瞬间D的逻辑电平" data-visual-title="373 锁存时刻示意" data-visual-type="时序示意图">
+<div class="figscroll">
+<svg aria-label="373 锁存时刻示意图" role="img" viewBox="0 0 780 276">
+<rect class="shade" height="234" width="310" x="120" y="12"></rect>
+<path class="wgrid" d="M120 90 H730 M120 160 H730 M120 230 H730"></path>
+<text class="wrlabel" x="14" y="82">LE</text>
+<text class="wrlabel" x="14" y="152">D</text>
+<text class="wrlabel" x="14" y="222">Q</text>
+<path class="tr" d="M120 64 H430 V90 H730"></path>
+<path class="tr" d="M120 160 H180 V134 H240 V160 H310 V134 H470 V160 H540 V134 H620 V160 H730"></path>
+<path class="tr q" d="M120 230 H180 V204 H240 V230 H310 V204 H730"></path>
+<rect class="dwin" height="42" width="28" x="398" y="126"></rect>
+<text class="dwinT" x="412" y="118">D*</text>
+<path class="t0line" d="M430 20 V246"></path>
+<text class="t0T" x="430" y="264">t₀</text>
+<circle class="ann" cx="230" cy="21" r="10"></circle><text class="annT" x="230" y="25">1</text>
+<circle class="ann" cx="560" cy="21" r="10"></circle><text class="annT" x="560" y="25">2</text>
+</svg>
+</div>
+<figcaption>设 OĒ=0（输出门打开）、初始 Q=0。t₀ 为 LE 下降沿：前一瞬间的 D*=1 被锁存，此后 D 的跳变无效。</figcaption>
+</figure>
+<ul class="wlegend">
+<li><span class="no">1</span>LE=1：透明段，Q 逐拍跟随 D。</li>
+<li><span class="no">2</span>t₀ 前一瞬：D*=1 被内部锁存捕获。</li>
+<li><span class="no">3</span>LE=0 后：D 再怎么变都无效，Q 冻结在 D*，并经三态门读出。</li>
+</ul>
+</section>
+<section class="card">
+<h3>动态特性：建立与保持</h3>
+<p>前面的分析都默认理想——信号变化瞬间完成。真实器件有<b>传输延迟</b>，E 与 D 之间也有时间要求：变化之前，D 至少<b>提前若干 ns 建立好</b>；变化之后，D 也<b>不能马上撤</b>——分别对应建立（setup）与保持（hold）要求，具体数值查器件手册。</p>
+</section>
+</div>
+<div class="part">
+<div class="part-head">
+<span class="part-no">05</span>
+<div>
+<h2 class="part-title">走向触发器 · 沿敏感与主从</h2>
+<p class="part-sub">从“看电平”到“看沿”，主从两级接力（录音至此中断）</p>
+</div>
+</div>
+<section class="card">
+<h3>锁存器看电平，触发器看沿</h3>
+<div class="duo" data-grid="">
+<div><h4>锁存器 · 电平敏感</h4><p>使能 E 有效的整个期间都可写入（透明）。</p></div>
+<div><h4>触发器 · 沿敏感</h4><p>只在时钟的上升沿（0→1，L→H）或下降沿（1→0，H→L）那一刻动作。</p></div>
+</div>
+<div class="insight"><b>沿只是分析层面的说法：</b>往物理本质追，触发器仍是电平在起作用。就像 BJT 行为上按“流控元件”分析——基极电流控制集电极电流，物理上仍是电压决定电流：不同层次，用不同模型。</div>
+</section>
+<section class="card">
+<h3>主从结构：两个学过的锁存器</h3>
+<figure class="viz" data-visual-id="master-slave-structure" data-visual-relation="主锁存与从锁存级联，各传输门由 CP 及其反相控制，从中间可劈成两个学过的锁存器" data-visual-source="从中间这一块把它分割开的话，这是从锁存，这是主锁存，每一个结构都学过……由CP来控制" data-visual-title="主从结构框图" data-visual-type="结构示意图">
+<div class="figscroll">
+<svg aria-label="主从结构框图" role="img" viewBox="0 0 760 215">
+<defs>
+<marker id="msarr" markerHeight="7" markerWidth="7" orient="auto" refX="7" refY="4" viewBox="0 0 8 8">
+<path d="M0 0L8 4L0 8Z" style="fill:var(--muted)"></path>
+</marker>
+</defs>
+<text class="nsub" text-anchor="middle" x="84" y="93">输入</text>
+<path class="wire" d="M60 105 H108"></path>
+<g class="tgsm"><path d="M108 93 L124 105 L108 117 Z"></path><path d="M140 93 L124 105 L140 117 Z"></path></g>
+<path class="wire" d="M140 105 H150"></path>
+<rect class="blk" height="86" rx="10" width="150" x="150" y="62"></rect>
+<text class="ntt" text-anchor="middle" x="225" y="112">主锁存</text>
+<path class="wire" d="M300 105 H396"></path>
+<g class="tgsm"><path d="M396 93 L412 105 L396 117 Z"></path><path d="M428 93 L412 105 L428 117 Z"></path></g>
+<path class="wire" d="M428 105 H440"></path>
+<rect class="blk" height="86" rx="10" width="150" x="440" y="62"></rect>
+<text class="ntt" text-anchor="middle" x="515" y="112">从锁存</text>
+<path class="wire" d="M590 105 H700" marker-end="url(#msarr)"></path>
+<text class="nsub" text-anchor="middle" x="645" y="93">输出</text>
+<path class="cpnet" d="M124 93 V40 H412 V93"></path>
+<text class="cplab" text-anchor="middle" x="268" y="32">CP 及其反相控制</text>
+<path class="wgrid" d="M370 55 V155"></path>
+<text class="nsub" text-anchor="middle" x="370" y="180">从中间劈开</text>
+</svg>
+</div>
+<figcaption>主、从两级都是前面学过的锁存器；各传输门由 CP 及其反相控制，主从经中间节点接力。</figcaption>
+</figure>
+<p>结构并不新：从中间劈开，左边主锁存、右边从锁存，<b>每一半都是前面学过的锁存器</b>。</p>
+<p class="pend">录音讲到逐段分析动作之前结束——主从的完整动作过程本讲未展开。</p>
+</section>
+</div>
+</main>
+</div>
+<template id="share-cover">
+<svg height="512" viewBox="0 0 512 512" width="512" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f2f5f7" height="512" width="512"></rect>
+<rect fill="#ffffff" height="400" rx="48" width="400" x="56" y="56"></rect>
+<path d="M116 336 H396" stroke="#dbe4ea" stroke-width="2"></path>
+<path d="M116 212 H396" stroke="#dbe4ea" stroke-width="2"></path>
+<path d="M116 336 H168 V212 H264 V336 H360 V212 H396" fill="none" stroke="#0d8d9c" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"></path>
+<path d="M264 160 V380" fill="none" stroke="#c25e1e" stroke-dasharray="2 16" stroke-linecap="round" stroke-width="5"></path>
+<circle cx="250" cy="212" fill="#c25e1e" r="12"></circle>
+</svg>
+</template>
+
+
+</body></html>

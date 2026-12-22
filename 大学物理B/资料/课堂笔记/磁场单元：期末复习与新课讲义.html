@@ -1,0 +1,744 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="substantive" name="content-status">
+<title>磁场单元：期末复习与新课讲义</title>
+<meta content="doc" name="artifact-kind">
+<style>
+:root{
+  color-scheme: light dark;
+  --page-bg:#f4f6fb; --surface:#ffffff; --surface-2:#f5f7fd;
+  --text:#1c2333; --muted:#5d6880;
+  --accent:#3455d6; --accent-strong:#2b47b8; --accent-soft:#e9edfb;
+  --border:#e2e6f0; --border-strong:#c6cee2;
+  --warn-ink:#8a5200; --warn-bg:#fbf3df; --warn-border:#ecd9ad;
+  --dirin:#cc4b44; --dirout:#178a52;
+  --fig-line:#9aa5bf; --fig-box:#f5f7fd;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --shadow:0 1px 2px rgba(28,35,51,.05),0 8px 24px -18px rgba(28,35,51,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#0e1320; --surface:#161d2e; --surface-2:#1b2336;
+    --text:#e7eaf3; --muted:#9aa4bd;
+    --accent:#8aa2ff; --accent-strong:#a9baff; --accent-soft:#232c4d;
+    --border:#2a3350; --border-strong:#3d4a70;
+    --warn-ink:#f0bd60; --warn-bg:#2a2210; --warn-border:#51431c;
+    --dirin:#f08a80; --dirout:#57d68f;
+    --fig-line:#59658c; --fig-box:#1b2336;
+    --shadow:none;
+  }
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+html,body{background-color:var(--page-bg);}
+body{margin:0;color:var(--text);font-family:var(--font);font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px;}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--accent-soft) 0%,var(--surface) 62%);border:1px solid var(--border);border-radius:18px;padding:24px 22px 20px;}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:26px solid var(--accent-soft);opacity:.55;pointer-events:none;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--muted);}
+.chip-a{color:var(--accent-strong);border-color:var(--accent);background:var(--accent-soft);font-weight:600;}
+h1{margin:12px 0 8px;font-size:clamp(21px,4.6vw,26px);line-height:1.35;letter-spacing:.01em;}
+.lede{margin:0;font-size:13.5px;color:var(--muted);max-width:62ch;}
+.lede b{color:var(--text);}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;}
+.toc a{font-size:13px;padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text);text-decoration:none;}
+.toc a:hover{border-color:var(--accent);color:var(--accent-strong);}
+.part{margin-top:36px;scroll-margin-top:14px;}
+.part-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.part-no{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--accent-strong);background:var(--accent-soft);border-radius:6px;padding:3px 8px;white-space:nowrap;}
+.part-head h2{margin:0;font-size:19px;font-weight:800;}
+.part-line{flex:1;height:1px;background:var(--border);}
+.part-intro{margin:-4px 0 12px;font-size:13px;color:var(--muted);}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 18px 16px;margin:0 0 14px;box-shadow:var(--shadow);}
+.mod.soft{background:var(--surface-2);box-shadow:none;}
+.mod h3{margin:0 0 10px;font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:9px;}
+.mod h3::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--accent);}
+.mod p{margin:8px 0;}
+ul.dash{margin:6px 0;padding:0;list-style:none;}
+ul.dash li{position:relative;padding:3px 0 3px 16px;}
+ul.dash li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:2px;border-radius:1px;background:var(--accent);}
+.steps{counter-reset:st;list-style:none;margin:8px 0;padding:0;}
+.steps li{counter-increment:st;position:relative;padding:4px 0 4px 33px;margin:2px 0;}
+.steps li::before{content:counter(st);position:absolute;left:0;top:7px;width:21px;height:21px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.subnote{font-size:12.5px;color:var(--muted);margin:10px 0 0;}
+.fm{font-family:Georgia,"Times New Roman",serif;background:var(--accent-soft);color:var(--accent-strong);padding:1px 7px 2px;border-radius:6px;font-size:.95em;white-space:nowrap;}
+.fmbig{font-family:Georgia,"Times New Roman",serif;text-align:center;font-size:17px;font-weight:600;color:var(--accent-strong);background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:12px 0;}
+.exam-note{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:12px;padding:10px 13px;margin-top:12px;font-size:13.5px;}
+.exam-note .tag{flex:none;font-size:11.5px;font-weight:800;color:var(--warn-ink);background:var(--surface);border:1px solid var(--warn-border);border-radius:6px;padding:2px 8px;margin-top:2px;white-space:nowrap;}
+.insight{margin-top:12px;background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:12px;padding:9px 13px;font-size:13px;color:var(--muted);}
+.insight b{color:var(--text);font-weight:700;}
+.note-lesson{margin-top:12px;font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:9px 13px;}
+.note-lesson b{color:var(--text);}
+.check{list-style:none;margin:10px 0 0;padding:0;}
+.check li{border-top:1px dashed var(--border);}
+.check li:first-child{border-top:0;}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer;font-size:14px;}
+.check input{width:16px;height:16px;flex:none;margin-top:4px;accent-color:var(--accent);}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 26px;}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr;}}
+.qa{margin:0;padding:10px 0;border-top:1px dashed var(--border);font-size:13.5px;}
+.qa b{display:block;margin-bottom:2px;}
+.figure{margin:14px 0 6px;}
+.figbox{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 8px;}
+.figure figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6;padding:0 2px;}
+@media(max-width:480px){.mod{padding:15px 14px 13px;}.fmbig{font-size:15.5px;}}
+.dsvg{width:100%;height:auto;display:block;}
+.dsvg .bx{fill:var(--fig-box);stroke:var(--border-strong);stroke-width:1;}
+.dsvg .bxa{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2;}
+.dsvg .stripa{fill:var(--accent-soft);}
+.dsvg .ffield{fill:var(--accent-soft);}
+.dsvg .ln{stroke:var(--fig-line);stroke-width:1.4;fill:none;}
+.dsvg .axl{stroke:var(--fig-line);stroke-width:1.5;fill:none;}
+.dsvg .thin{stroke:var(--fig-line);stroke-width:1;fill:none;}
+.dsvg .dsh{stroke:var(--fig-line);stroke-width:1.2;stroke-dasharray:4 4;fill:none;}
+.dsvg .acc{stroke:var(--accent);stroke-width:2.2;fill:none;}
+.dsvg .accd{stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:5 4;}
+.dsvg .t1{font-size:15px;font-weight:700;fill:var(--text);}
+.dsvg .t2{font-size:12.8px;fill:var(--muted);}
+.dsvg .t2s{font-size:12px;fill:var(--muted);}
+.dsvg .t3{font-size:13.5px;font-weight:600;fill:var(--text);}
+.dsvg .tac{font-size:14px;font-weight:700;fill:var(--accent-strong);}
+.dsvg .tasm{font-size:12.5px;font-weight:700;fill:var(--accent-strong);}
+.dsvg .tw{font-size:13px;font-weight:700;fill:var(--warn-ink);}
+.dsvg .xi{stroke:var(--dirin);stroke-width:1.7;fill:none;stroke-linecap:round;}
+.dsvg .doo{fill:var(--dirout);}
+.dsvg .ahf{fill:var(--fig-line);}
+.dsvg .ahf-a{fill:var(--accent);}
+.dsvg .secf{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;}
+.dsvg .thinr{fill:none;stroke:var(--border-strong);stroke-width:1;}
+.dsvg .frm{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4;}
+.dsvg .coil{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.8;}
+.dsvg .plate{stroke:var(--border-strong);stroke-width:4;stroke-linecap:round;}
+.dsvg .hitp{fill:var(--warn-ink);}
+.dsvg .orb{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 4;opacity:.55;}
+.dsvg .dbox{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;}
+.dsvg .bolt{stroke:var(--warn-ink);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round;}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="tags">
+<span class="chip chip-a">大学物理 · 磁场</span>
+<span class="chip">第 11 周</span>
+<span class="chip">期末复习开始</span>
+</div>
+<h1>磁场单元：期末复习与新课讲义</h1>
+<p class="lede">本节课先过在线作业与环路定理复习，再讲带电粒子运动与安培力。老师反复强调：复习范围就是<b>在线作业和课后习题</b>，现在开始，挨个过。</p>
+</header>
+<nav class="toc">
+<a href="#p1">安排与范围</a>
+<a href="#p2">环路定理与圆柱</a>
+<a href="#p3">磁通题型</a>
+<a href="#p4">粒子运动</a>
+<a href="#p5">安培力</a>
+</nav>
+<section class="part" id="p1">
+<div class="part-head"><span class="part-no">PART 1</span><h2>课堂安排与考试范围</h2><span class="part-line"></span></div>
+<div class="mod">
+<h3>平时成绩与期末复习</h3>
+<ul class="dash">
+<li><b>平时成绩一</b>已提交——第五单元章节测试。</li>
+<li><b>平时成绩二</b>约第 15—16 周提交：在线作业、后两个单元的章节测试、签到。</li>
+<li>在线作业讲到第 9 周，本节课带大家过第 9 周的题；<b>第 10 周（环路定理）的讲解今天传到群里</b>。</li>
+</ul>
+<div class="exam-note"><span class="tag">期末范围</span><div>老师："在线作业和课后习题，重要的事情说两遍。"一周约十来道题，多数讲过，看起来快；作业题"基本上每年都在这个基础上稍微改一改，甚至不改"。</div></div>
+<ul class="check">
+<li><label><input type="checkbox"><span>在线作业挨个过一遍</span></label></li>
+<li><label><input type="checkbox"><span>课后习题挨个过一遍</span></label></li>
+<li><label><input type="checkbox"><span>看群里第 10 周环路定理讲解</span></label></li>
+<li><label><input type="checkbox"><span>前面没跟上的：多问班里学得好的同学</span></label></li>
+</ul>
+</div>
+<div class="mod">
+<h3>考试题型图谱</h3>
+<figure class="figure" data-visual-id="exam-scope-map" data-visual-relation="球面对称模型用高斯定理（电场），柱面对称模型用安培环路定理（磁场）；磁通计算必考，安培力有一年考过" data-visual-source="一个考的是高斯，一个考的是安培环路定理…磁通这类型题必考…安培力有一年也考过，一般不会超出这些范围" data-visual-title="磁场单元考试题型图谱" data-visual-type="考点关系图">
+<div class="figbox">
+<svg aria-label="考试题型图谱：模型与定理的对应" class="dsvg" role="img" viewBox="0 0 400 252">
+<defs><marker id="ar-asm" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<rect class="bx" height="58" rx="10" width="176" x="16" y="12"></rect>
+<text class="t1" text-anchor="middle" x="104" y="36">球面对称模型</text>
+<text class="t2" text-anchor="middle" x="104" y="56">球面 · 同心球壳</text>
+<rect class="bx" height="58" rx="10" width="176" x="208" y="12"></rect>
+<text class="t1" text-anchor="middle" x="296" y="36">柱面对称模型</text>
+<text class="t2" text-anchor="middle" x="296" y="56">圆柱体 · 圆柱面 · 螺线管</text>
+<line class="ln" marker-end="url(#ar-asm)" x1="104" x2="104" y1="73" y2="89"></line>
+<line class="ln" marker-end="url(#ar-asm)" x1="296" x2="296" y1="73" y2="89"></line>
+<rect class="bxa" height="50" rx="10" width="176" x="16" y="92"></rect>
+<text class="t1" text-anchor="middle" x="104" y="113">高斯定理</text>
+<text class="t2" text-anchor="middle" x="104" y="131">（电场）</text>
+<rect class="bxa" height="50" rx="10" width="176" x="208" y="92"></rect>
+<text class="t1" text-anchor="middle" x="296" y="113">安培环路定理</text>
+<text class="t2" text-anchor="middle" x="296" y="131">（磁场）</text>
+<rect class="bx" height="46" rx="10" width="118" x="16" y="160"></rect>
+<text class="t3" text-anchor="middle" x="75" y="180">磁通计算</text>
+<text class="tw" text-anchor="middle" x="75" y="197">必考</text>
+<rect class="bx" height="46" rx="10" width="118" x="141" y="160"></rect>
+<text class="t3" text-anchor="middle" x="200" y="180">安培力</text>
+<text class="tw" text-anchor="middle" x="200" y="197">有一年考过</text>
+<rect class="bx" height="46" rx="10" width="118" x="266" y="160"></rect>
+<text class="t3" text-anchor="middle" x="325" y="180">螺线管</text>
+<text class="tac" text-anchor="middle" x="325" y="197">B = μ₀nI</text>
+<text class="t2" text-anchor="middle" x="200" y="236">老师：题型一般不会超出这些范围</text>
+</svg>
+</div>
+<figcaption>拿到题先认模型：球面找高斯面，柱面找闭合回路——这是老师给的范围框。</figcaption>
+</figure>
+<div class="exam-note"><span class="tag">审题</span><div>题目未必出现定理名称。问"环路定理说明了什么"时，选项"<b>电场力是保守力、做功与路径无关</b>"同样是正确表述——按选项的意思判断，不认死字眼。</div></div>
+</div>
+<div class="mod soft">
+<h3>课堂纪律与签到</h3>
+<ul class="dash">
+<li>没签上到的课后找老师补签；<b>不能代签</b>，否则点名。</li>
+<li>第一节后有同学离开，之后可能点名核对。</li>
+<li>重修同学要确认自己确实选上了这门课——上周登成绩时发现有重修生选了课却一直没来。</li>
+<li>手机收起来、少睡觉；老师表示会请辅导员来盯课堂状态，还调侃"别因为挂科出名"。</li>
+</ul>
+</div>
+</section>
+<section class="part" id="p2">
+<div class="part-head"><span class="part-no">PART 2</span><h2>磁场复习：环路定理与圆柱模型</h2><span class="part-line"></span></div>
+<div class="mod">
+<h3>安培环路定理三步走</h3>
+<div class="fmbig">∮ B·dl = μ₀ ΣI　（电流有正负）</div>
+<ol class="steps">
+<li><b>找完整的闭合回路</b>，先确定绕行方向。</li>
+<li>按绕行方向用右手定则给每个电流定正负——<b>I 一定要取对</b>，有正有负。</li>
+<li>用对称性让 B 在回路上<b>处处相等（或为零）</b>，才能提出积分号。</li>
+</ol>
+<p class="subnote">课本 276 页。回路选取与高斯面同理：要么 B = 0，要么处处相等，否则积不出来；外部磁场方向沿回路切线（磁感线）方向。</p>
+</div>
+<div class="mod">
+<h3>圆柱体与圆柱面务必分清</h3>
+<figure class="figure" data-visual-id="cylinder-cases" data-visual-relation="实心圆柱电流布满截面、内部B∝r；空心圆柱面电流只在表面、内部B=0；外部均为μ₀I/(2πr)" data-visual-source="这两个千万要区分清楚…内部没有包围电流，所以等号右边是零…外部解出这个B等于μ₀I除以2πR" data-visual-title="实心圆柱体与空心圆柱面的磁场对比" data-visual-type="SVG对比示意图">
+<div class="figbox">
+<svg aria-label="实心圆柱体与空心圆柱面的磁场分布对比" class="dsvg" role="img" viewBox="0 0 400 372">
+<defs><marker id="ar-cc" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<line class="dsh" x1="200" x2="200" y1="12" y2="296"></line>
+<text class="t1" text-anchor="middle" x="100" y="24">实心圆柱体</text>
+<text class="t1" text-anchor="middle" x="300" y="24">空心圆柱面</text>
+<circle class="secf" cx="100" cy="74" r="30"></circle>
+<circle cx="100" cy="74" fill="none" r="6" stroke="var(--accent)" stroke-width="1.6"></circle>
+<circle cx="100" cy="74" fill="var(--accent)" r="2.5"></circle>
+<circle cx="86" cy="60" fill="var(--accent)" opacity=".55" r="2"></circle>
+<circle cx="115" cy="58" fill="var(--accent)" opacity=".55" r="2"></circle>
+<circle cx="83" cy="86" fill="var(--accent)" opacity=".55" r="2"></circle>
+<circle cx="117" cy="88" fill="var(--accent)" opacity=".55" r="2"></circle>
+<text class="t2" text-anchor="middle" x="100" y="118"><tspan x="100">电流布满整个截面</tspan><tspan x="100" y="134">（课本 279 页例题）</tspan></text>
+<circle cx="300" cy="74" fill="none" r="26" stroke="var(--accent)" stroke-opacity=".25" stroke-width="13"></circle>
+<circle class="thinr" cx="300" cy="74" r="32.5"></circle>
+<circle class="thinr" cx="300" cy="74" r="19.5"></circle>
+<circle cx="318" cy="56" fill="var(--accent)" r="2.5"></circle>
+<circle cx="282" cy="56" fill="var(--accent)" r="2.5"></circle>
+<circle cx="282" cy="92" fill="var(--accent)" r="2.5"></circle>
+<circle cx="318" cy="92" fill="var(--accent)" r="2.5"></circle>
+<text class="t2" text-anchor="middle" x="300" y="124">电流只在表面（空心）</text>
+<line class="axl" marker-end="url(#ar-cc)" x1="52" x2="52" y1="288" y2="148"></line>
+<line class="axl" marker-end="url(#ar-cc)" x1="52" x2="184" y1="288" y2="288"></line>
+<text class="t2" x="42" y="156">B</text>
+<text class="t2" x="189" y="292">r</text>
+<line class="dsh" x1="118" x2="118" y1="202" y2="286"></line>
+<text class="t2" text-anchor="middle" x="118" y="302">R</text>
+<path class="acc" d="M52,283 L118,200 Q152,232 180,244"></path>
+<text class="tasm" x="122" y="194">μ₀I/(2πR)</text>
+<text class="t3" text-anchor="middle" x="84" y="254">B ∝ r</text>
+<line class="axl" marker-end="url(#ar-cc)" x1="252" x2="252" y1="288" y2="148"></line>
+<line class="axl" marker-end="url(#ar-cc)" x1="252" x2="386" y1="288" y2="288"></line>
+<text class="t2" x="242" y="156">B</text>
+<text class="t2" x="390" y="292">r</text>
+<line class="dsh" x1="322" x2="322" y1="268" y2="285"></line>
+<text class="t2" text-anchor="middle" x="322" y="302">R</text>
+<path class="acc" d="M252,287 L322,287"></path>
+<path class="acc" d="M322,287 Q356,258 386,242"></path>
+<text class="tac" text-anchor="middle" x="287" y="258">B = 0</text>
+<text class="tasm" x="318" y="236">μ₀I/(2πR)</text>
+<rect class="stripa" height="48" rx="10" width="368" x="16" y="312"></rect>
+<text class="t3" text-anchor="middle" x="200" y="332">外部（r &gt; R）：把电流全部包住，等同载流直导线</text>
+<text class="tac" text-anchor="middle" x="200" y="350">B = μ₀I/(2πr)，方向沿磁感线切向</text>
+</svg>
+</div>
+<figcaption>读图：实心内部线性上升至峰值，空心内部恒为零；r &gt; R 后两条曲线重合。</figcaption>
+</figure>
+<ul class="dash">
+<li><b>实心圆柱体</b>：电流布满截面。内部回路只包住按面积比例的电流，B 随 r 线性增大。</li>
+<li><b>空心圆柱面</b>：电流只在表面。内部没包围电流，等号右边为零 → <b>B = 0</b>。</li>
+<li>看题先分清实心还是空心；<b>空心的内部千万别写成 μ₀I/(2πr)</b>。</li>
+</ul>
+<div class="note-lesson"><b>课本标记：</b>在 280 页图 7-27 与 7-7 标题之间的空白处写——"拓展：无限长载流圆柱面的磁场，内部 0，外部 μ₀I/(2πr)"。</div>
+<div class="exam-note"><span class="tag">务必会求</span><div>老师原话：<b>"圆柱的电场和磁场务必会求。"</b></div></div>
+</div>
+<div class="mod">
+<h3>螺线管：只考最终公式</h3>
+<p>密绕螺线管无漏磁，磁场集中在内部。一般不考推导，考最后式子 <span class="fm">B = μ₀nI</span>，与中学一致。</p>
+</div>
+</section>
+<section class="part" id="p3">
+<div class="part-head"><span class="part-no">PART 3</span><h2>磁通量题型精讲</h2><span class="part-line"></span></div>
+<p class="part-intro">以下题目来自在线作业（第 8—9 周）与课堂拓展，每年"稍微改一改，甚至不改"，都要会。</p>
+<div class="mod">
+<h3>补面法：不规则曲面的磁通</h3>
+<figure class="figure" data-visual-id="hemisphere-flux" data-visual-relation="磁场是无源场，闭合曲面磁通为零；不规则曲面与补面构成闭合面，其通量等于补面通量的负值" data-visual-source="磁场是一个无源场，它的通量是0…半球面的通量是等于平面通量的负值…构成了一个直角三角形勾股定理" data-visual-title="补面法：不规则曲面的磁通" data-visual-type="SVG方法示意图">
+<div class="figbox">
+<svg aria-label="补面法：半球面与底面构成闭合曲面" class="dsvg" role="img" viewBox="0 0 400 252">
+<defs><marker id="ar-hfa" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<path class="acc" d="M38,150 A72,72 0 0 1 182,150"></path>
+<line class="dsh" x1="38" x2="182" y1="150" y2="150"></line>
+<text class="t3" text-anchor="middle" x="110" y="58">半球面（难求）</text>
+<line class="thin" x1="110" x2="110" y1="64" y2="74"></line>
+<line class="acc" marker-end="url(#ar-hfa)" x1="68" x2="128" y1="112" y2="112"></line>
+<line class="acc" marker-end="url(#ar-hfa)" x1="64" x2="126" y1="134" y2="134"></line>
+<text class="t2" x="138" y="118">B（均匀）</text>
+<text class="t3" x="30" y="100">Φ₁</text>
+<line class="thin" x1="42" x2="56" y1="98" y2="100"></line>
+<text class="t3" x="188" y="154">Φ₂</text>
+<text class="t3" text-anchor="middle" x="110" y="176">底面圆（好求）</text>
+<rect class="stripa" height="74" rx="10" width="158" x="232" y="30"></rect>
+<text class="t1" text-anchor="middle" x="311" y="60">Φ₁ + Φ₂ = 0</text>
+<text class="tac" text-anchor="middle" x="311" y="88">Φ₁ = −Φ₂</text>
+<text class="t3" x="232" y="138">① 半球面题（273页）</text>
+<text class="t2" x="232" y="158">Φ半球 = −Φ底面</text>
+<text class="t3" x="232" y="190">② 平面 y=R/2 切球</text>
+<text class="t2" x="232" y="210">Φ大块 = −Φ截面</text>
+<text class="t2" x="232" y="234">r² = R² − (R/2)²</text>
+</svg>
+</div>
+<figcaption>难的曲面把通量"转"给好算的补面；两道题只是切法不同。</figcaption>
+</figure>
+<ul class="dash">
+<li><b>题①</b>（273 页图 7-16B）：均匀磁场直接 Φ = BS；非均匀磁场用 7-17 积分式。看清题目求的是哪个面。</li>
+<li>法线与 B 成一般角时，点乘后按 <span class="fm">cosα</span> 投影。</li>
+<li><b>题②</b>：平面 y = R/2 切球，大块球冠通量 = −截面圆通量；截面半径用勾股定理求。</li>
+</ul>
+<div class="insight"><b>方法洞察</b> · 闭合曲面磁通为零是这组题的共同根：通量就是磁感线"进多少出多少"，无源场进出相抵，难的曲面就转给好算的补面。</div>
+</div>
+<div class="mod">
+<h3>直导线旁的平面：先微再积</h3>
+<figure class="figure" data-visual-id="wire-rect-flux" data-visual-relation="取与B同向的面元dS再沿上下限积分；S₁（a→2a）与S₂（2a→4a）磁通都正比于ln2，比值为1:1" data-visual-source="先跟再积的思想，你先取一个面元…让它跟B的方向是同向…这个是A，这个是2A…两A到四个A…比一下通过的通量是一样的" data-visual-title="直导线旁矩形的磁通与两回路之比" data-visual-type="SVG示意图">
+<div class="figbox">
+<svg aria-label="载流直导线旁两个矩形回路的磁通" class="dsvg" role="img" viewBox="0 0 400 236">
+<defs><marker id="ar-wra" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<line class="acc" marker-end="url(#ar-wra)" x1="42" x2="42" y1="196" y2="30"></line>
+<text class="t3" x="28" y="44">I</text>
+<rect fill="var(--accent-soft)" height="64" stroke="var(--accent)" stroke-width="1.5" width="36" x="76" y="84"></rect>
+<rect fill="var(--accent-soft)" height="64" stroke="var(--accent)" stroke-width="1.5" width="72" x="112" y="84"></rect>
+<path class="xi" d="M81,101 L91,111 M91,101 L81,111"></path>
+<path class="xi" d="M95,123 L105,133 M105,123 L95,133"></path>
+<path class="xi" d="M121,99 L131,109 M131,99 L121,109"></path>
+<path class="xi" d="M143,117 L153,127 M153,117 L143,127"></path>
+<path class="xi" d="M165,135 L175,145 M175,135 L165,145"></path>
+<text class="t3" text-anchor="middle" x="94" y="78">S₁</text>
+<text class="t3" text-anchor="middle" x="148" y="78">S₂</text>
+<line class="dsh" x1="76" x2="76" y1="148" y2="166"></line>
+<line class="dsh" x1="112" x2="112" y1="148" y2="166"></line>
+<line class="dsh" x1="184" x2="184" y1="148" y2="166"></line>
+<text class="t2" text-anchor="middle" x="76" y="182">a</text>
+<text class="t2" text-anchor="middle" x="112" y="182">2a</text>
+<text class="t2" text-anchor="middle" x="184" y="182">4a</text>
+<text class="t1" x="222" y="46">套路：先微再积</text>
+<text class="t3" x="222" y="74">① 取 dS，与 B 同向</text>
+<text class="t3" x="222" y="96">② B(x) = μ₀I/(2πx)</text>
+<text class="t3" x="222" y="118">③ 定上下限，积分</text>
+<line class="dsh" x1="222" x2="388" y1="134" y2="134"></line>
+<text class="t2" x="222" y="160">Φ₁：a→2a，∝ ln2</text>
+<text class="t2" x="222" y="182">Φ₂：2a→4a，∝ ln2</text>
+<text class="tac" x="222" y="208">Φ₁ : Φ₂ = 1 : 1</text>
+<text class="t2" x="222" y="230">正方形、三角形同理</text>
+</svg>
+</div>
+<figcaption>面元方向自己规定，与 B 同向积分最好算；两个框上下限不同，结果都是 ln2。</figcaption>
+</figure>
+<ul class="dash">
+<li>基础题：直导线右侧矩形，从 a 积到 2a，答案<b>选 C</b>。放几个框都一样，套路相同。</li>
+<li>两回路题：S₁ 在 a→2a、S₂ 在 2a→4a，<b>磁通之比 1 : 1</b>。</li>
+</ul>
+</div>
+<div class="mod">
+<h3>四个快判小题</h3>
+<div class="grid2" data-grid="">
+<p class="qa"><b>圆台闭合面</b>闭合图形的法线都向外发散：上底与 B 同向，Φ = +BS；下底成钝角，Φ = −BS。按上底半径 R/2、下底半径 R 代入，得 Φ下 = <b>−4Φ</b>。</p>
+<p class="qa"><b>均匀磁场过平面</b>B = 2 沿 x 轴，面法线与 B 夹 180°，点乘取负；大小 = 2×0.4×0.3 = <b>0.24 Wb</b>（40、30 是厘米，先换算成米）。</p>
+<p class="qa"><b>闭合面靠近导线</b>只要面闭合，Φ 恒为 0，移近移远都不变；但面上各点 B 越靠近导线越强。若改成电场，则越近通量越大——先看清是电场还是磁场。</p>
+<p class="qa"><b>单位矢量点乘</b>i、j、k 相互垂直，点乘为零；分配律展开后只剩同项——这是带矢量式子的题里"符号消失"的原因。</p>
+</div>
+<div class="insight"><b>易混提醒</b> · B 是空间所有电流激发的实际场；闭合曲面 / 回路是人为假想的求解工具。通量为零不代表场为零。</div>
+</div>
+<div class="mod">
+<h3>两导线间的移动线框：选 C</h3>
+<figure class="figure" data-visual-id="moving-frame-flux" data-visual-relation="上导线磁场向内、下导线向外；线框下移时向内减弱、向外增强，通量由向内为主转为向外为主（选C）" data-visual-source="上面的磁场是进去了，下面那个电流产生的磁场是出来了…向内先减小…向外越来越大…应该选的是C" data-visual-title="两导线间移动线框的磁通变化" data-visual-type="SVG示意图">
+<div class="figbox">
+<svg aria-label="两条同向载流导线之间下移的线框" class="dsvg" role="img" viewBox="0 0 400 232">
+<defs><marker id="ar-fba" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<line class="acc" marker-end="url(#ar-fba)" x1="30" x2="344" y1="30" y2="30"></line>
+<text class="t3" x="358" y="35">I</text>
+<line class="acc" marker-end="url(#ar-fba)" x1="30" x2="344" y1="202" y2="202"></line>
+<text class="t3" x="358" y="207">I</text>
+<text class="t2" text-anchor="middle" x="200" y="44">B 向里（越远越弱）</text>
+<path class="xi" d="M105,51 L115,61 M115,51 L105,61"></path>
+<path class="xi" d="M195,51 L205,61 M205,51 L195,61"></path>
+<path class="xi" d="M285,51 L295,61 M295,51 L285,61"></path>
+<rect class="frm" height="58" rx="5" width="64" x="168" y="84"></rect>
+<text class="t3" text-anchor="middle" x="200" y="118">线框</text>
+<line class="accd" marker-end="url(#ar-fba)" x1="252" x2="252" y1="92" y2="130"></line>
+<text class="t2" x="262" y="116">下移</text>
+<circle class="doo" cx="110" cy="176" r="3.5"></circle>
+<circle class="doo" cx="200" cy="176" r="3.5"></circle>
+<circle class="doo" cx="290" cy="176" r="3.5"></circle>
+<text class="t2" text-anchor="middle" x="200" y="194">B 向外（越近越强）</text>
+</svg>
+</div>
+<figcaption>框下移：×（向里）由强变弱，•（向外）由弱变强——通量正负翻转，选 C。</figcaption>
+</figure>
+</div>
+<div class="mod">
+<h3>弯折导线旁的小线圈</h3>
+<figure class="figure" data-visual-id="bent-wire-coil" data-visual-relation="竖直段延长线过O点B=0，水平半无限长B=μ₀I/(4πa)向里；r≪a时圈内视为均匀场，Φ=πr²·μ₀I/(4πa)" data-visual-source="竖直直导线它在这一块产生的磁场应该是0…水平线的这个…用圆心处的磁场来代表这个小圆圈里面整个磁场的分布" data-visual-title="弯折导线旁小线圈的磁通" data-visual-type="SVG示意图">
+<div class="figbox">
+<svg aria-label="弯折载流导线延长线上小线圈处的磁通" class="dsvg" role="img" viewBox="0 0 400 224">
+<text class="t3" x="18" y="50">竖直段：延长线穿过 O</text>
+<text class="t2" x="18" y="70">→ 这一段在 O 处 B = 0</text>
+<text class="t3" x="18" y="102">水平段（半无限长）：</text>
+<text class="tac" x="18" y="124">B = μ₀I/(4πa)，向里</text>
+<text class="t3" x="18" y="154">r ≪ a：圈内视为均匀场</text>
+<text class="t2" x="18" y="174">用圆心处的场代表整个圆</text>
+<text class="tac" x="18" y="204">Φ = πr² · μ₀I/(4πa)</text>
+<line class="dsh" x1="168" x2="204" y1="62" y2="62"></line>
+<line class="acc" x1="204" x2="292" y1="62" y2="62"></line>
+<path class="ahf-a" d="M244,57 L254,62 L244,67 Z"></path>
+<text class="t2" x="216" y="50">I</text>
+<line class="acc" x1="292" x2="292" y1="62" y2="24"></line>
+<path class="ahf-a" d="M287,30 L292,20 L297,30 Z"></path>
+<line class="dsh" x1="292" x2="292" y1="62" y2="206"></line>
+<circle class="coil" cx="292" cy="150" r="19"></circle>
+<path class="xi" d="M282,144 L290,152 M290,144 L282,152"></path>
+<path class="xi" d="M294,154 L302,162 M302,154 L294,162"></path>
+<text class="t3" text-anchor="end" x="268" y="154">O</text>
+<line class="thin" x1="292" x2="305" y1="150" y2="138"></line>
+<text class="t2" x="309" y="134">r</text>
+<line class="thin" x1="318" x2="318" y1="66" y2="146"></line>
+<line class="thin" x1="313" x2="323" y1="66" y2="66"></line>
+<line class="thin" x1="313" x2="323" y1="146" y2="146"></line>
+<text class="t2" x="330" y="110">a</text>
+</svg>
+</div>
+<figcaption>O 点的合磁场只剩水平段的贡献；线圈足够小，场在圈内来不及变化。</figcaption>
+</figure>
+</div>
+<div class="mod">
+<h3>单匝改两匝：圆心磁场 8 倍</h3>
+<ul class="dash">
+<li>导线总长不变：2πR = 2×2πr₂ → 新半径 <b>r₂ = R/2</b>；改绕后每匝电流为 2I。</li>
+<li>圆电流中心公式（要求记住）：<span class="fm">B = μ₀I/(2R)</span>。</li>
+<li>改绕后单匝 B = μ₀·2I / (2·R/2) = 2μ₀I/R，两匝叠加再 ×2，与原 B₁ = μ₀I/(2R) 相比 = <b>8 倍</b>。</li>
+</ul>
+</div>
+</section>
+<section class="part" id="p4">
+<div class="part-head"><span class="part-no">PART 4</span><h2>带电粒子在电磁场中的运动（新课 7-7）</h2><span class="part-line"></span></div>
+<div class="mod">
+<h3>洛伦兹力与方向判断</h3>
+<div class="fmbig">F = qv×B</div>
+<p>F 始终垂直于 v 与 B 组成的平面。若空间既有电场又有磁场，合力为 <span class="fm">F = qE + qv×B</span>（矢量相加）——物理里不少仪器（如加速器）据此制成。</p>
+<figure class="figure" data-visual-id="lorentz-direction" data-visual-relation="B垂直纸面向里、正电荷v向右，qv×B向上；负电荷受力反向；四指从v转向B取小于180°的方向" data-visual-source="从第一个矢量转向第二个矢量…大拇指所指即为第三矢量…带负电的粒子…方向相反" data-visual-title="洛伦兹力方向的右手定则" data-visual-type="SVG示意图">
+<div class="figbox">
+<svg aria-label="洛伦兹力方向的右手定则判断" class="dsvg" role="img" viewBox="0 0 400 212">
+<defs><marker id="ar-lrda" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<rect class="ffield" height="134" rx="10" width="182" x="20" y="26"></rect>
+<path class="xi" d="M47,53 L57,63 M57,53 L47,63"></path>
+<path class="xi" d="M143,53 L153,63 M153,53 L143,63"></path>
+<path class="xi" d="M47,93 L57,103 M57,93 L47,103"></path>
+<path class="xi" d="M143,93 L153,103 M153,93 L143,103"></path>
+<path class="xi" d="M47,133 L57,143 M57,133 L47,143"></path>
+<path class="xi" d="M95,133 L105,143 M105,133 L95,143"></path>
+<path class="xi" d="M143,133 L153,143 M153,133 L143,143"></path>
+<circle cx="100" cy="100" fill="var(--accent)" r="10"></circle>
+<line stroke="var(--page-bg)" stroke-width="2" x1="100" x2="100" y1="94" y2="106"></line>
+<line stroke="var(--page-bg)" stroke-width="2" x1="94" x2="106" y1="100" y2="100"></line>
+<line class="acc" marker-end="url(#ar-lrda)" x1="114" x2="166" y1="100" y2="100"></line>
+<text class="t3" text-anchor="middle" x="140" y="88">v</text>
+<line class="acc" marker-end="url(#ar-lrda)" x1="100" x2="100" y1="86" y2="54"></line>
+<text class="tac" text-anchor="middle" x="100" y="42">F（正电荷）</text>
+<text class="t2" text-anchor="middle" x="111" y="178">B ⊥ 纸面（×）</text>
+<text class="t1" x="228" y="48">右手定则</text>
+<text class="t3" x="228" y="76">① 四指从 v 转向 B</text>
+<text class="t2" x="228" y="96">（转小于 180° 的方向）</text>
+<text class="t3" x="228" y="118">② 拇指指向即 F</text>
+<line class="dsh" x1="228" x2="392" y1="134" y2="134"></line>
+<text class="t3" x="228" y="158">负电荷：F 与 v×B 反向</text>
+<text class="t2" x="228" y="178">281 页图 7-28 下的那句话</text>
+<text class="tac" x="228" y="202">F合 = qE + qv×B</text>
+</svg>
+</div>
+<figcaption>v⊥B 时大小 f = qvB；一般夹角按 sinθ 投影，方向只看电荷正负。</figcaption>
+</figure>
+<div class="note-lesson"><b>课本标记：</b>281 页图 7-28 下面那句话画下来——正电荷 F 与 v×B 同向，负电荷相反，把正负电荷分清。</div>
+</div>
+<div class="mod">
+<h3>垂直射入：匀速圆周运动</h3>
+<p>v⊥B 时，洛伦兹力提供向心力：</p>
+<div class="fmbig">qv₀B = mv₀²/R　→　R = mv₀/(qB)</div>
+<ul class="dash">
+<li>回旋周期 <span class="fm">T = 2πm/(qB)</span>，回旋频率 <span class="fm">f = qB/(2πm)</span>。</li>
+<li>适用条件：<b>v ≪ 光速</b>（非相对论情形）。</li>
+</ul>
+</div>
+<div class="mod">
+<h3>磁聚焦：螺旋线与螺距</h3>
+<figure class="figure" data-visual-id="magnetic-focusing" data-visual-relation="速度分解为平行分量匀速前进与垂直分量圆周运动，叠加成螺旋线；螺距h=vcosθ·T，束流螺距近似相等故聚焦一点" data-visual-source="竖直方向做匀速圆周运动，水平方向做的是匀速运动，两个叠加之后就是螺旋状的轨迹…回旋一周前进所产生的距离叫做螺距" data-visual-title="磁聚焦：螺旋轨迹与螺距" data-visual-type="SVG示意图">
+<div class="figbox">
+<svg aria-label="带电粒子斜入射磁场的螺旋运动与螺距" class="dsvg" role="img" viewBox="0 0 400 240">
+<defs>
+<marker id="ar-mgfl" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf" d="M0,0L7,3.5L0,7Z"></path></marker>
+<marker id="ar-mgfa" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker>
+</defs>
+<line class="axl" marker-end="url(#ar-mgfl)" x1="24" x2="362" y1="120" y2="120"></line>
+<text class="t2" x="372" y="124">B</text>
+<path class="acc" d="M56,120 C72,68 104,68 120,120 C136,172 168,172 184,120 C200,68 232,68 248,120 C264,172 296,172 312,120"></path>
+<circle cx="56" cy="120" fill="var(--text)" r="2.5"></circle>
+<line class="dsh" x1="56" x2="90" y1="120" y2="120"></line>
+<line class="dsh" x1="90" x2="90" y1="120" y2="86"></line>
+<line class="acc" marker-end="url(#ar-mgfa)" x1="56" x2="88" y1="120" y2="88"></line>
+<path class="thin" d="M76,120 A20,20 0 0 0 70.1,105.9"></path>
+<text class="t2" x="69" y="113">θ</text>
+<text class="t3" x="94" y="82">v</text>
+<line class="thin" marker-end="url(#ar-mgfl)" marker-start="url(#ar-mgfl)" x1="88" x2="216" y1="60" y2="60"></line>
+<line class="dsh" x1="88" x2="88" y1="62" y2="74"></line>
+<line class="dsh" x1="216" x2="216" y1="62" y2="74"></line>
+<text class="tac" text-anchor="middle" x="152" y="50">螺距 h = v·cosθ·T</text>
+<text class="t2" text-anchor="middle" x="200" y="226">发散入射的粒子束螺距近似相等 → 从同一点聚出</text>
+</svg>
+</div>
+<figcaption>半径与周期公式不变，把 v 换成垂直分量 v·sinθ 即可。</figcaption>
+</figure>
+<ul class="dash">
+<li>v 与 B 成 θ 角：平行分量 v·cosθ 匀速前进，垂直分量 v·sinθ 做圆周运动，叠加成<b>螺旋线</b>（282 页图 7-30）。</li>
+<li>用途：发散入射的粒子束因螺距近似相等，最后从同一点引出——光学上用来引出粒子。了解即可。</li>
+</ul>
+</div>
+<div class="mod">
+<h3>质谱仪：分开同位素</h3>
+<figure class="figure" data-visual-id="mass-spectrometer" data-visual-relation="同电量不同质量的粒子经速度选择器v=E/B后进入偏转磁场，半径随质量不同，在底片不同位置分开同位素" data-visual-source="当满足V=E比B…就会进入这个S3这个狭缝…质量不同的同位素…射出来的半径是不一样的…这样就能把这个同位素给分开" data-visual-title="质谱仪工作流程" data-visual-type="流程示意图">
+<div class="figbox">
+<svg aria-label="质谱仪工作流程" class="dsvg" role="img" viewBox="0 0 400 340">
+<defs>
+<marker id="ar-msp" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf" d="M0,0L7,3.5L0,7Z"></path></marker>
+<marker id="ar-mspa" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker>
+</defs>
+<rect class="bx" height="48" rx="10" width="340" x="30" y="12"></rect>
+<text class="t3" text-anchor="middle" x="200" y="32">① 粒子源</text>
+<text class="t2" text-anchor="middle" x="200" y="50">射出电量相同、质量不同的正离子</text>
+<line class="ln" marker-end="url(#ar-msp)" x1="200" x2="200" y1="60" y2="78"></line>
+<rect class="bx" height="58" rx="10" width="340" x="30" y="80"></rect>
+<text class="t3" text-anchor="middle" x="200" y="102">② 速度选择器：狭缝 S₁S₂ + 电场 E + 磁场 B</text>
+<text class="t2" text-anchor="middle" x="200" y="124">只有 v = E/B 的粒子能直线穿过 S₃</text>
+<line class="ln" marker-end="url(#ar-msp)" x1="200" x2="200" y1="138" y2="156"></line>
+<rect class="bx" height="120" rx="10" width="340" x="30" y="158"></rect>
+<text class="t3" text-anchor="middle" x="200" y="180">③ 偏转磁场区（B′ ⊥ 纸面）</text>
+<text class="t2" text-anchor="middle" x="54" y="226">S₃</text>
+<line class="acc" marker-end="url(#ar-mspa)" x1="66" x2="92" y1="222" y2="222"></line>
+<path class="acc" d="M96,222 A26,26 0 0 0 148,222"></path>
+<path class="acc" d="M96,222 A43,43 0 0 0 182,222" opacity=".65"></path>
+<line class="plate" x1="140" x2="198" y1="222" y2="222"></line>
+<circle class="hitp" cx="148" cy="222" r="4"></circle>
+<circle class="hitp" cx="182" cy="222" r="4"></circle>
+<text class="t2" text-anchor="middle" x="170" y="208">底片</text>
+<text class="tac" text-anchor="middle" x="286" y="232">r = mv/(qB′)</text>
+<text class="t2" text-anchor="middle" x="286" y="254">质量大 → 半径大</text>
+<path class="xi" d="M325,193 L335,203 M335,193 L325,203"></path>
+<path class="xi" d="M233,257 L243,267 M243,257 L233,267"></path>
+<line class="ln" marker-end="url(#ar-msp)" x1="200" x2="200" y1="278" y2="296"></line>
+<rect class="stripa" height="34" rx="10" width="340" x="30" y="298"></rect>
+<text class="t3" text-anchor="middle" x="200" y="320">底片不同位置感光 → 同位素被分开</text>
+</svg>
+</div>
+<figcaption>速度选择器是关卡：v = E/B 之外的粒子过不去。</figcaption>
+</figure>
+<p>质谱仪是分析同位素的仪器，医药、生物合成中也在用。285 页：发明者只有学士学位，同样拿了诺贝尔奖。</p>
+</div>
+<div class="mod">
+<h3>回旋加速器：一圈加速一次</h3>
+<figure class="figure" data-visual-id="cyclotron-principle" data-visual-relation="D型盒置于垂直磁场中，盒内无电场只做圆周运动；缝隙高频交流电每过一次加速一次，半径逐圈增大至R₀引出" data-visual-source="盒子内部是没有这个电场的，这个电场只加在这两个极板之间…又加速了一次，会导致它半径不一样…不断的去加速" data-visual-title="回旋加速器结构与原理" data-visual-type="SVG示意图">
+<div class="figbox">
+<svg aria-label="回旋加速器：D型盒与逐圈放大的轨道" class="dsvg" role="img" viewBox="0 0 400 264">
+<defs><marker id="ar-cyca" markerHeight="8" markerWidth="8" orient="auto" refX="6.5" refY="3.5"><path class="ahf-a" d="M0,0L7,3.5L0,7Z"></path></marker></defs>
+<text class="t2" x="22" y="28">磁场 B ⊥ 纸面（×）</text>
+<path class="xi" d="M35,41 L45,51 M45,41 L35,51"></path>
+<path class="xi" d="M355,41 L365,51 M365,41 L355,51"></path>
+<path class="xi" d="M35,187 L45,197 M45,187 L35,197"></path>
+<path class="xi" d="M355,187 L365,197 M365,187 L355,197"></path>
+<rect fill="var(--warn-bg)" height="140" stroke="var(--warn-border)" stroke-dasharray="3 3" width="14" x="193" y="48"></rect>
+<path class="dbox" d="M192,50 A68,68 0 0 0 192,186"></path>
+<path class="dbox" d="M208,50 A68,68 0 0 1 208,186"></path>
+<text class="t2" text-anchor="end" x="118" y="94">D 型盒</text>
+<line class="thin" x1="122" x2="140" y1="90" y2="76"></line>
+<circle class="orb" cx="200" cy="118" r="16"></circle>
+<circle class="orb" cx="200" cy="118" r="34"></circle>
+<circle class="orb" cx="200" cy="118" r="52"></circle>
+<circle cx="200" cy="118" fill="var(--text)" r="3"></circle>
+<path class="bolt" d="M203,100 L194,116 L201,116 L197,132"></path>
+<line class="thin" x1="200" x2="200" y1="192" y2="198"></line>
+<text class="t3" text-anchor="middle" x="200" y="206">缝隙 · 高频交流电</text>
+<line class="acc" marker-end="url(#ar-cyca)" x1="238" x2="256" y1="80" y2="62"></line>
+<text class="t3" x="262" y="58">达到 R₀ 引出</text>
+<rect class="stripa" height="44" rx="10" width="368" x="16" y="212"></rect>
+<text class="t3" text-anchor="middle" x="200" y="230">D 型盒内没有电场，只做匀速圆周运动</text>
+<text class="t3" text-anchor="middle" x="200" y="248">每过一次缝隙被加速一次，半径逐圈增大</text>
+</svg>
+</div>
+<figcaption>磁场定频率，电场管加速——两者分工，缺一不可。</figcaption>
+</figure>
+<ul class="dash">
+<li>两个金属半圆真空盒（D 型盒）放在与盒面垂直的强磁场中；<b>盒内没有电场</b>，粒子只做匀速圆周运动。</li>
+<li>缝隙间加<b>高频交流电</b>：方向不断反转，粒子每次过缝都被加速一次，半径逐圈增大。</li>
+<li>达到边缘半径 R₀ 时引出：低能进、高能出，可轰击核反应等，属高能物理应用；医疗等方面见 288 页介绍。</li>
+<li>回旋频率与圆周运动频率相同：<span class="fm">f = qB/(2πm)</span>。</li>
+</ul>
+<p class="subnote">上海张江的上海光源就做这类加速器；设备昂贵、项目常以千万计。本块作为了解。</p>
+</div>
+<div class="mod soft">
+<h3>霍尔效应：下周实验</h3>
+<p>课上先不讲，下周实验要做（去年老师带的学生凭霍尔实验参加全国比赛获二等奖）。先记两点：<b>测磁场</b>；<b>判断半导体类型</b>——P 型掺空穴、N 型掺电子。霍尔电压的式子重要；集成电路方向后面会开《半导体物理学》。</p>
+</div>
+</section>
+<section class="part" id="p5">
+<div class="part-head"><span class="part-no">PART 5</span><h2>安培力（7-8）</h2><span class="part-line"></span></div>
+<p class="part-intro">大题可能从安培力入手，也可能考环路定理——不确定考哪个，两块都是重点。</p>
+<div class="mod">
+<h3>安培力：微观叠加成宏观</h3>
+<p>洛伦兹力作用于微观电荷，安培力是宏观导线受的力——本质是导线内<b>自由电子洛伦兹力的叠加</b>。以电流元 I·dl 为例（与 B 夹角 φ，课本 292 页）：</p>
+<ol class="steps">
+<li>电子漂移方向与电流相反，与 B 夹角 θ = π − φ；单个电子受力 <span class="fm">f = evB sinθ = evB sinφ</span>。</li>
+<li>电流元内电子数 = nS·dl（n：电子数密度，S：导线截面）。</li>
+<li>dF = nSdl·evB sinφ，用 <span class="fm">I = nSve</span> 代入 →</li>
+</ol>
+<div class="fmbig">dF = I·dl·B·sinφ　即　dF = I dl×B</div>
+<div class="note-lesson"><b>课本标记：</b>293 页图 7-27a 下面那段话（安培定律表述：数值上等于电流元大小、所处磁场及夹角正弦的乘积）画下来——填空题可能问"这是什么定律"；7-28 式（有限长的积分式）也画下来。</div>
+</div>
+<div class="mod">
+<h3>安培力计算：先微再积</h3>
+<ol class="steps">
+<li>取电流微元 I·dl；</li>
+<li>写微元受力 dF = I dl×B；</li>
+<li>积分求整段有限长导线的合力。</li>
+</ol>
+<ul class="dash">
+<li>方向统一用<b>右手叉乘</b>：第一个矢量转向第二个矢量，取<b>小于 180°</b> 的方向。中学左手定则考试用也对，知识相通，别一会左一会右。</li>
+<li>直线、圆、半圆、不规则曲线都能求——有一年考过曲线形导线。</li>
+</ul>
+<div class="insight"><b>方法洞察</b> · "先微再积"贯穿本章两条计算线：磁通取 dS 再积分，安培力取 I·dl 再积分——认出微元，就认出了做法。</div>
+<p class="subnote">下节课：本节收尾 + 讲课后习题。</p>
+</div>
+</section>
+</div>
+<template id="share-cover"><svg height="512" viewBox="0 0 512 512" width="512" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f4f6fb" height="512" width="512"></rect>
+<circle cx="256" cy="256" fill="none" r="196" stroke="#e2e9fa" stroke-width="8"></circle>
+<circle cx="256" cy="256" fill="none" r="150" stroke="#c7d2f4" stroke-width="11"></circle>
+<circle cx="256" cy="256" fill="none" r="104" stroke="#7f9bf0" stroke-width="12"></circle>
+<circle cx="256" cy="256" fill="none" r="58" stroke="#3455d6" stroke-width="13"></circle>
+<circle cx="256" cy="256" fill="#1c2333" r="24"></circle>
+<circle cx="256" cy="256" fill="#f4f6fb" r="10"></circle>
+<path d="M272,98 L244,106 L272,114 Z" fill="#c7d2f4"></path>
+<path d="M240,352 L268,360 L240,368 Z" fill="#7f9bf0"></path>
+<path d="M306,266 L314,240 L322,266 Z" fill="#3455d6"></path>
+</svg></template>
+
+</body></html>

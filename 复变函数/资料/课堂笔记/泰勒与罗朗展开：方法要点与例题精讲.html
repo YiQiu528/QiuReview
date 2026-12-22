@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<meta name="artifact-kind" content="mixed">
+<title>泰勒与罗朗展开：方法要点与例题精讲</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --page-bg:#f5f6fb;--surface:#ffffff;--tint:#edf0fb;--tint-2:#f8f9fe;
+  --text:#1d2233;--muted:#5c6478;--accent:#4353c8;--accent-ink:#3846b8;--accent-soft:#dfe4f8;
+  --border:#e1e4f0;--border-strong:#c9cee6;
+  --ok:#157347;--ok-bg:#e4f3eb;--bad:#b3261e;--bad-bg:#fbeae8;--warn:#8a5800;--warn-bg:#fbf3dd;
+  --radius:16px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page-bg:#12141d;--surface:#1a1d2a;--tint:#20253f;--tint-2:#1d2133;
+    --text:#e9ebf4;--muted:#a0a8bf;--accent:#93a3f5;--accent-ink:#aab6f7;--accent-soft:#2b3257;
+    --border:#2e3348;--border-strong:#3d4360;
+    --ok:#63d79a;--ok-bg:#14301f;--bad:#ff9189;--bad-bg:#3a1d1b;--warn:#e6ba62;--warn-bg:#322810;
+  }
+}
+html,body{background-color:var(--page-bg)}
+body{margin:0;color:var(--text);font:15.5px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:30px 16px 64px}
+p{margin:0 0 10px}
+.hero{padding:6px 4px 0}
+.kicker{color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.14em;margin:0 0 10px}
+h1{font-size:clamp(25px,5.6vw,33px);line-height:1.3;margin:0 0 12px;letter-spacing:.01em}
+.lede{color:var(--muted);max-width:40em;margin:0 0 16px}
+.lede strong{color:var(--text)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--muted)}
+.part{margin-top:42px}
+.part-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--border-strong);padding-bottom:9px;margin-bottom:16px}
+.part-no{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.16em;white-space:nowrap}
+.part-head h2{font-size:20px;margin:0;letter-spacing:.01em}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px}
+.mod h3{margin:0 0 10px;font-size:17.5px;line-height:1.45}
+.lead{color:var(--muted);margin-bottom:12px}
+.k{color:var(--accent-ink);font-weight:700}
+.fx{font-family:Cambria,"Times New Roman",Georgia,serif}
+sup,sub{line-height:0}
+.formula{background:var(--tint);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-align:center;font-family:Cambria,"Times New Roman",Georgia,serif;font-size:17px;margin:12px 0;overflow-x:auto}
+.formula.big{font-size:19px}
+.formula.sm{font-size:15px;padding:8px 10px;margin:8px 0}
+.formula .key{background:var(--accent-soft);border-radius:6px;padding:1px 7px;font-weight:700;color:var(--accent-ink);white-space:nowrap}
+.f-cap{font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 3px;font-size:.92em}
+.frac .fd{border-top:1.4px solid currentColor;padding:0 5px}
+.frac .fn{padding:0 5px}
+.sg-wrap{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;font-size:.68em}
+.sg-wrap .sg{font-size:2.1em;line-height:.9}
+.sg-wrap sup,.sg-wrap sub{position:static;vertical-align:baseline;font-size:1em}
+.vis{margin:12px 0 14px;background:var(--tint-2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.vis-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.vis-note + .vis-note{margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 9px;white-space:nowrap}
+.t-ok{background:var(--ok-bg);color:var(--ok)}
+.t-bad{background:var(--bad-bg);color:var(--bad)}
+.t-acc{background:var(--accent-soft);color:var(--accent-ink)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tri-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.tri-item.badline{border-color:var(--bad)}
+.tri-item p{margin:7px 0 0;font-size:13.5px;color:var(--muted)}
+@media(max-width:640px){.tri{grid-template-columns:1fr}}
+.steps{list-style:none;margin:6px 0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.steps .sno{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--page-bg);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.steps b{display:block;font-size:14.5px}
+.steps span{font-size:13.5px;color:var(--muted)}
+.steps li.hot{border-color:var(--warn);background:var(--warn-bg)}
+.hotmark{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:var(--warn);margin-top:3px}
+.varr{text-align:center;color:var(--muted);font-size:15px;line-height:1.1;margin:4px 0}
+.path-root{background:var(--accent-soft);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:8px 12px;font-size:14.5px;max-width:430px;margin:0 auto;text-align:center}
+.path-q{background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:8px 12px;font-size:14.5px;font-weight:600;max-width:430px;margin:0 auto;text-align:center}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:640px){.cmp2{grid-template-columns:1fr}}
+.cmp{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px}
+.cmp p{font-size:14px;margin:0 0 8px}
+.cmp p:last-child{margin-bottom:0}
+.ctag{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 11px;border-radius:999px;margin-bottom:8px}
+.ctag.bad{background:var(--bad-bg);color:var(--bad)}
+.ctag.good{background:var(--ok-bg);color:var(--ok)}
+.ctag.acc{background:var(--accent-soft);color:var(--accent-ink)}
+.verdict{font-size:13px;font-weight:700;color:var(--bad)}
+.verdict.good{color:var(--ok)}
+.mini{font-size:13px;color:var(--muted)}
+.chain{list-style:none;margin:4px 0 0;padding:0}
+.chain li{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:14px;margin-bottom:24px}
+.chain li:last-child{margin-bottom:0}
+.chain li::after{content:"↓";position:absolute;left:50%;transform:translateX(-50%);bottom:-21px;color:var(--muted);font-size:13px}
+.chain li:last-child::after{content:none}
+.chain b{color:var(--accent-ink);margin-right:8px}
+.quiz-q{font-size:14px;margin:0 0 10px}
+.quiz-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:Cambria,"Times New Roman",Georgia,serif;font-size:15px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 13px;cursor:pointer;transition:border-color .15s,background .15s}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.chip.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.chip.wrong,.chip.missed{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.chip:disabled{cursor:default}
+.chip .mark{font-weight:800;margin-left:7px}
+.quiz-bar{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{border:none;background:var(--accent);color:var(--page-bg);font-weight:700;font-size:13.5px;border-radius:8px;padding:7px 16px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--border-strong);color:var(--muted)}
+#qz-score{font-size:13px;font-weight:700;color:var(--accent-ink)}
+.quiz-fb{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.quiz-fb div{padding:1px 0}
+.quiz-fb .fw{color:var(--bad)}
+.quiz-fb .fm{color:var(--warn)}
+.quiz-fb .fr{color:var(--ok)}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px}
+.tbl{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+.tbl th{font-size:12.5px;color:var(--muted);text-align:left;font-weight:700;border-bottom:2px solid var(--border-strong);padding:8px 10px;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--border);padding:9px 10px;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.st{white-space:nowrap;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}
+.st.ok{background:var(--ok-bg);color:var(--ok)}
+.st.warn{background:var(--warn-bg);color:var(--warn)}
+.st.bad{background:var(--bad-bg);color:var(--bad)}
+.risk{background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;margin:12px 0}
+.insight{background:var(--tint-2);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:13.5px;color:var(--muted);margin:12px 0}
+.insight b{color:var(--accent-ink)}
+.pts{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.pts li{padding-left:15px;position:relative;font-size:14px}
+.pts li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+.qbox{background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:10px 14px;font-size:14.5px;font-weight:600;text-align:center;max-width:470px;margin:0 auto}
+.svgrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.svgrow svg{flex:0 1 350px;min-width:250px;max-width:390px;height:auto;font-family:inherit}
+svg text{paint-order:stroke;stroke:var(--tint-2);stroke-width:3px;stroke-linejoin:round;font-weight:600}
+.svg-axis{stroke:var(--muted);stroke-width:1.5}
+.svg-tick{stroke:var(--muted);stroke-width:1}
+.svg-arrow{fill:var(--muted)}
+.svg-num{fill:var(--muted);font-size:12px}
+.svg-sing{fill:var(--bad)}
+.svg-snum{fill:var(--bad);font-weight:800;font-size:14px}
+.svg-c2{fill:none;stroke:var(--accent);stroke-width:1.9}
+.svg-c3{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-dasharray:6 4}
+.svg-radius{stroke:var(--accent-ink);stroke-width:1.3;stroke-dasharray:4 3}
+.svg-rlabel{fill:var(--accent-ink);font-size:12px}
+.svg-ann{fill:var(--accent-ink);font-size:12px;font-weight:800}
+.ringfill{fill:var(--accent-soft)}
+.svg-c-out{fill:none;stroke:var(--accent);stroke-width:2.2}
+.svg-c-in{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+.svg-r1{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:3 3}
+.svg-r2{stroke:var(--accent);stroke-width:1.6}
+.svg-dot{fill:var(--text)}
+.svg-rlab{fill:var(--accent-ink);font-size:13px;font-weight:800}
+.leg{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);flex:1 1 220px;min-width:220px}
+.leg li{padding:5px 0 5px 20px;position:relative}
+.leg li::before{content:"";position:absolute;left:2px;top:.72em;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--border-strong);background:var(--surface)}
+.leg .l-ring::before{background:var(--accent-soft);border-color:var(--accent)}
+.leg .l-out::before{background:none;border:2px solid var(--accent)}
+.leg .l-in::before{background:none;border:2px dashed var(--muted)}
+.leg .l-sing::before{background:var(--bad);border-color:var(--bad)}
+.redline{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.redline li{display:flex;gap:12px;align-items:flex-start;background:var(--tint-2);border:1px solid var(--border);border-radius:10px;padding:10px 13px}
+.redline .rn{flex:none;font-weight:800;color:var(--bad);font-size:15px;margin-top:1px}
+.redline p{margin:0;font-size:14px}
+.hw{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.hw b{color:var(--accent-ink);white-space:nowrap;font-size:13.5px}
+.hw span{font-size:13.5px;color:var(--text)}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">复变函数 · 课堂讲义</p>
+  <h1>泰勒与罗朗展开：方法要点与例题精讲</h1>
+  <p class="lede">一条主线贯穿全课：<strong>先读题定形式，再在代换与定义法中选路线，最后同步收敛域</strong>。这类题丢分几乎都在形式与步骤，不在计算难度。</p>
+  <div class="pills">
+    <span class="pill">教材定位：p.78 例4.8 · p.84 例4.13</span>
+    <span class="pill">作业：p.88 习题 4.5 / 4.7 / 4.8 / 4.9 / 4.10</span>
+    <span class="pill">考前必背：6 个展开公式</span>
+  </div>
+</header>
+
+<section class="part">
+  <div class="part-head"><span class="part-no">PART 1</span><h2>读题定形式</h2></div>
+
+  <article class="mod">
+    <h3>第一件事：把 z₀ 读出来，形式随之锁死</h3>
+    <p class="lead">泰勒展开题的第一个动作不是算，而是读题。标准形式里每一项的底被 z₀ 锁死——课堂要求是「先把这件事搞定，其他都是次要的」。</p>
+    <figure class="vis" data-visual-id="taylor-standard-form" data-visual-title="泰勒展开标准形式与 (z−z₀) 因子" data-visual-type="公式结构图示" data-visual-relation="给定 z₀ 后，展开式每项只能是 (z−z₀) 的幂；含其他底的项均不合法" data-visual-source="一旦告诉你z0的话，那么你的标准形式一定是c×c-c的形式……你看其他的所有的都是错了">
+      <div class="formula big">c<sub>0</sub> + c<sub>1</sub>(<span class="key"><i>z</i> − <i>z</i><sub>0</sub></span>) + c<sub>2</sub>(<span class="key"><i>z</i> − <i>z</i><sub>0</sub></span>)<sup>2</sup> + …</div>
+      <p class="f-cap fx">即 Σ c<sub>n</sub>(z−z<sub>0</sub>)<sup>n</sup>（n 从 0 起）——底被 z₀ 唯一确定</p>
+      <div class="tri" data-grid="">
+        <div class="tri-item"><span class="tag t-ok">已知 z₀ = 0</span><p>每项只含 <span class="fx">z</span> 的幂：c₀ + c₁z + c₂z² + …</p></div>
+        <div class="tri-item"><span class="tag t-ok">已知 z₀ = −1</span><p>每项只含 <span class="fx">(z+1)</span> 的幂：c₀ + c₁(z+1) + …</p></div>
+        <div class="tri-item badline"><span class="tag t-bad">含别的底</span><p>出现 <span class="fx">z−1</span>、<span class="fx">z+2</span> 之类 ⇒ 整项全错</p></div>
+      </div>
+    </figure>
+    <p>对应到题目：例4.8 给「在 z = 0 的邻域内展开」⇒ 只能含 <span class="k fx">z</span>；例4.9 给「在 z = −1 处展开」⇒ 只能含 <span class="k fx">z+1</span>。看到 z₀ 的第一反应永远是提醒自己：只能含 <span class="k fx">z−z₀</span>。</p>
+    <p>用几道判断题把这条规则练成条件反射：</p>
+    <figure class="vis" data-visual-id="c-zero-quiz" data-visual-title="合法展开项判断练习" data-visual-type="交互判断练习" data-visual-relation="点选各项判断底是否等于 (z−z₀)：底为 (z−z₀) 的幂（含 0 次幂）即合法，其他底均错" data-visual-source="一旦告诉你C0值……你只能看C-C，你看其他的全是错的">
+      <div id="qz">
+        <p class="quiz-q">设 <b class="fx">z₀ = −1</b>。下列哪些项允许出现在展开式中？点选后检查。</p>
+        <div class="quiz-chips">
+          <button type="button" class="chip" data-ok="1" data-label="(z+1)³" data-why="底是 z+1，合法" aria-pressed="false">(z+1)<sup>3</sup></button>
+          <button type="button" class="chip" data-ok="0" data-label="z⁴" data-why="底是 z，不是 z+1" aria-pressed="false">z<sup>4</sup></button>
+          <button type="button" class="chip" data-ok="1" data-label="1（常数）" data-why="常数就是 (z+1)⁰，0 次幂合法" aria-pressed="false">1（常数）</button>
+          <button type="button" class="chip" data-ok="0" data-label="(z−1)²" data-why="底是 z−1，与 z₀=−1 不符" aria-pressed="false">(z−1)<sup>2</sup></button>
+          <button type="button" class="chip" data-ok="1" data-label="z+1" data-why="底是 z+1 的一次幂，合法" aria-pressed="false">z+1</button>
+          <button type="button" class="chip" data-ok="0" data-label="(z+2)⁵" data-why="底是 z+2，不是 z+1" aria-pressed="false">(z+2)<sup>5</sup></button>
+        </div>
+        <div class="quiz-bar">
+          <button type="button" class="btn" id="qz-check">检查</button>
+          <button type="button" class="btn ghost" id="qz-reset">重练</button>
+          <span id="qz-score"></span>
+        </div>
+        <p class="quiz-fb" id="qz-fb"></p>
+      </div>
+    </figure>
+  </article>
+</section>
+
+<section class="part">
+  <div class="part-head"><span class="part-no">PART 2</span><h2>泰勒展开：两条路线</h2></div>
+
+  <article class="mod">
+    <h3>两个大方向：代换与定义法</h3>
+    <p class="lead">6 个常用展开公式考前必须背熟——但背的目的不是每题硬套，而是「认结构」：看它和哪个公式长得最像，说穿了就是迭代。认得出结构走代换，认不出走定义法，没有第三条路。</p>
+    <figure class="vis" data-visual-id="two-paths" data-visual-title="泰勒展开两条解题路线" data-visual-type="分支图" data-visual-relation="结构能匹配已背公式走代换法整体代换；匹配不上走定义法逐阶求导写前三项" data-visual-source="它就一直展开，有两个大方向，一个就是如果可以的话，用……用不了，那没办法……就两个方向做事情">
+      <div class="path-root">拿到泰勒展开题（已读出 z₀）</div>
+      <div class="varr">↓</div>
+      <div class="path-q">它的结构与背熟的公式长得像吗？</div>
+      <div class="varr">↓</div>
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="ctag acc">像 → 走代换法（迭代）</span><p>用代换量<b>整体</b>取代公式里的 <span class="fx">z</span>；收敛域同步代换，最后化成模形式。</p></div>
+        <div class="cmp"><span class="ctag acc">不像 → 走定义法</span><p>逐阶求导 → 代 <span class="fx">z = z₀</span> → 系数 <span class="fx">= f<sup>(n)</sup>(z<sub>0</sub>)/n!</span> → 写出前三项即可。</p></div>
+      </div>
+    </figure>
+    <figure class="vis" data-visual-id="three-step-flow" data-visual-title="「邻域内展开」代换法四步" data-visual-type="步骤流程图" data-visual-relation="确认展开式只含 (z−z₀) 的幂 → 对照公式找结构最像者整体代换 → 收敛域同步代换 → 化简为模形式" data-visual-source="先确认你的展开式里只能含C……和哪个长得最像……收敛率里面的C也要被取代，这一步不能被扣分……最后还是希望你把它写成C的模">
+      <ol class="steps">
+        <li><span class="sno">1</span><div><b>定形式</b><span>展开式只含 <span class="fx">(z−z₀)</span> 的幂——先把底展示出来。</span></div></li>
+        <li><span class="sno">2</span><div><b>选最像的公式，整体代换</b><span>和 6 个公式比结构；代换量整体取代公式里的 <span class="fx">z</span>。</span></div></li>
+        <li class="hot"><span class="sno">3</span><div><b>收敛域同步代换</b><span>公式里的 <span class="fx">z</span> 被谁取代，收敛域里的 <span class="fx">z</span> 也要被谁取代。</span><em class="hotmark">这一步不能被扣分</em></div></li>
+        <li><span class="sno">4</span><div><b>化简成模形式</b><span><span class="fx">|zᵏ| = |z|ᵏ</span>（如 |z²| = |z|²）：模相乘、辐角相加。</span></div></li>
+      </ol>
+    </figure>
+  </article>
+
+  <article class="mod">
+    <h3>例4.8 与 4.9：完整代换示范</h3>
+    <p class="lead">两道例题走同一条流水线：一个直接认出 <span class="fx">1/(1+x)</span>，一个先把底「展示」出来、再凑成 1− 形式。</p>
+    <figure class="vis" data-visual-id="match-substitute" data-visual-title="1/(1+x) 型代换：例4.8 与 4.5(1)" data-visual-type="代换示意图" data-visual-relation="x 分别被 z²、z³ 整体代换，收敛域 |x|<1 同步变为 |z|<1；|zᵏ|=|z|ᵏ" data-visual-source="我直接用C的三次方去取代1+C分之一……收敛域里的C也要被取代……次方的模等于模的次方">
+      <div class="formula"><span class="frac"><span class="fn">1</span><span class="fd">1 + <i>x</i></span></span> = <span class="sg-wrap"><sup>∞</sup><span class="sg">Σ</span><sub>n=0</sub></span> (−1)<sup>n</sup> <i>x</i><sup>n</sup> ，|x| &lt; 1</div>
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="tag t-acc">例 4.8（p.78）</span>
+          <p class="fx" style="margin-top:8px">代换：<i>x</i> → <b class="k">z²</b></p>
+          <p class="mini fx">收敛域：|z²| &lt; 1 ⇔ |z| &lt; 1</p>
+          <p class="mini fx">模收口：|z²| = |z|²</p>
+        </div>
+        <div class="cmp"><span class="tag t-acc">习题 4.5(1)</span>
+          <p class="fx" style="margin-top:8px">代换：<i>x</i> → <b class="k">z³</b></p>
+          <p class="mini fx">收敛域：|z³| &lt; 1 ⇔ |z| &lt; 1</p>
+          <p class="mini fx">模收口：|z³| = |z|³（三个复数相乘，模相乘、角相加）</p>
+        </div>
+      </div>
+    </figure>
+    <figure class="vis" data-visual-id="sub-4-9" data-visual-title="例4.9：展示 z+1 并代换 1/(1−x)" data-visual-type="代换示意图" data-visual-relation="z₀=−1 时只含 z+1；z−2 写成 (z+1)−3，分母凑成 1−(z+1)/3 后代换，收敛域 |z+1|<3" data-visual-source="先把Z-2要变成Z+1……我把分母想办法变成1减……收敛域一定也要被取代的">
+      <ol class="chain">
+        <li><b>读题</b><span class="fx">z₀ = −1</span> ⇒ 展开式只含 <b class="fx">z+1</b></li>
+        <li><b>展示底</b><span class="fx">z − 2 = (z+1) − 3</span></li>
+        <li><b>凑 1− 形式</b><span class="fx">z − 2 = −3 · [ 1 − (z+1)/3 ]</span>（提出 −3 是关键一步）</li>
+        <li><b>代换并收口</b>用 <span class="fx">(z+1)/3</span> 取代公式里的 <span class="fx">x</span> ⇒ 收敛域 <span class="fx"><b class="k">|z+1| &lt; 3</b></span></li>
+      </ol>
+    </figure>
+    <p>例4.9 的分母不变成 1− 的形式，公式就用不上。这类题非常强调步骤，每一步考试都要写出来。</p>
+  </article>
+
+  <article class="mod">
+    <h3>定义法兜底：例4.12 与 4.5(6)</h3>
+    <p class="lead">例4.12「明着告诉你展开成谁的幂级数」（z₀ = 0）。以前期末考过类似的题，效果不好：很多同学觉得太简单、直接迭代——得到的却是 (1−z) 的幂级数，与要求完全不匹配。</p>
+    <figure class="vis" data-visual-id="path-compare-4-12" data-visual-title="例4.12：直接代换与定义法对照" data-visual-type="对照图" data-visual-relation="题面要求 z 的幂（z₀=0）；直接代换得到 (1−z) 的幂不匹配；定义法逐阶求导代 z=0 写前三项" data-visual-source="你现在含的是1-Z的N次方就完全不对路……书上是用定义法……硬着头皮求三阶道，把它前三项写出来">
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="ctag bad">✗ 直接代换（看着简单）</span>
+          <p>按结构把现成公式一套，得到的是 <span class="fx">(1−z)</span> 的幂级数。</p>
+          <p class="verdict">题目明确要 z 的幂级数 ⇒ 不对路，白做。</p>
+        </div>
+        <div class="cmp"><span class="ctag good">✓ 定义法（书上做法）</span>
+          <p>逐阶求导 → 代 <span class="fx">z = 0</span> → 按阶乘除 → 写前三项。</p>
+          <p class="verdict good">没法迭代时唯一可靠的路；只要求前三项。</p>
+        </div>
+      </div>
+    </figure>
+    <p>定义法没有捷径：0 阶导不求导（0! = 1）；逐阶求导时从外到内、用除法法则；二阶导在一阶导的基础上再求一次——「有点累」，但可靠。</p>
+    <figure class="vis" data-visual-id="taylor-definition-4-5-6" data-visual-title="4.5(6)：定义法求前三项系数" data-visual-type="系数计算表" data-visual-relation="逐阶求导并代 z=0：c₀=1，c₁=−1，c₂=−1/2，构成前三项；无需写成 Σ 形式" data-visual-source="运算0前三项的系数……首项系数为1……最后算出来是负1/2……前三项的系数已经有了">
+      <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>阶数 n</th><th>操作</th><th>代 z = 0</th><th>系数 cₙ = f⁽ⁿ⁾(0)/n!</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>不求导（0! = 1）</td><td class="fx">f(0) = 1</td><td class="fx"><b class="k">c₀ = 1</b></td></tr>
+            <tr><td>1</td><td>从外到内求导，除法法则</td><td class="fx">f′(0) = −1</td><td class="fx"><b class="k">c₁ = −1</b></td></tr>
+            <tr><td>2</td><td>在一阶导的基础上再求导（除法法则）</td><td class="fx">f″(0) = −1</td><td class="fx"><b class="k">c₂ = −1/2</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="vis-note fx">前三项：1 − z − z²/2。例4.12 与 4.5(6) 都只要求前三项，书上也只写到前三项，不必凑成 Σ 形式。</p>
+    </figure>
+  </article>
+
+  <article class="mod">
+    <h3>习题 4.5：每项都必须是 z 的幂</h3>
+    <p class="lead">4.5 整个大题都要求展开成 z 的幂级数（相当于 z₀ = 0）——无论拆开写还是写 Σ，任何一项是别的次方都算错。</p>
+    <figure class="vis" data-visual-id="double-angle-4-5-5" data-visual-title="4.5(5)：直接展开与倍角公式两种做法" data-visual-type="方法对照图" data-visual-relation="直接用 sin 展开式乘开写前三项可行；倍角公式化成单个 cos 后作 2z 代换，n=0 项相消、级数从 n=1 开始" data-visual-source="直接用那个sin的展开式……用倍角公式……我用2Z去取代公式里的C……这个级数的首项……抵消掉了">
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="ctag acc">做法一 · 直接乘开</span><p>把 sin 展开式照搬，拆开相乘，写前三项即可。</p></div>
+        <div class="cmp"><span class="ctag acc">做法二 · 倍角公式</span><p>先用倍角公式化成单个 cos，再用 <b class="k fx">2z</b> 取代 cos 展开式里的 z。</p><p class="mini">注意：n = 0 的首项 1 与前面的 1 相互抵消，新级数从原第二项（n = 1）开始，负号不能丢。</p></div>
+      </div>
+      <p class="vis-note">两种做法都对；sin、cos 展开式在全平面收敛，换成 2z 后收敛域不受影响。</p>
+    </figure>
+    <ul class="pts">
+      <li><b>(1)</b>　结构与 <span class="fx">1/(1+x)</span> 一模一样，直接用 <span class="fx">z³</span> 取代；收敛域同步取代，最后用模写出 <span class="fx">|z³| = |z|³</span>。</li>
+      <li><b>(3)</b>　拆成两部分各自展开，每部分至少写前三项再合并。</li>
+      <li><b>(5)</b>　两种做法见上图。</li>
+      <li><b>(6)</b>　全大题最难：直接展开行不通，回到定义法求前三项系数（见「定义法兜底」的系数表）。</li>
+    </ul>
+    <div class="insight"><b>唯一性定理的实用价值：</b>做法可以自选——只要计算不错，怎么做都是对的；判断标准是结果，不是路径。</div>
+  </article>
+
+  <article class="mod">
+    <h3>指定点展开：4.7(2)，sin z 在 z₀ = 1</h3>
+    <p class="lead">指定点题目同理：z₀ = 1 ⇒ 展开式只能含 <span class="fx">z−1</span>。老师的口令：不管最后会不会做，先把 <span class="fx">z−1</span> 展示出来。sin 公式现成，大方向必然是迭代；但只要求前三项时，定义法反而更快。</p>
+    <figure class="vis" data-visual-id="method-4-7-2" data-visual-title="4.7(2)：sin z 在 z₀=1 的两种做法" data-visual-type="方法对照图" data-visual-relation="代换法用和角公式拆成 sin(z−1)cos1+cos(z−1)sin1 后分别代换；定义法利用 sin 求导方便直接写前三项" data-visual-source="sin公式用C-1去取代……用展开定理……C0是sin1+cos1的C-1，然后再减去sin1的C-二">
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="ctag acc">A · 代换法</span>
+          <p>先用和角公式把底展示出来：</p>
+          <div class="formula sm">sin <i>z</i> = sin(<i>z</i>−1)·cos 1 + cos(<i>z</i>−1)·sin 1</div>
+          <p>再用 <span class="fx">z−1</span> 分别取代 sin、cos 公式里的 z。一个奇次幂、一个偶次幂，不好合并就并列写。</p>
+        </div>
+        <div class="cmp"><span class="ctag acc">B · 定义法（更省事）</span>
+          <p>sin 求导循环简单：sin → cos → −sin。</p>
+          <div class="formula sm">sin1 + cos1·(<i>z</i>−1) − (sin1 / 2!)·(<i>z</i>−1)²</div>
+          <p class="mini fx">c₀ = sin1，c₁ = cos1，c₂ = −sin1/2!。</p>
+        </div>
+      </div>
+      <p class="vis-note">sin、cos 公式在全平面收敛，代换 z−1 后收敛域不受影响；只要求前三项时，定义法「占了求导方便的便宜」。</p>
+    </figure>
+  </article>
+</section>
+
+<section class="part">
+  <div class="part-head"><span class="part-no">PART 3</span><h2>双边幂级数</h2></div>
+
+  <article class="mod">
+    <h3>n 有正有负：收敛域从圆域变成圆环带</h3>
+    <p class="lead">「双边」指 n 可以取负整数，不再只能取正。处理办法是拆：正向部分按普通幂级数讨论；负向部分作变量代换化成正向，求出收敛半径后再代回。</p>
+    <figure class="vis" data-visual-id="bilateral-split" data-visual-title="双边级数拆分" data-visual-type="结构图" data-visual-relation="n 取全体整数，拆成正向部分（普通幂级数，圆内收敛）与负向部分（经 w=1/z 代换，圆外收敛）" data-visual-source="把双边密集数拆成两个级数，一个是正的……假设它有一个收敛半径……负向密集数……做了一个变量代换">
+      <div class="formula"><span class="sg-wrap"><sup>+∞</sup><span class="sg">Σ</span><sub>n=−∞</sub></span> c<sub>n</sub>z<sup>n</sup> = <span class="sg-wrap"><sup>∞</sup><span class="sg">Σ</span><sub>n=0</sub></span> c<sub>n</sub>z<sup>n</sup> + <span class="sg-wrap"><sup>∞</sup><span class="sg">Σ</span><sub>n=1</sub></span> c<sub>−n</sub>z<sup>−n</sup></div>
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="ctag acc">正向部分 · 普通幂级数</span><p>设收敛半径 R₂ ⇒ 圆内收敛 <span class="fx">|z| &lt; R₂</span>。</p></div>
+        <div class="cmp"><span class="ctag acc">负向部分 · 先代换再带回</span><p>令 <span class="fx">w = 1/z</span> 化成正向幂级数，收敛半径 R₁；代回后描述与正向正好相反 ⇒ 圆外收敛 <span class="fx">|z| &gt; R₁</span>。</p></div>
+      </div>
+    </figure>
+    <figure class="vis" data-visual-id="bilateral-annulus" data-visual-title="双边级数收敛域：圆环带或不存在" data-visual-type="收敛域图示" data-visual-relation="正向圆内收敛、负向圆外收敛，合并取交集：R₁<|z|<R₂ 的圆环带；无交集则收敛域不存在" data-visual-source="正向是圆内收敛……负向……反倒是圆外……要找它的公共部分……正好构成这个圆环带">
+      <div class="svgrow">
+        <svg viewBox="0 0 340 272" role="img" aria-label="双边级数收敛域：圆环带示意">
+          <path class="ringfill" fill-rule="evenodd" d="M70 136 A100 100 0 1 0 270 136 A100 100 0 1 0 70 136 Z M122 136 A48 48 0 1 0 218 136 A48 48 0 1 0 122 136 Z"></path>
+          <circle class="svg-c-out" cx="170" cy="136" r="100"></circle>
+          <circle class="svg-c-in" cx="170" cy="136" r="48"></circle>
+          <line class="svg-r1" x1="170" y1="136" x2="128.4" y2="112"></line>
+          <line class="svg-r2" x1="170" y1="136" x2="240.7" y2="65.3"></line>
+          <circle class="svg-dot" cx="170" cy="136" r="3.2"></circle>
+          <text class="svg-rlab" x="110" y="102">R₁</text>
+          <text class="svg-rlab" x="246" y="70">R₂</text>
+          <text class="svg-ann" x="170" y="215" text-anchor="middle">收敛域</text>
+        </svg>
+        <ul class="leg">
+          <li class="l-ring">阴影环带 = 两部分收敛范围的公共部分：<span class="fx">R₁ &lt; |z| &lt; R₂</span></li>
+          <li class="l-out">实线圆（半径 R₂）：正向部分圆内收敛</li>
+          <li class="l-in">虚线圆（半径 R₁）：负向部分圆外收敛</li>
+          <li class="l-sing">R₁ 与 R₂ 无交集时，收敛域不存在</li>
+        </ul>
+      </div>
+    </figure>
+    <p>合并写成一个级数时，收敛范围只能写一个——按集合论取交集。所以双边级数的收敛域<b>要么是圆环带，要么不存在</b>，不再有单纯的圆域。</p>
+  </article>
+</section>
+
+<section class="part">
+  <div class="part-head"><span class="part-no">PART 4</span><h2>罗朗展开</h2></div>
+
+  <article class="mod">
+    <h3>圆环域什么样，展开式就什么样</h3>
+    <p class="lead">对比记忆：4.5、4.7 会明确告诉你「展开成 z 的幂级数」或给出 z₀；罗朗展开的标志是<b>给定一个解析圆环域</b>（如 <span class="fx">2 &lt; |z| &lt; 3</span>）。哪怕别的都不会，也要知道：展开式只能按这个圆环域的形式来写。</p>
+    <div class="risk"><b>考试最容易失分的地方：</b>圆环域给定后，展开式的形式随之锁死——「这个错了，那就什么都没有」。先确认圆环域，再动笔。</div>
+    <p>系数公式理论上可以逐项算系数，但太复杂、不现实——罗朗展开<b>以迭代法（借公式代换）为主</b>。系数公式先放着，它另有别的用途，后面会讲。</p>
+  </article>
+
+  <article class="mod">
+    <h3>迭代前先问：范围冲突了吗？</h3>
+    <p class="lead">罗朗与泰勒最大的区别在这：题目给定的范围和公式自带的范围可能<b>冲突</b>。泰勒认出结构就直接代；罗朗每次代换前都要先核查。</p>
+    <figure class="vis" data-visual-id="laurent-range-conflict" data-visual-title="罗朗展开：范围核查与两种补救手段" data-visual-type="判定流程图" data-visual-relation="代换前核查 |代换量|<1；不成立时提出模大于1的常数或提出整个 (z−z₀)，没有第三种手段" data-visual-source="你迭代前，你问问自己……要么提个绝对值大于1的常数，要么把整个C-C往外提……没有第三种">
+      <div class="qbox">迭代前先问：要代换的那个量，它的模落在公式要求的范围（如 <span class="fx">|·| &lt; 1</span>）里了吗？</div>
+      <div class="varr">↓</div>
+      <div class="cmp2" data-grid="">
+        <div class="cmp"><span class="ctag good">在 → 直接迭代</span><p>如例4.13(1)：0 &lt; |z| &lt; 1，提 −2 凑成 1− 形式后直接代换。</p></div>
+        <div class="cmp"><span class="ctag bad">不在 → 冲突，只有两种手段</span>
+          <ol class="pts" style="margin-top:4px">
+            <li><b>提出模大于 1 的常数</b>：如提 2、提 −3，代换量变成 <span class="fx">z/2</span>、<span class="fx">(z+1)/3</span>…</li>
+            <li><b>提出整个 (z−z₀)</b>：代换量变成 <span class="fx">1/(z−z₀)</span>；|z−z₀| &gt; 1 时，倒一倒必小于 1。</li>
+          </ol>
+          <p class="mini">没有第三种手段。提常数不够时（如 |z| &gt; 2 提 2 仍不够），只能提整个底。</p>
+        </div>
+      </div>
+    </figure>
+  </article>
+
+  <article class="mod">
+    <h3>例4.13：一个函数，七个圆环</h3>
+    <p class="lead">教材 p.84 用同一个函数连设 7 个不同圆环，把「定底 → 核查 → 补救」的全流程走了一遍。</p>
+    <figure class="vis" data-visual-id="laurent-4-13-table" data-visual-title="例4.13 七小题：圆环域与处理手段对照" data-visual-type="对照矩阵" data-visual-relation="同一函数在 7 个解析圆环中展开：底由圆环域决定，冲突与否决定是否补救及用哪种手段" data-visual-source="1到三三个小题……都是C的模……我的展开式也只能是C……题目给的范围和公式规定的范围冲突了怎么办">
+      <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>小题</th><th>解析圆环域</th><th>展开底</th><th>核查</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr><td>(1)</td><td class="fx">0&lt;|z|&lt;1</td><td class="fx">z</td><td><span class="st ok">无冲突</span></td><td>提 −2 凑 1− 形式，直接代换</td></tr>
+            <tr><td>(2)</td><td class="fx">1&lt;|z|&lt;2</td><td class="fx">z</td><td><span class="st warn">部分冲突</span></td><td>能直接的部分直接用；冲突部分把 z 整体提出，用 <span class="fx">1/z</span> 代换</td></tr>
+            <tr><td>(3)</td><td class="fx">|z|&gt;2</td><td class="fx">z</td><td><span class="st bad">冲突 · 提 2 不够</span></td><td>两部分都提出 z：用 <span class="fx">2/z</span>、<span class="fx">1/z</span> 分别代换</td></tr>
+            <tr><td>(4)</td><td class="fx">0&lt;|z−1|&lt;1</td><td class="fx">z−1</td><td><span class="st ok">无冲突</span></td><td>分母已含 z−1，不拆；直接代换</td></tr>
+            <tr><td>(5)</td><td class="fx">1&lt;|z−1|&lt;2</td><td class="fx">z−1</td><td><span class="st warn">部分冲突</span></td><td>冲突部分提出整个 (z−1) 代换</td></tr>
+            <tr><td>(6)</td><td class="fx">0&lt;|z−2|&lt;1</td><td class="fx">z−2</td><td><span class="st ok">无冲突</span></td><td>凑成 1+(z−2) 形式后直接代换</td></tr>
+            <tr><td>(7)</td><td class="fx">|z−2|&gt;1</td><td class="fx">z−2</td><td><span class="st bad">冲突</span></td><td>提出整个 (z−2) 代换</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="vis-note">前三小题圆环域都以 |z| 给出 ⇒ 全部展开成 z 的幂；(4)(5) 只含 z−1、(6)(7) 只含 z−2——圆环域什么样子，展开式就什么样子。（表格可左右滑动）</p>
+    </figure>
+    <p>习题4.8 给的是自带范围，做法同款：0 &lt; |z| &lt; 1 时直接代换（分母已有的 <span class="fx">zᴺ</span> 项不动，只把不是 <span class="fx">zᴺ</span> 的部分变过去）；冲突时提出 z、用 <span class="fx">1/z</span> 代换——|z| 越大，倒数反而越小。</p>
+  </article>
+
+  <article class="mod">
+    <h3>圆环没给就自己找：以奇点为圆心</h3>
+    <p class="lead">习题4.9 不给范围，要自己构造解析圆环——这类题期末考过，必须会。步骤：分母因式分解，找出奇点（不可导点）；以每个奇点为圆心、奇点间距为半径作圆，得到避开全部奇点的解析区域。</p>
+    <figure class="vis" data-visual-id="laurent-annulus-locate" data-visual-title="以奇点为圆心构造解析圆环（奇点 2、3）" data-visual-type="圆环域示意图" data-visual-relation="以每个奇点为圆心、奇点间距为半径画圆，得到避开全部奇点的解析圆环；圆心决定展开底" data-visual-source="以每一个起点为圆心构造解析环……大于1说明不可能等于2……不可能等于3……你要学会自己找">
+      <div class="svgrow">
+        <svg viewBox="0 0 360 218" role="img" aria-label="以奇点 2、3 为圆心、间距 1 为半径构造解析圆环">
+          <circle class="svg-c2" cx="154" cy="120" r="57"></circle>
+          <circle class="svg-c3" cx="211" cy="120" r="57"></circle>
+          <line class="svg-axis" x1="14" y1="120" x2="338" y2="120"></line>
+          <polygon class="svg-arrow" points="346,120 336,115.5 336,124.5"></polygon>
+          <line class="svg-radius" x1="154" y1="120" x2="211" y2="120"></line>
+          <text class="svg-rlabel" x="166" y="100">r = 1</text>
+          <line class="svg-tick" x1="40" y1="116" x2="40" y2="124"></line>
+          <line class="svg-tick" x1="97" y1="116" x2="97" y2="124"></line>
+          <line class="svg-tick" x1="268" y1="116" x2="268" y2="124"></line>
+          <line class="svg-tick" x1="325" y1="116" x2="325" y2="124"></line>
+          <circle class="svg-sing" cx="154" cy="120" r="4.2"></circle>
+          <circle class="svg-sing" cx="211" cy="120" r="4.2"></circle>
+          <text class="svg-num" x="40" y="148" text-anchor="middle">0</text>
+          <text class="svg-num" x="97" y="148" text-anchor="middle">1</text>
+          <text class="svg-snum" x="154" y="148" text-anchor="middle">2</text>
+          <text class="svg-snum" x="211" y="148" text-anchor="middle">3</text>
+          <text class="svg-num" x="268" y="148" text-anchor="middle">4</text>
+          <text class="svg-num" x="325" y="148" text-anchor="middle">5</text>
+        </svg>
+        <ul class="leg">
+          <li class="l-sing">奇点：z = 2 与 z = 3（分母为零的点，先因式分解找出来）</li>
+          <li class="l-out">实线圆以 2 为圆心，虚线圆以 3 为圆心——半径都是奇点间距 r = 1</li>
+          <li class="l-ring">以 2 为圆心得 0&lt;|z−2|&lt;1 与 |z−2|&gt;1，展开底取 <span class="fx">z−2</span></li>
+          <li class="l-ring">以 3 为圆心得 0&lt;|z−3|&lt;1 与 |z−3|&gt;1，展开底取 <span class="fx">z−3</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p><b>习题4.10</b>　题面明确指定以 i 为圆心、两奇点相距 2，所以只需要两个圆环：<span class="fx">0 &lt; |z−i| &lt; 2</span>（圆内）与 <span class="fx">|z−i| &gt; 2</span>（圆外）。第 (1) 小题用 <span class="fx">(z−i)/2i</span> 代换——|z−i| &lt; 2 保证其模小于 1；第 (2) 小题 |z−i| &gt; 2，提出 (z−i)，改用 <span class="fx">2i/(z−i)</span> 代换。部分题目也可拆开按系数形式写，同样成立。</p>
+    <div class="insight"><b>关键提醒：</b>同一个函数在不同圆环里，迭代的对象根本不一样——先认圆环，再定代换量。</div>
+  </article>
+</section>
+
+<section class="part">
+  <div class="part-head"><span class="part-no">PART 5</span><h2>考前红线</h2></div>
+
+  <article class="mod">
+    <h3>作业与四条红线</h3>
+    <div class="hw"><b>课后作业 · p.88</b><span>4.5（全大题）、4.7、4.8、4.9、4.10；其中 4.9 要自己找解析圆环，4.5(6) 最难。</span></div>
+    <ol class="redline">
+      <li><span class="rn">1</span><p><b>底不匹配</b>：z₀ 或圆环域给定后，含别的底的项全错——先把 (z−z₀) 展示出来。</p></li>
+      <li><span class="rn">2</span><p><b>收敛域忘了同步代换</b>：公式里的变量被谁取代，收敛域里的它也要被谁取代。</p></li>
+      <li><span class="rn">3</span><p><b>范围冲突硬代</b>：先核查模是否小于 1；冲突只有两种补救手段，直接用就是错。</p></li>
+      <li><span class="rn">4</span><p><b>形式不收口</b>：最终写成模形式；4.5 全大题每一项都必须是 z 的幂。</p></li>
+    </ol>
+  </article>
+</section>
+
+</div>
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f6f7fc"></rect><path d="M86 256 A170 170 0 1 0 426 256 A170 170 0 1 0 86 256 Z M178 256 A78 78 0 1 1 334 256 A78 78 0 1 1 178 256 Z" fill="#e2e6f8" fill-rule="evenodd"></path><circle cx="256" cy="256" r="170" fill="none" stroke="#4353c8" stroke-width="7"></circle><circle cx="256" cy="256" r="78" fill="none" stroke="#4353c8" stroke-width="4" stroke-dasharray="12 9"></circle><line x1="256" y1="256" x2="376" y2="136" stroke="#4353c8" stroke-width="5" stroke-linecap="round"></line><circle cx="256" cy="256" r="11" fill="#4353c8"></circle><circle cx="178" cy="256" r="12" fill="#b3261e" stroke="#f6f7fc" stroke-width="4"></circle><circle cx="334" cy="256" r="12" fill="#b3261e" stroke="#f6f7fc" stroke-width="4"></circle></svg></template>
+
+
+
+</body></html>

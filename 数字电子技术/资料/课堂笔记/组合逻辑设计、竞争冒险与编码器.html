@@ -1,0 +1,689 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<title>组合逻辑设计、竞争冒险与编码器</title>
+<meta name="artifact-kind" content="doc">
+<style>
+:root{
+  --page-bg:#f5f6fa; --surface:#ffffff; --surface-2:#eef0f7;
+  --ink:#1d2333; --muted:#5d6478;
+  --accent:#4348d0; --accent-ink:#383ec2; --accent-soft:#e9eafb;
+  --warn:#c2410c; --warn-soft:#fbe3d2;
+  --on-ink:#ffffff; --border:#e3e6ef; --radius:14px;
+  --font:-apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#0e111c; --surface:#161a29; --surface-2:#1b2032;
+    --ink:#e8ebf4; --muted:#9aa1b6;
+    --accent:#9399ff; --accent-ink:#b9bdff; --accent-soft:#232a4d;
+    --warn:#f0a06a; --warn-soft:#3a2718;
+    --on-ink:#12162e; --border:#272d42;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{background-color:var(--page-bg)}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;}
+.page{max-width:880px;margin:0 auto;padding:30px 18px 80px;}
+.masthead .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent-ink);}
+.masthead h1{font-size:28px;line-height:1.3;margin:10px 0 8px;}
+.sub{margin:0;color:var(--muted);font-size:14.5px;max-width:42em;}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.toc a{font-size:13px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);text-decoration:none;border-radius:999px;padding:5px 13px;}
+.part{margin-top:42px;scroll-margin-top:16px;}
+.part-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.part-num{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:3px 11px;flex:none;}
+.part-head h2{margin:0;font-size:20px;}
+.module{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px 16px;margin-bottom:16px;}
+.module.slim{padding:16px 22px;}
+.module h3{margin:0 0 12px;font-size:17.5px;display:flex;align-items:center;gap:9px;}
+.module h3::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--accent);flex:none;}
+p{margin:9px 0;}
+.fine{font-size:13px;color:var(--muted);}
+b{font-weight:650;}
+.exp{font-family:var(--mono);font-size:.92em;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:1px 7px;white-space:nowrap;}
+figure.vis{margin:14px 0;padding:14px 16px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
+figure.vis.bare{background:transparent;border:0;padding:0;margin:6px 0 2px;}
+.fcap{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.65;}
+.hintlab{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0 4px;}
+.fstep{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 13px;max-width:240px;}
+.fstep b{display:block;font-size:13.5px;}
+.fstep span{display:block;font-size:12px;color:var(--muted);margin-top:1px;}
+.farrow{align-self:center;color:var(--muted);font-weight:700;}
+.optb{font-style:normal;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:1px 6px;margin-left:6px;}
+.tscroll{overflow-x:auto;margin:12px 0 2px;}
+table.tt{border-collapse:collapse;font-family:var(--mono);font-size:13.5px;}
+.tt th,.tt td{border:1px solid var(--border);padding:5px 11px;text-align:center;min-width:34px;}
+.tt th{font-family:var(--font);font-weight:650;background:var(--accent-soft);color:var(--accent-ink);}
+.tt td.win{color:var(--accent-ink);font-weight:700;}
+.tt tr.hl td{background:var(--accent-soft);}
+.tt.cmp td{text-align:left;font-family:var(--font);font-size:13.5px;min-width:160px;}
+.tt.cmp th:first-child{min-width:52px;}
+.demo-2{display:grid;gap:14px;margin-top:4px;}
+@media (min-width:640px){.demo-2{grid-template-columns:1fr 1fr;align-items:start;}}
+.sw-row{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px;}
+.sw{font-family:var(--font);font-size:14px;font-weight:600;color:var(--ink);background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px 16px;cursor:pointer;}
+.sw:hover{border-color:var(--accent);}
+.sw.on{background:var(--accent);border-color:var(--accent);color:var(--on-ink);}
+.sw-col{display:flex;flex-direction:column;gap:9px;}
+.sw.wide{width:100%;text-align:center;}
+.lamp{display:flex;align-items:center;gap:11px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;margin-bottom:9px;font-size:14px;font-weight:600;}
+.lamp .dot{width:17px;height:17px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border);flex:none;transition:all .15s;}
+.lamp.on{border-color:#f59e0b;}
+.lamp.on .dot{background:#f59e0b;border-color:#d97706;box-shadow:0 0 9px rgba(245,158,11,.65);}
+.status{display:inline-block;font-size:13px;background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:6px 12px;margin-top:10px;}
+.gsvg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;}
+.gsvg.mid{max-width:470px;}
+.demo-2 .gsvg{max-width:330px;}
+.wire{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;}
+.wire.on{stroke:var(--accent);stroke-width:2.5;}
+.gate{fill:var(--surface);stroke:var(--ink);stroke-width:2;stroke-linejoin:round;}
+.kback{fill:none;stroke:var(--ink);stroke-width:2;}
+.lampc{fill:var(--surface);stroke:var(--muted);stroke-width:2;transition:all .15s;}
+.lampc.on{fill:#f59e0b;stroke:#d97706;}
+.lab{font:600 12px var(--mono);fill:var(--ink);}
+.lab2{font:400 11px var(--font);fill:var(--muted);}
+.glab{font:600 11px var(--mono);fill:var(--ink);}
+.warnlab{font:600 11px var(--font);fill:var(--warn);}
+.wf{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+.wf.strong{stroke:var(--accent);stroke-width:2.4;}
+.guide{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;}
+.glitch{fill:var(--warn-soft);}
+.jdot{fill:var(--ink);}
+.kgrid{fill:none;stroke:var(--border);stroke-width:1.5;}
+.kline{stroke:var(--border);stroke-width:1;}
+.k1{font:700 13px var(--mono);fill:var(--accent-ink);text-anchor:middle;}
+.k0{font:400 13px var(--mono);fill:var(--muted);text-anchor:middle;}
+.ring{fill:none;stroke:var(--accent);stroke-width:2.5;}
+.kwrap{display:grid;gap:16px;margin-top:6px;}
+@media (min-width:640px){.kwrap{grid-template-columns:1fr 1fr;align-items:start;}}
+.ksvg{width:100%;max-width:225px;height:auto;display:block;}
+.ksub{margin:6px 0 0;font-size:12.5px;font-weight:650;}
+.mth{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:13px 0;border-top:1px dashed var(--border);}
+.mth:first-of-type{border-top:0;padding-top:4px;}
+.mnum{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--mono);font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;margin-top:3px;}
+.note{border:1px dashed var(--accent);background:var(--accent-soft);border-radius:10px;padding:11px 15px;margin-top:14px;font-size:13.5px;line-height:1.7;}
+.note b{color:var(--accent-ink);}
+.tl{display:grid;gap:10px;}
+@media (min-width:680px){.tl{grid-template-columns:repeat(3,1fr);gap:16px;}}
+.tl-i{position:relative;padding:2px 0 2px 16px;border-left:2px solid var(--border);}
+.tl-i::before{content:"";position:absolute;left:-5px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+.tl-w{font-size:12px;font-weight:700;color:var(--accent-ink);}
+.tl-i p{margin:2px 0 0;font-size:13.5px;}
+.bits{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.bitcell{width:62px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 4px;text-align:center;}
+.bitcell.sign{background:var(--accent-soft);border-color:var(--accent);}
+.bval{display:block;font-family:var(--mono);font-weight:700;font-size:15px;}
+.bitcell.sign .bval{color:var(--accent-ink);}
+.bname{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;}
+.chip2{font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 11px;display:inline-block;margin:10px 8px 0 0;}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="kicker">数字电子技术 · 课堂实录笔记</div>
+    <h1>组合逻辑设计、竞争冒险与编码器</h1>
+    <p class="sub">本讲收尾组合逻辑分析，用两道例题走通标准化设计流程，再进入竞争冒险与编码器。</p>
+    <nav class="toc">
+      <a href="#p1">① 分析收尾</a>
+      <a href="#p2">② 设计方法与两例</a>
+      <a href="#p3">③ 竞争冒险</a>
+      <a href="#p4">④ 编码器入门</a>
+    </nav>
+  </header>
+
+  <section class="module slim">
+    <h3>课堂事务，一笔带过</h3>
+    <figure class="vis bare" data-visual-id="reminder-timeline" data-visual-title="系统导错问题反复被提醒" data-visual-type="时间线示意" data-visual-relation="同一系统导错问题在上学期内重复出现三次，均非本人班级；三单已结束，监考另行讨论" data-visual-source="上学期一个学期说了三次这个事儿，过一段就要提醒一次，不是我的班；三单已经结束了，监考这一块再说吧">
+      <div class="tl" data-grid="">
+        <div class="tl-i"><span class="tl-w">上学期</span><p>同一"系统导错"问题被提醒 3 次，隔段时间就要提一次。</p></div>
+        <div class="tl-i"><span class="tl-w">本次课前</span><p>又被提起；已说明这不是本人所带班级，属应用层面的问题。</p></div>
+        <div class="tl-i"><span class="tl-w">上次课／眼下</span><p>三单已经结束；监考安排另行讨论。</p></div>
+      </div>
+    </figure>
+  </section>
+
+  <div class="part" id="p1">
+    <div class="part-head"><span class="part-num">Part 1</span><h2>分析收尾：等效符号与异或速算</h2></div>
+
+    <section class="module">
+      <h3>等效符号：把公式画成门</h3>
+      <p>等效符号不是新知识——它就是逻辑公式的另一种画法，不用刻意背。会写摩根定律 <span class="exp">(A·B)′ = A′ + B′</span>，对应的门符号就能自己推出来：输出带非的与门，等效于两个输入带非的或门。</p>
+      <figure class="vis" data-visual-id="de-morgan-interactive" data-visual-title="摩根定律两侧恒等的交互演示" data-visual-type="交互演示" data-visual-relation="与非门输出 (A·B)′ 恒等于带非输入的或门输出 A′+B′，任意输入组合下两侧一致" data-visual-source="基本原理就是一个简单的公式，只要知道摩根的定义就可以写出来，是它的图形化的表示">
+        <div class="sw-row">
+          <button class="sw" id="dm-ba">A = 0</button>
+          <button class="sw" id="dm-bb">B = 0</button>
+        </div>
+        <div class="demo-2" data-grid="">
+          <svg class="gsvg" viewBox="0 0 300 116" role="img" aria-label="与非门演示">
+            <text class="lab" id="dm-ta" x="12" y="28">A = 0</text>
+            <text class="lab" id="dm-tb" x="12" y="68">B = 0</text>
+            <line class="wire" id="dm-wa" x1="12" y1="38" x2="48" y2="38"></line>
+            <line class="wire" id="dm-wb" x1="12" y1="78" x2="48" y2="78"></line>
+            <path class="gate" d="M48,18 H78 A40,40 0 0 1 78,98 H48 Z"></path>
+            <circle class="gate" cx="124" cy="58" r="6"></circle>
+            <text class="glab" x="80" y="62" text-anchor="middle">(A·B)′</text>
+            <line class="wire" id="dm-wo1" x1="130" y1="58" x2="166" y2="58"></line>
+            <circle class="lampc" id="dm-l1" cx="180" cy="58" r="11"></circle>
+            <text class="lab" id="dm-v1" x="200" y="63">1</text>
+          </svg>
+          <svg class="gsvg" viewBox="0 0 300 116" role="img" aria-label="等效或门演示">
+            <text class="lab" id="dm-ta2" x="12" y="28">A = 0</text>
+            <text class="lab" id="dm-tb2" x="12" y="68">B = 0</text>
+            <line class="wire" id="dm-wa2" x1="12" y1="38" x2="44" y2="38"></line>
+            <line class="wire" id="dm-wb2" x1="12" y1="78" x2="44" y2="78"></line>
+            <circle class="gate" cx="50" cy="38" r="6"></circle>
+            <circle class="gate" cx="50" cy="78" r="6"></circle>
+            <path class="gate" d="M56,18 C88,18 116,32 124,58 C116,84 88,98 56,98 C70,80 70,36 56,18 Z"></path>
+            <text class="glab" x="92" y="62" text-anchor="middle">A′+B′</text>
+            <line class="wire" id="dm-wo2" x1="124" y1="58" x2="166" y2="58"></line>
+            <circle class="lampc" id="dm-l2" cx="180" cy="58" r="11"></circle>
+            <text class="lab" id="dm-v2" x="200" y="63">1</text>
+          </svg>
+        </div>
+        <div class="status" id="dm-status"></div>
+        <figcaption class="fcap">左：与非门；右：等效符号（两输入带非的或门）。四种输入组合都点一遍，两侧输出始终一致——等效符号就是摩根定律的图形化表示。</figcaption>
+      </figure>
+      <p class="fine">或门、或非等其他等效符号：留作自行练习——这部分需要自己画过、自己记住。</p>
+    </section>
+
+    <section class="module">
+      <h3>分析例题：展开一步，认出异或</h3>
+      <p>上次的例题已经写出表达式。直接代入原式逐项算真值表要算一会儿；自然的做法是先往后展开一步——展开式里直接认出 <span class="exp">A ⊕ B</span>。</p>
+      <figure class="vis" data-visual-id="analysis-xor-flow" data-visual-title="例题分析流程：展开后按异或填表" data-visual-type="流程＋真值表" data-visual-relation="表达式展开一步后呈现为 A⊕B，按'不同为1'即可快速填真值表" data-visual-source="很自然的把它再往后写一步，展开之后那不就是异或……按照这个异或去判断，写起来是非常快的">
+        <div class="flow">
+          <div class="fstep"><b>① 已有表达式</b><span>多层运算，直接代值要算一会儿</span></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>② 往后展开一步</b><span>按公式整理</span></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>③ 认出 A⊕B</b><span>异或现形</span></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>④ 按异或填真值表</b><span>不同为 1，相同为 0</span></div>
+        </div>
+        <div class="table-wrap"><table class="tt xt">
+          <tbody><tr><th>A</th><th>B</th><th>Y = A⊕B</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td class="win">1</td></tr>
+          <tr><td>1</td><td>0</td><td class="win">1</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td></tr>
+        </tbody></table></div>
+        <figcaption class="fcap">异或是"最好写表达式"的关系：填表从逐项计算变成一眼判断，写起来非常快。</figcaption>
+      </figure>
+      <p>但反过来，单看一张填好的真值表，很难直接看出逻辑功能——这正是"设计"要标准化的原因。</p>
+    </section>
+
+    <section class="module">
+      <h3>原码反码：只介绍、不作要求</h3>
+      <p>原码最高位是符号位，0 正 1 负；正数的反码与原码相同；负数反码＝符号位不变、数值位逐位取反。</p>
+      <figure class="vis" data-visual-id="sign-magnitude-layout" data-visual-title="原码的位段结构与反码规则" data-visual-type="位段示意" data-visual-relation="原码最高位为符号位（0正1负）；正数反码不变，负数数值位按位取反" data-visual-source="求反码，最高位符号位，0是正数，1是负数，正数反码都是相同的">
+        <div class="bits">
+          <div class="bitcell sign"><span class="bval">0/1</span><span class="bname">符号位</span></div>
+          <div class="bitcell"><span class="bval">d</span><span class="bname">数值位</span></div>
+          <div class="bitcell"><span class="bval">d</span><span class="bname">数值位</span></div>
+          <div class="bitcell"><span class="bval">d</span><span class="bname">数值位</span></div>
+        </div>
+        <div><span class="chip2">正数 → 反码与原码相同</span><span class="chip2">负数 → 符号位不变，数值位逐位取反</span></div>
+      </figure>
+      <p class="fine">老师观点：这一段像"看码猜规律"，类似行测的图形规律题——价值有限、运气成分大，课堂上只介绍、不作要求。</p>
+      <div class="note"><b>出题原则</b> ｜ 基本只出能按标准化方法一步步解决的题——"努力＋套路"一定能换来好结果，对大家更友好；靠猜、看运气的内容不进考卷。</div>
+    </section>
+  </div>
+
+  <div class="part" id="p2">
+    <div class="part-head"><span class="part-num">Part 2</span><h2>组合逻辑设计：标准套路与两道例题</h2></div>
+
+    <section class="module">
+      <h3>设计：五步标准流程</h3>
+      <p>设计＝根据实际逻辑问题，求出实现其逻辑功能的简单逻辑电路。步骤固定：</p>
+      <figure class="vis" data-visual-id="design-flow" data-visual-title="组合逻辑设计的步骤" data-visual-type="流程示意" data-visual-relation="逻辑抽象→真值表→表达式→化简变换（按器件可省）→逻辑图" data-visual-source="第一步逻辑抽象……最后根据器件类型简化和变换，这步不一定……最后再画一下逻辑图">
+        <div class="flow">
+          <div class="fstep"><b>① 逻辑抽象</b><span>定输入输出变量、定义状态含义</span></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>② 列真值表</b></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>③ 写逻辑表达式</b></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>④ 化简 / 变换<em class="optb">按需可省</em></b><span>看器件类型有无要求</span></div>
+          <span class="farrow">→</span>
+          <div class="fstep"><b>⑤ 画逻辑图</b></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="module">
+      <h3>例 1：三列车请求，三灯指示</h3>
+      <p>第一步逻辑抽象，把文字题设翻译成数字逻辑的语言：<b>输入</b>——特快 T、直快 K、慢车 M 的请求（1＝有请求，0＝无）；<b>输出</b>——三个灯 L1、L2、L3（1＝亮，0＝灭）。优先级 T＞K＞M：同时请求时，只亮优先级最高的那盏。</p>
+      <figure class="vis" data-visual-id="train-truth-table" data-visual-title="列车例题真值表：穷举八行" data-visual-type="真值表" data-visual-relation="穷举三车请求 8 行填三灯，同时请求时只亮优先级最高者（T＞K＞M）" data-visual-source="011的直快和慢车同时请求直快也灯亮……110特快优先级更高">
+        <div class="tscroll">
+          <table class="tt">
+            <tbody><tr><th>T</th><th>K</th><th>M</th><th>L1</th><th>L2</th><th>L3</th></tr>
+            <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="win">1</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td>0</td><td class="win">1</td><td>0</td></tr>
+            <tr class="hl"><td>0</td><td>1</td><td>1</td><td>0</td><td class="win">1</td><td>0</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td class="win">1</td><td>0</td><td>0</td></tr>
+            <tr class="hl"><td>1</td><td>0</td><td>1</td><td class="win">1</td><td>0</td><td>0</td></tr>
+            <tr class="hl"><td>1</td><td>1</td><td>0</td><td class="win">1</td><td>0</td><td>0</td></tr>
+            <tr class="hl"><td>1</td><td>1</td><td>1</td><td class="win">1</td><td>0</td><td>0</td></tr>
+          </tbody></table>
+        </div>
+        <figcaption class="fcap">三位输入按顺序穷举 8 行，逐行对照题设填灯；底色行是多车同时请求——仍只亮一盏灯。</figcaption>
+      </figure>
+      <p>求表达式：L1＝1 的行有 4 个，按最小项写出后不是最简——直接上卡诺图：这 4 个 1 恰好占满 T=1 半区，整行一圈得 <span class="exp">L1 = T</span>；L2 的两个 1（010、011）相邻，圈出 <span class="exp">L2 = T′K</span>；L3 只有 001 行一个 1，直接写出 <span class="exp">L3 = T′K′M</span>。通式：自己有请求，且更高优先级都无请求。</p>
+      <figure class="vis" data-visual-id="train-priority-demo" data-visual-title="优先级点灯交互演示" data-visual-type="交互演示" data-visual-relation="按 L1=T、L2=T′K、L3=T′K′M，任一请求组合下只有优先级最高的请求灯亮" data-visual-source="011的直快和慢车同时请求直快也灯亮……110特快优先级更高">
+        <div class="demo-2" data-grid="">
+          <div>
+            <div class="hintlab">点按切换请求（1＝有请求）</div>
+            <div class="sw-col">
+              <button class="sw wide" id="tg-t">特快 T = 0</button>
+              <button class="sw wide" id="tg-k">直快 K = 0</button>
+              <button class="sw wide" id="tg-m">慢车 M = 0</button>
+            </div>
+          </div>
+          <div>
+            <div class="hintlab">指示灯（输出）</div>
+            <div class="lamp" id="lp1"><span class="dot"></span><span>L1 · 特快灯</span></div>
+            <div class="lamp" id="lp2"><span class="dot"></span><span>L2 · 直快灯</span></div>
+            <div class="lamp" id="lp3"><span class="dot"></span><span>L3 · 慢车灯</span></div>
+          </div>
+        </div>
+        <div class="status" id="train-status"></div>
+        <figcaption class="fcap">对应 L1=T、L2=T′K、L3=T′K′M——试试同时打开直快和慢车。</figcaption>
+      </figure>
+      <p>题目追加器件要求：用二输入<b>与非门＋反相器</b>实现。以 L2 为例，两次取反即可：</p>
+      <figure class="vis" data-visual-id="nand-implementation" data-visual-title="用与非门和反相器实现 L2" data-visual-type="电路示意" data-visual-relation="L2=T′K 用与非门加反相器实现：T′与K先与非得 (T′K)′，再反相还原" data-visual-source="要求你用这个二输入与非门和反相器来设计……那你直接这么写一下就行了，问题也解决了">
+        <svg class="gsvg mid" viewBox="0 0 348 92" role="img" aria-label="与非门加反相器实现L2">
+          <text class="lab" x="14" y="20">T</text>
+          <line class="wire" x1="20" y1="26" x2="52" y2="26"></line>
+          <path class="gate" d="M52,14 L76,26 L52,38 Z"></path>
+          <circle class="gate" cx="81" cy="26" r="5"></circle>
+          <line class="wire" x1="86" y1="26" x2="140" y2="26"></line>
+          <text class="lab" x="100" y="20">T′</text>
+          <text class="lab" x="14" y="48">K</text>
+          <line class="wire" x1="20" y1="54" x2="140" y2="54"></line>
+          <path class="gate" d="M140,14 H172 A26,26 0 0 1 172,66 H140 Z"></path>
+          <circle class="gate" cx="204" cy="40" r="6"></circle>
+          <line class="wire" x1="210" y1="40" x2="234" y2="40"></line>
+          <text class="lab2" x="214" y="30">(T′K)′</text>
+          <path class="gate" d="M234,28 L258,40 L234,52 Z"></path>
+          <circle class="gate" cx="263" cy="40" r="5"></circle>
+          <line class="wire" x1="268" y1="40" x2="314" y2="40"></line>
+          <text class="lab" x="320" y="44">L2</text>
+        </svg>
+        <figcaption class="fcap">T′ 与 K 接与非门得 (T′K)′，再经反相器还原为 L2 = T′K。</figcaption>
+      </figure>
+      <p class="fine">L3 同理多接一级与非；L1 = T 直连即可。练习：L2、L3 的卡诺图与与非门实现自行完成。</p>
+      <div class="note"><b>课堂观点</b> ｜ 讲与练在课堂上一条龙走完（前提是课下不再学），是当前条件下效率较高的安排；新方法要练到一定次数才算会——像学游泳、学开车，"知道了"不等于"会了"。</div>
+    </section>
+
+    <section class="module">
+      <h3>两种解法对照：稳与快</h3>
+      <p>同一道例题至少有两套解法：</p>
+      <figure class="vis" data-visual-id="method-compare" data-visual-title="两种求解方法的对照" data-visual-type="对照矩阵" data-visual-relation="穷举＋卡诺图标准化但繁琐且不用思考；直接列对照简洁但依赖先想对题意，推荐前者" data-visual-source="这个方法数据繁琐但整个过程基本不用思考……写起来很简单但是这个过程是有代价的，需要你经过思考">
+        <div class="tscroll">
+          <table class="tt cmp">
+            <tbody><tr><th></th><th>方法一 · 穷举＋卡诺图（推荐）</th><th>方法二 · 凭理解直接列对照</th></tr>
+            <tr><th>做法</th><td>按顺序穷举 2ⁿ 行 → 对照题设逐行填输出 → 卡诺图化简</td><td>直接写 1XX／01X／001，再"找 1"：L0=I0、L1=I0′I1、L2=I0′I1′I2（I0/I1/I2＝特快/直快/慢车）</td></tr>
+            <tr><th>长处</th><td>每步标准化，基本不用思考</td><td>表达式一步到位，写得快</td></tr>
+            <tr><th>代价</th><td>行数多、数据繁琐</td><td>对照表要先把题意想对，是有代价的思考</td></tr>
+            <tr><th>适用</th><td>通用套路，复杂题也稳</td><td>简单题顺手</td></tr>
+          </tbody></table>
+        </div>
+      </figure>
+      <p>复杂题不一定能列出方法二那种干净的对照表——方法一才是处理组合逻辑设计的通用步骤，换个问题照样能走通。设计部分要求掌握：<b>不需要多聪明的脑袋，把方法记住、按套路走就行</b>。</p>
+    </section>
+
+    <section class="module">
+      <h3>例 2：4 位格雷码转二进制码</h3>
+      <p>逻辑抽象这步反而最容易：输入 G3G2G1G0、输出 B3B2B1B0，<b>码表本身就是真值表</b>——不用再设变量、定状态。走到这里，问题已进入数字逻辑能处理的范围；解决实际问题时，这一步完成就已解决大半。（注：这里不比速度极限——那是纯技术问题，目标是找到实现输入→输出转换的电路。）</p>
+      <figure class="vis" data-visual-id="gray-binary-table" data-visual-title="格雷码到二进制码的对应真值表" data-visual-type="转换码表" data-visual-relation="输入G3G2G1G0、输出B3B2B1B0，码表直接就是真值表，抽象一步即完成" data-visual-source="格雷码是这个二进制码是这个，直接一个码的对应表……直接这个表格出来了">
+        <div class="kwrap" data-grid="">
+          <div class="table-wrap"><table class="tt">
+            <tbody><tr><th>G3G2G1G0</th><th>B3B2B1B0</th></tr>
+            <tr><td>0000</td><td>0000</td></tr>
+            <tr><td>0001</td><td>0001</td></tr>
+            <tr><td>0011</td><td>0010</td></tr>
+            <tr><td>0010</td><td>0011</td></tr>
+            <tr class="hl"><td>0110</td><td>0100</td></tr>
+            <tr class="hl"><td>0111</td><td>0101</td></tr>
+            <tr><td>0101</td><td>0110</td></tr>
+            <tr><td>0100</td><td>0111</td></tr>
+          </tbody></table></div>
+          <div class="table-wrap"><table class="tt">
+            <tbody><tr><th>G3G2G1G0</th><th>B3B2B1B0</th></tr>
+            <tr><td>1100</td><td>1000</td></tr>
+            <tr><td>1101</td><td>1001</td></tr>
+            <tr><td>1111</td><td>1010</td></tr>
+            <tr><td>1110</td><td>1011</td></tr>
+            <tr><td>1010</td><td>1100</td></tr>
+            <tr><td>1011</td><td>1101</td></tr>
+            <tr><td>1001</td><td>1110</td></tr>
+            <tr><td>1000</td><td>1111</td></tr>
+          </tbody></table></div>
+        </div>
+        <figcaption class="fcap">底色行为课堂举例（0110→0100、0111→0101）。</figcaption>
+      </figure>
+      <p>和例 1 一个道理：把 B3、B2、B1、B0 <b>逐位单独求</b>，别揉成一个函数。B3 的 1 有 8 个，直接写太长——上卡诺图：G3=1 半区全是 1，得 <span class="exp">B3 = G3</span>。B2、B1 留作练习（B1 的卡诺图要圈 4 次）。B0 见下。</p>
+      <figure class="vis" data-visual-id="b3-b0-kmap-contrast" data-visual-title="B3 与 B0 的卡诺图对比" data-visual-type="卡诺图对比" data-visual-relation="B3 在 G3=1 半区全 1，可圈成 B3=G3；B0 全盘交错无相邻 1，无法圈组" data-visual-source="B3……直接发卡诺图，往里填就好……B0的表达式这8个最小项没法处理">
+        <div class="kwrap" data-grid="">
+          <div>
+            <div class="hintlab">B3：G3=1 的半区全是 1</div>
+            <svg class="ksvg" viewBox="0 0 190 170" role="img" aria-label="B3卡诺图">
+              <text class="lab2" x="49" y="16" text-anchor="middle">00</text>
+              <text class="lab2" x="83" y="16" text-anchor="middle">01</text>
+              <text class="lab2" x="117" y="16" text-anchor="middle">11</text>
+              <text class="lab2" x="151" y="16" text-anchor="middle">10</text>
+              <text class="lab2" x="16" y="43" text-anchor="middle">00</text>
+              <text class="lab2" x="16" y="77" text-anchor="middle">01</text>
+              <text class="lab2" x="16" y="111" text-anchor="middle">11</text>
+              <text class="lab2" x="16" y="145" text-anchor="middle">10</text>
+              <rect class="kgrid" x="32" y="22" width="136" height="136"></rect>
+              <line class="kline" x1="66" y1="22" x2="66" y2="158"></line>
+              <line class="kline" x1="100" y1="22" x2="100" y2="158"></line>
+              <line class="kline" x1="134" y1="22" x2="134" y2="158"></line>
+              <line class="kline" x1="32" y1="56" x2="168" y2="56"></line>
+              <line class="kline" x1="32" y1="90" x2="168" y2="90"></line>
+              <line class="kline" x1="32" y1="124" x2="168" y2="124"></line>
+              <rect class="ring" x="27" y="86" width="146" height="76" rx="12"></rect>
+              <text class="k0" x="49" y="43">0</text><text class="k0" x="83" y="43">0</text><text class="k0" x="117" y="43">0</text><text class="k0" x="151" y="43">0</text>
+              <text class="k0" x="49" y="77">0</text><text class="k0" x="83" y="77">0</text><text class="k0" x="117" y="77">0</text><text class="k0" x="151" y="77">0</text>
+              <text class="k1" x="49" y="111">1</text><text class="k1" x="83" y="111">1</text><text class="k1" x="117" y="111">1</text><text class="k1" x="151" y="111">1</text>
+              <text class="k1" x="49" y="145">1</text><text class="k1" x="83" y="145">1</text><text class="k1" x="117" y="145">1</text><text class="k1" x="151" y="145">1</text>
+            </svg>
+            <p class="ksub">整块圈出 → B3 = G3</p>
+          </div>
+          <div>
+            <div class="hintlab">B0：1 与 0 棋盘交错</div>
+            <svg class="ksvg" viewBox="0 0 190 170" role="img" aria-label="B0卡诺图">
+              <text class="lab2" x="49" y="16" text-anchor="middle">00</text>
+              <text class="lab2" x="83" y="16" text-anchor="middle">01</text>
+              <text class="lab2" x="117" y="16" text-anchor="middle">11</text>
+              <text class="lab2" x="151" y="16" text-anchor="middle">10</text>
+              <text class="lab2" x="16" y="43" text-anchor="middle">00</text>
+              <text class="lab2" x="16" y="77" text-anchor="middle">01</text>
+              <text class="lab2" x="16" y="111" text-anchor="middle">11</text>
+              <text class="lab2" x="16" y="145" text-anchor="middle">10</text>
+              <rect class="kgrid" x="32" y="22" width="136" height="136"></rect>
+              <line class="kline" x1="66" y1="22" x2="66" y2="158"></line>
+              <line class="kline" x1="100" y1="22" x2="100" y2="158"></line>
+              <line class="kline" x1="134" y1="22" x2="134" y2="158"></line>
+              <line class="kline" x1="32" y1="56" x2="168" y2="56"></line>
+              <line class="kline" x1="32" y1="90" x2="168" y2="90"></line>
+              <line class="kline" x1="32" y1="124" x2="168" y2="124"></line>
+              <text class="k0" x="49" y="43">0</text><text class="k1" x="83" y="43">1</text><text class="k0" x="117" y="43">0</text><text class="k1" x="151" y="43">1</text>
+              <text class="k1" x="49" y="77">1</text><text class="k0" x="83" y="77">0</text><text class="k1" x="117" y="77">1</text><text class="k0" x="151" y="77">0</text>
+              <text class="k0" x="49" y="111">0</text><text class="k1" x="83" y="111">1</text><text class="k0" x="117" y="111">0</text><text class="k1" x="151" y="111">1</text>
+              <text class="k1" x="49" y="145">1</text><text class="k0" x="83" y="145">0</text><text class="k1" x="117" y="145">1</text><text class="k0" x="151" y="145">0</text>
+            </svg>
+            <p class="ksub">无相邻的 1，一圈都画不出</p>
+          </div>
+        </div>
+        <figcaption class="fcap">行＝G3G2、列＝G1G0，均按格雷序排列。B0 的 8 个最小项没法用卡诺图处理。</figcaption>
+      </figure>
+      <p>B0 的出路<b>不是化简，是恒等变形</b>：借助 <span class="exp">A⊕B</span> 的展开与"同或＝异或的非"，把 8 个最小项整理成一条异或链。</p>
+      <figure class="vis" data-visual-id="b0-xor-chain" data-visual-title="B0 的异或链实现" data-visual-type="电路示意" data-visual-relation="B0 用异或恒等变形写成 G3⊕G2⊕G1⊕G0，3 个异或门级联即可实现" data-visual-source="利用异或的这个表达式……把整体上给搞出来……给你一个面包板，三个八六往那一插，转换电路就出来了">
+        <svg class="gsvg mid" viewBox="0 0 420 122" role="img" aria-label="B0异或链电路">
+          <text class="lab" x="10" y="32">G3</text>
+          <line class="wire" x1="34" y1="28" x2="72" y2="28"></line>
+          <text class="lab" x="10" y="56">G2</text>
+          <line class="wire" x1="34" y1="52" x2="72" y2="52"></line>
+          <path class="gate" d="M76,18 C98,18 120,27 128,40 C120,53 98,62 76,62 C87,52 87,28 76,18 Z"></path>
+          <path class="kback" d="M70,20 C80,32 80,48 70,60"></path>
+          <line class="wire" x1="128" y1="40" x2="158" y2="40"></line>
+          <line class="wire" x1="158" y1="40" x2="158" y2="53"></line>
+          <line class="wire" x1="158" y1="53" x2="172" y2="53"></line>
+          <text class="lab" x="10" y="81">G1</text>
+          <line class="wire" x1="34" y1="77" x2="172" y2="77"></line>
+          <path class="gate" d="M176,43 C198,43 220,52 228,65 C220,78 198,87 176,87 C187,77 187,53 176,43 Z"></path>
+          <path class="kback" d="M170,45 C180,57 180,73 170,85"></path>
+          <line class="wire" x1="228" y1="65" x2="258" y2="65"></line>
+          <line class="wire" x1="258" y1="65" x2="258" y2="78"></line>
+          <line class="wire" x1="258" y1="78" x2="272" y2="78"></line>
+          <text class="lab" x="10" y="106">G0</text>
+          <line class="wire" x1="34" y1="102" x2="272" y2="102"></line>
+          <path class="gate" d="M276,68 C298,68 320,77 328,90 C320,103 298,112 276,112 C287,102 287,78 276,68 Z"></path>
+          <path class="kback" d="M270,70 C280,82 280,98 270,110"></path>
+          <line class="wire" x1="328" y1="90" x2="374" y2="90"></line>
+          <text class="lab" x="380" y="94">B0</text>
+        </svg>
+        <figcaption class="fcap">第 1 级输出即 B2 = G3⊕G2，第 2 级即 B1 = G3⊕G2⊕G1，末级 B0 = G3⊕G2⊕G1⊕G0；B3 = G3 直连（未画）。B2、B1 为同型结果，可按上面的码表自行验证。</figcaption>
+      </figure>
+      <p>对比一下：与或式的 B0 有 8 项、每项 4 个变量，逻辑图得配一大堆非门、与门、或门；异或形式只要 <b>3 个 2 输入异或门</b>——常见的 7486 一片含 4 个，面包板上一插，转换电路就出来了。虽不是化简，实现却容易得多。</p>
+    </section>
+  </div>
+
+  <div class="part" id="p3">
+    <div class="part-head"><span class="part-num">Part 3</span><h2>竞争冒险：门延时与毛刺</h2></div>
+
+    <section class="module">
+      <h3>冒险从哪来：门延时</h3>
+      <p>两个恒等式摆在前：<span class="exp">A + A′ = 1</span>、<span class="exp">A · A′ = 0</span>——不考虑门延时时永远成立。考虑延时后：互补两路经过的门数不同，跳变一先一后；窗口里可能出现 <span class="exp">0 + 0</span>（或门掉 0）或 <span class="exp">1 · 1</span>（与门冒 1），冒出不该有的窄脉冲。电路越长，这种错位越容易出现。</p>
+      <figure class="vis" data-visual-id="hazard-timing" data-visual-title="门延时导致 L 出现毛刺" data-visual-type="交互波形" data-visual-relation="L=AC+BC′ 在 A=B=1 时理想恒 1，两路跳变先后不同则输出掉出窄 0 毛刺" data-visual-source="AC从1跳到0了，而A呢从0跳到1了，如果他们之间有一个时间差的话……就会产生一个错误的一个脉冲">
+        <div class="sw-row">
+          <button class="sw seg on" data-hz="ideal">理想（无延时）</button>
+          <button class="sw seg" data-hz="delay">考虑门延时</button>
+        </div>
+        <svg class="gsvg" viewBox="0 0 640 272" role="img" aria-label="竞争冒险波形对比">
+          <text class="lab" x="8" y="48">C</text>
+          <text class="lab" x="8" y="96">C′</text>
+          <text class="lab" x="8" y="144">AC</text>
+          <text class="lab" x="8" y="192">BC′</text>
+          <text class="lab" x="8" y="240">L</text>
+          <text class="lab2" x="632" y="16" text-anchor="end">A = B = 1</text>
+          <g id="hz-ideal">
+            <path class="wf" d="M44,34 H300 V54 H600"></path>
+            <path class="wf" d="M44,102 H300 V82 H600"></path>
+            <path class="wf" d="M44,130 H300 V150 H600"></path>
+            <path class="wf" d="M44,198 H300 V178 H600"></path>
+            <path class="wf strong" d="M44,226 H600"></path>
+          </g>
+          <g id="hz-delay" style="display:none">
+            <path class="wf" d="M44,34 H300 V54 H600"></path>
+            <path class="wf" d="M44,102 H326 V82 H600"></path>
+            <path class="wf" d="M44,130 H316 V150 H600"></path>
+            <path class="wf" d="M44,198 H342 V178 H600"></path>
+            <line class="guide" x1="316" y1="122" x2="316" y2="252"></line>
+            <line class="guide" x1="342" y1="122" x2="342" y2="252"></line>
+            <rect class="glitch" x="316" y="216" width="26" height="38"></rect>
+            <path class="wf strong" d="M44,226 H316 V246 H342 V226 H600"></path>
+            <text class="warnlab" x="352" y="242">不该出现的 0</text>
+            <text class="lab2" x="329" y="266" text-anchor="middle">时间差</text>
+          </g>
+        </svg>
+        <div class="status" id="hz-status"></div>
+        <figcaption class="fcap">例 L = AC + BC′，取 A = B = 1：理想时 L = C + C′ 恒为 1；考虑门延时，AC 先变 0、BC′ 晚一拍才变 1，L 掉出一段窄 0 毛刺（示意波形）。</figcaption>
+      </figure>
+      <div class="note"><b>定义</b> ｜ <b>竞争</b>：同一个门的两个输入信号同时向相反方向变化，且变化有先后。<b>冒险</b>：竞争可能使输出端产生错误脉冲（毛刺）。判断线索：输出表达式在某种输入取值下能化成 X + X′ 或 X · X′。</div>
+    </section>
+
+    <section class="module">
+      <h3>三种消除方法</h3>
+      <div class="mth" data-grid="">
+        <div class="mnum">1</div>
+        <div>
+          <p><b>改写逻辑式。</b>先在逻辑式上"找险"：哪种输入取值会把输出化成 X + X′ 或 X · X′；用恒等变形让互补信号不再在同一门相遇——课堂例题改写之后，毛刺即消失。</p>
+        </div>
+      </div>
+      <div class="mth" data-grid="">
+        <div class="mnum">2</div>
+        <div>
+          <p><b>增加冗余项。</b>对 <span class="exp">L = AC + BC′</span>：A=B=1 时 L = C + C′，有险。卡诺图上在 AC、BC′ 两圈之外，给 A=B=1 的那两个 1 再补一个圈，得 <span class="exp">L = AC + BC′ + AB</span>。</p>
+          <p>已圈的 1 可以再圈——依据是 <span class="exp">A = A + A</span>；这不是化简，是写一个一定成立的式子。补上后 A=B=1 时 L = C + C′ + 1 = 1，0 再也冒不出来。</p>
+        </div>
+      </div>
+      <div class="mth" data-grid="">
+        <div class="mnum">3</div>
+        <div>
+          <p><b>输出端并联电容（物理方法）。</b>电容电压不能突变：毛刺想把输出拉低，电荷来不及放完；错误 0 一消失，电荷回流——输出只留下浅缓的小波动，毛刺被抹平。</p>
+          <figure class="vis" data-visual-id="cap-smoothing" data-visual-title="并联电容对毛刺的平滑作用" data-visual-type="波形示意" data-visual-relation="并电容后窄毛刺被抹平成浅缓波动，但快信号边沿也被拖慢、影响速度" data-visual-source="电容电压不能突变……真的是很快的一个信号怎么办？……所以这个是影响速度的">
+            <svg class="gsvg" viewBox="0 0 640 150" role="img" aria-label="电容平滑毛刺波形">
+              <text class="lab" x="8" y="48">输入</text>
+              <path class="wf" d="M44,34 H205 V54 H220 V34 H600"></path>
+              <text class="warnlab" x="228" y="30">窄 0 毛刺</text>
+              <text class="lab" x="8" y="112">输出</text>
+              <path class="wf strong" d="M44,104 H205 C217,116 231,116 243,104 H600"></path>
+              <text class="lab2" x="252" y="132">浅缓波动——毛刺被抹平</text>
+            </svg>
+            <figcaption class="fcap">示意波形，非按比例。</figcaption>
+          </figure>
+          <p>代价也直接：真实快信号的边沿同样被拖慢——<b>影响速度</b>。</p>
+        </div>
+      </div>
+      <div class="note"><b>老师定位</b> ｜ 竞争冒险在传统数电教学里位置很重；本课更从逻辑角度、聚焦板级，知道概念即可，往 IC 层面走需要再加强。<b>学习习惯</b> ｜ 前期遇到没完全懂的问题，"不求甚解"先往后走，走着走着就理解了——学数电、模电都适用。</div>
+    </section>
+  </div>
+
+  <div class="part" id="p4">
+    <div class="part-head"><span class="part-num">Part 4</span><h2>编码器入门</h2></div>
+
+    <section class="module">
+      <h3>编码：给二进制代码赋予含义</h3>
+      <p>编码＝赋予二进制代码特定含义的过程，例如用 1000001 表示字母 A；实现编码功能的电路就是<b>编码器</b>。常见类型：BCD 编码、8 线-3 线、普通编码、优先编码——概念不逐一展开，通过例子看。</p>
+      <p class="fine">老师提示：从这部分起内容偏实际应用——板子上更多用 SoC 解决，但需要自己把组合逻辑 IC 摆上去的时候依然存在，"这是硬件工程师的老本行"。</p>
+      <div class="flow">
+        <div class="fstep"><b>2ⁿ 路输入</b></div>
+        <span class="farrow">→</span>
+        <div class="fstep"><b>编码器</b><span>某一路出现有效电平（高或低）</span></div>
+        <span class="farrow">→</span>
+        <div class="fstep"><b>n 位二进制输出</b><span>给出该路对应的编码</span></div>
+      </div>
+      <figure class="vis" data-visual-id="encoder-4to2" data-visual-title="4线-2线普通二进制编码器" data-visual-type="电路示意" data-visual-relation="4 路输入一路有效对应 2 位输出，Y1=A3+A2、Y0=A3+A1，多行 1 用或门合并" data-visual-source="可能有多行1，那之间呢，就是一个或的一个关系">
+        <svg class="gsvg mid" viewBox="0 0 400 170" role="img" aria-label="4线-2线编码器电路">
+          <text class="lab" x="36" y="22">A3</text>
+          <line class="wire" x1="60" y1="28" x2="150" y2="28"></line>
+          <line class="wire" x1="150" y1="28" x2="150" y2="112"></line>
+          <line class="wire" x1="150" y1="48" x2="246" y2="48"></line>
+          <line class="wire" x1="150" y1="112" x2="246" y2="112"></line>
+          <circle class="jdot" cx="150" cy="48" r="3.2"></circle>
+          <circle class="jdot" cx="150" cy="112" r="3.2"></circle>
+          <text class="lab" x="36" y="62">A2</text>
+          <line class="wire" x1="60" y1="68" x2="246" y2="68"></line>
+          <text class="lab" x="36" y="126">A1</text>
+          <line class="wire" x1="60" y1="132" x2="246" y2="132"></line>
+          <text class="lab" x="36" y="150">A0</text>
+          <line class="wire" x1="60" y1="156" x2="116" y2="156"></line>
+          <text class="lab2" x="124" y="160">不接（对应 00）</text>
+          <path class="gate" d="M246,38 C266,38 286,46 294,58 C286,70 266,78 246,78 C254,68 254,48 246,38 Z"></path>
+          <line class="wire" x1="294" y1="58" x2="332" y2="58"></line>
+          <text class="lab" x="338" y="62">Y1</text>
+          <path class="gate" d="M246,102 C266,102 286,110 294,122 C286,134 266,142 246,142 C254,132 254,112 246,102 Z"></path>
+          <line class="wire" x1="294" y1="122" x2="332" y2="122"></line>
+          <text class="lab" x="338" y="126">Y0</text>
+        </svg>
+        <figcaption class="fcap">4线-2线普通编码器：按真值表逐列写输出，同一列的多个 1 用或门合并——Y1 = A3 + A2，Y0 = A3 + A1；A0 对应输出 00，不进任何或项。普通编码器默认任一时刻仅一路有效。</figcaption>
+      </figure>
+      <p>键盘输入的 8421 BCD 编码器：按下第几路键，输出端给出对应的 BCD 码；内部结构课上不展开。</p>
+    </section>
+  </div>
+
+</div>
+
+
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f5f6fa"></rect><rect x="56" y="128" width="400" height="256" rx="44" fill="#e9eafb"></rect><path d="M150,196 H232 A60,60 0 0 1 232,316 H150 Z" fill="#f5f6fa" stroke="#4348d0" stroke-width="10" stroke-linejoin="round"></path><circle cx="304" cy="256" r="14" fill="#f5f6fa" stroke="#4348d0" stroke-width="10"></circle><line x1="96" y1="226" x2="150" y2="226" stroke="#4348d0" stroke-width="10" stroke-linecap="round"></line><line x1="96" y1="286" x2="150" y2="286" stroke="#4348d0" stroke-width="10" stroke-linecap="round"></line><circle cx="96" cy="226" r="11" fill="#4348d0"></circle><circle cx="96" cy="286" r="11" fill="#4348d0"></circle><line x1="318" y1="256" x2="356" y2="256" stroke="#4348d0" stroke-width="10" stroke-linecap="round"></line><circle cx="384" cy="256" r="22" fill="#f59e0b"></circle></svg></template>
+
+</body></html>

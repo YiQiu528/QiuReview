@@ -1,0 +1,537 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<meta name="artifact-kind" content="doc">
+<title>傅里叶变换复习课考点整理</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --page-bg:#f4f6fa;
+  --surface:#ffffff;
+  --soft:#eef1f8;
+  --text:#1c2130;
+  --muted:#5f6779;
+  --accent:#3a56d4;
+  --accent-soft:#e4e9fb;
+  --border:#e1e5ee;
+  --c2:#b45309;
+  --ok:#178a4c;
+  --warn:#9a5200;
+  --warn-soft:#fbeed6;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page-bg:#0f1219;
+    --surface:#171c28;
+    --soft:#1d2333;
+    --text:#e5e8f0;
+    --muted:#9aa3b8;
+    --accent:#8ea4ff;
+    --accent-soft:#232e52;
+    --border:#2a3148;
+    --c2:#e3a94e;
+    --ok:#5ecf92;
+    --warn:#e6b566;
+    --warn-soft:#3a2f19;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0;background-color:var(--page-bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--text);font-size:15.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+.wrap{max-width:800px;margin:0 auto;padding:34px 18px 64px}
+.m{font-family:Georgia,"Times New Roman",serif}
+.hero{padding-bottom:18px;border-bottom:1px solid var(--border)}
+.kicker{margin:0;font-size:12.5px;font-weight:700;letter-spacing:3px;color:var(--accent)}
+h1{margin:8px 0 10px;font-size:26px;line-height:1.32;letter-spacing:.3px}
+.lede{margin:0;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 13px;text-decoration:none}
+.chip:hover{border-color:var(--accent)}
+.part{margin-top:34px}
+.part-head{display:flex;align-items:center;gap:10px;margin:0 2px 12px;scroll-margin-top:12px}
+.part-no{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.part-head h2{margin:0;font-size:19px;letter-spacing:.3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16.5px}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+b{font-weight:700}
+.rules{list-style:none;counter-reset:r;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.rules li{counter-increment:r;position:relative;background:var(--soft);border-radius:10px;padding:10px 12px 10px 42px;font-size:14.5px}
+.rules li::before{content:counter(r);position:absolute;left:12px;top:12px;width:21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.fine{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+.note{margin:12px 0 0;background:var(--soft);border-left:3px solid var(--muted);border-radius:8px;padding:9px 12px;font-size:13.5px;color:var(--muted)}
+.keybox{margin:12px 0 0;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px}
+.warnbox{margin:2px 0 12px;background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
+.fig{margin:12px 0 0;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:13px 13px 12px}
+.fig-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig-scroll svg{display:block;min-width:540px;width:100%;height:auto}
+.fig text{fill:var(--text)}
+.fig .tt{font-weight:700;font-size:13.5px}
+.fig .tlab{fill:var(--muted);font-size:12px}
+.fig .olab{fill:var(--ok);font-weight:700;font-size:12.5px}
+.fig .ax{stroke:var(--muted);stroke-width:1.5}
+.fig .tick{stroke:var(--muted);stroke-width:1.5}
+.fig .ray-fix{stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.fig .ray-mov{stroke:var(--c2);stroke-width:5;stroke-linecap:round}
+.fig .ovl{stroke:var(--ok);stroke-width:9;stroke-linecap:round}
+.fig .band{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px}
+.flow{display:flex;flex-direction:column;gap:8px}
+.fstep{position:relative;display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px}
+.fstep p{margin:0;font-size:14px}
+.fstep .n{flex:0 0 21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.duo{display:grid;gap:12px}
+.duo-t{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--accent)}
+.flow.mini .fstep{padding:8px 11px}
+.flow.mini .fstep p{font-size:13.5px}
+.tbl-scroll{overflow-x:auto;margin-top:12px}
+.tbl-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+.tbl-scroll th,.tbl-scroll td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.tbl-scroll th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap;border-bottom-width:1.5px}
+.tbl-scroll td:first-child{white-space:nowrap}
+.tbl-scroll tr.sub td{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;padding:6px 10px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.pair-box{background:var(--surface);border:1.5px solid var(--accent);border-radius:12px;padding:13px 6px;text-align:center;display:grid;gap:1px}
+.pair-f{font-size:19px}
+.pair-sub{font-size:11.5px;color:var(--muted)}
+.pair-mid{display:grid;gap:8px;min-width:128px;max-width:180px}
+.pair-arrow{font-size:11.5px;line-height:1.45;background:var(--accent-soft);border-radius:8px;padding:6px 7px;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center}
+.pair-arrow .pa{color:var(--accent);font-weight:700;font-size:14px}
+.pair-arrow.back{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.thm{display:grid;gap:10px}
+.thm-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.thm-box{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 13px;font-size:14.5px}
+.thm-arrow{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:11.5px;line-height:1.3}
+.thm-arrow .arr{color:var(--accent);font-size:17px;line-height:1}
+.thm-note{border-top:1px dashed var(--border);margin-top:2px;padding-top:10px;font-size:13px;color:var(--muted)}
+.exlist{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:9px}
+.exlist li{background:var(--soft);border-radius:10px;padding:10px 13px;font-size:14px}
+.remind{margin-top:30px;background:var(--accent-soft);border-color:var(--accent)}
+.remind h3{color:var(--accent)}
+.remind ul{list-style:none;margin:0;padding:0}
+.remind li{position:relative;padding:4px 0 4px 24px;font-size:14.5px}
+.remind li::before{content:"✓";position:absolute;left:2px;color:var(--accent);font-weight:700}
+@media(min-width:820px){
+  .flow.row{flex-direction:row;gap:22px}
+  .flow.row .fstep{flex:1 1 0;display:block}
+  .flow.row .fstep .n{margin-bottom:7px}
+  .flow.row .fstep:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;font-size:15px}
+  .duo{grid-template-columns:1fr 1fr}
+}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+<style id="repair-arrow-label-orientation-v1">repair-arrow-glyph{display:contents}@media(max-width:600px){[data-repair-arrow-label="al-0"]{transform:none!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}}
+@media(max-width:600px){[data-repair-arrow-label="al-1"]{transform:none!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}}
+@media(max-width:600px){[data-repair-arrow-label="al-2"]{transform:none!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}}
+@media(max-width:600px){[data-repair-arrow-label="al-3"]{transform:none!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}}</style></head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">期末复习 · 习题课</p>
+    <h1>傅里叶变换复习课考点整理</h1>
+    <p class="lede">逐题过课本与补充例题：定义与变换对、性质用法、δ 筛选性、卷积方法——卷积是考试必考、要求一定会算，末尾附考前提醒。</p>
+    <div class="chips">
+      <a class="chip" href="#p1">定义与全景</a>
+      <a class="chip" href="#p2">性质用法</a>
+      <a class="chip" href="#p3">δ 筛选性</a>
+      <a class="chip" href="#p4">卷积方法</a>
+    </div>
+  </header>
+
+  <section class="part" id="p1">
+    <div class="part-head"><span class="part-no">一</span><h2>定义回顾与习题全景</h2></div>
+
+    <section class="card">
+      <h3>变换、逆变换与变换对</h3>
+      <p>复习从二重积分定义开始：取其中<b>第一重积分</b>，把小 f 变成大 F——这就是<b>傅里叶变换</b>；把 <span class="m">F(ω)</span> 代回<b>第二重积分</b>还原出 <span class="m">f(t)</span>——这就是<b>傅里叶逆变换</b>。</p>
+      <figure class="fig" data-visual-id="fourier-double-integral" data-visual-title="二重积分拆分与变换对" data-visual-type="流程示意图" data-visual-relation="第一重积分把 f 变成 F，即傅里叶变换；F 代回第二重积分还原 f，即逆变换；一定条件下两方向互为变换对" data-visual-source="拿出它的第一重……叫做傅里叶变换……第二重积分叫做傅里叶的逆变换……一个方向成立，另一个方向自动成立">
+        <div class="pair" data-grid="">
+          <div class="pair-box"><span class="m pair-f">f(t)</span><span class="pair-sub">时域</span></div>
+          <div class="pair-mid">
+            <div class="pair-arrow" data-repair-arrow-label="al-0">正变换 · 取第一重积分 <span class="pa">→</span></div>
+            <div class="pair-arrow back" data-repair-arrow-label="al-1"><span class="pa">←</span> 逆变换 · 代回第二重积分</div>
+          </div>
+          <div class="pair-box"><span class="m pair-f">F(ω)</span><span class="pair-sub">频域</span></div>
+        </div>
+      </figure>
+      <p>一定条件下二者构成<b>变换对</b>：只要一个方向成立，另一个方向自动成立，不需要再证。所以证明“f 的变换是 F”时，既可以正面算，也可以改为证“F 的逆变换是 f”，任选一头。</p>
+    </section>
+
+    <section class="card">
+      <h3>本讲习题地图</h3>
+      <p>老师点评：书上求变换的例题和习题都偏少，所以本讲逐题过了课本题目，并补充一批性质与卷积例题。8.5 第一小题求“积分表达式”，实际是求逆变换——<b>连续点处积分值等于函数值</b>，间断点处另有结论。</p>
+      <figure class="fig" data-visual-id="exercise-map" data-visual-title="本讲习题与方法对照" data-visual-type="对照表" data-visual-relation="按题号对照任务与方法要点；卷积一组为考试必考，sin³t 此前留待卷积" data-visual-source="书上184页8.5的第一小题……8.6的第二大题……8.11……8.12……176页这个例子……177页的8.14……178页的8.15……sin三次方……学了那个卷积以后再来做">
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr><th>位置</th><th>任务</th><th>方法要点</th></tr></thead>
+            <tbody>
+              <tr class="sub"><td colspan="3">变换与性质</td></tr>
+              <tr><td>184页 · 8.5 第1小题</td><td>求积分表达式</td><td>实为求逆变换；连续点处积分值＝函数值，间断点另有结论</td></tr>
+              <tr><td>184页 · 8.6 第2大题</td><td>cos t·sin t 求变换</td><td>倍角公式化成 ½sin2t，查附录一公式二（ω₀=2）</td></tr>
+              <tr><td>184页 · 8.6 第4小题</td><td>F(at±B) 型求变换</td><td>两次换元：先位移、后相似（见下文）</td></tr>
+              <tr><td>184页 · 8.11</td><td>已知变换求 f(t)</td><td>逆变换定义＋δ 筛选性；实质证明附录一公式一</td></tr>
+              <tr><td>8.12</td><td>求正变换（4 项含 δ）</td><td>逐项筛选代入，两度用 cos 公式化简</td></tr>
+              <tr class="sub"><td colspan="3">卷积（考试必考，要求一定会算）</td></tr>
+              <tr><td>176页 · 例题</td><td>分段函数卷积</td><td>找公共非零区间，按 t 分段讨论</td></tr>
+              <tr><td>177页 · 8.14</td><td>含单位阶跃 u(t) 的卷积</td><td>交换律把双侧闭区间换到前面，三段讨论</td></tr>
+              <tr><td>178页 · 例题2</td><td>三函数乘积求变换</td><td>卷积定理第二条拆成卷积，按“能查表”分块</td></tr>
+              <tr><td>178页 · 8.15</td><td>求卷积</td><td>定理 8.4 第一条两边加逆变换</td></tr>
+              <tr><td>8.16</td><td>同课件乘积例子</td><td>拆成 1+2；含 δ 用筛选性</td></tr>
+              <tr><td>书后补充</td><td>求卷积</td><td>先换序再分段；指数×三角两轮分部积分必循环</td></tr>
+              <tr><td>sin³t</td><td>求变换</td><td>此前留待卷积；本讲已讲卷积方法，可回头补</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+    </section>
+  </section>
+
+  <section class="part" id="p2">
+    <div class="part-head"><span class="part-no">二</span><h2>性质的用法：一性一特征</h2></div>
+
+    <section class="card">
+      <h3>用性质的三条规矩</h3>
+      <ol class="rules">
+        <li><b>先找特征</b>——每条性质只对应一个特征、只解决一个问题。找性质不靠背：看函数“长得像谁就找谁”。</li>
+        <li><b>多特征从外到内</b>——一次只能用一条性质，顺序乱了一定错。</li>
+        <li><b>逐个消特征</b>——每用一条性质去掉一个复杂特征，化到基本情形后查表收尾。</li>
+      </ol>
+      <p class="fine">配套约定：性质里的 <span class="m">F(ω)</span> 一律默认是“充当小 f 的那个函数”的变换，从最左上角认角色；<span class="m">F(ω/a)</span> 读作“先算出 F(ω)，再把 ω 换成 ω/a”；相似性要求 F 前没有其他因子，所以乘 t 要先用微分性消掉；和差拆开、常数外提，与微积分同一习惯；虚数单位写 j 不写 i。</p>
+    </section>
+
+    <section class="card">
+      <h3>t·f(2t)：从外到内两步</h3>
+      <p>补充例题里最典型的多特征结构：函数前乘 <span class="m">t</span>（微分性），变量又带系数 <span class="m">2</span>（相似性）。两条规矩连着用：</p>
+      <figure class="fig" data-visual-id="property-order-flow" data-visual-title="t·f(2t)：多特征两步拆解" data-visual-type="步骤流程图" data-visual-relation="先找出乘 t 与系数 2 两个特征，从外到内先用微分性消 t，再用相似性处理系数，最后查表" data-visual-source="它既要用到相似性又要用到微分性……一定是从外到内先用它……每用一个性质去掉一个复杂特征">
+        <div class="flow row">
+          <div class="fstep"><span class="n">1</span><p>盯特征：前乘 <span class="m">t</span>、变量 <span class="m">2t</span>——两个特征</p></div>
+          <div class="fstep"><span class="n">2</span><p>从外到内：先用像函数微分性 <span class="m">t·f(t) ↔ jF′(ω)</span>，t 消掉（把 f(2t) 暂当小 f）</p></div>
+          <div class="fstep"><span class="n">3</span><p>再用相似性 <span class="m">a=2</span>：得 <span class="m">½·jF′(ω/2)</span></p></div>
+          <div class="fstep"><span class="n">4</span><p>化到基本情形 → 查表收尾</p></div>
+        </div>
+      </figure>
+      <p class="note">性质的作用就是逐个去掉复杂特征——最后剩下的基本情形，查表就能收尾。</p>
+    </section>
+
+    <section class="card">
+      <h3>双特征要换元：sin(5t+π/3)</h3>
+      <p>8.6 第四小题是 <span class="m">F(at±B)</span> 型：相似性（×5）与位移性（平移项，提出系数 5 后为 <span class="m">t+π/15</span>）同时出现，而一条性质一次只能用一个——所以<b>换元两次</b>。这类结构是要求一定会做的。</p>
+      <figure class="fig" data-visual-id="substitution-fatb" data-visual-title="F(at±B) 型：两次换元流程" data-visual-type="步骤流程图" data-visual-relation="双特征每次只能用一条性质，先换元暂去系数做位移性，再换元用相似性处理系数" data-visual-source="它既具备了相似性的特征又具备了位移性的特征……每条性质只能解决一个问题……换元就换了两次">
+        <div class="flow row">
+          <div class="fstep"><span class="n">1</span><p>双特征：位移（<span class="m">t+π/15</span>）＋相似（<span class="m">×5</span>）</p></div>
+          <div class="fstep"><span class="n">2</span><p>换元①：暂放 5，先用位移性处理平移项</p></div>
+          <div class="fstep"><span class="n">3</span><p>换元②：相似性收系数 → <span class="m">1/5·F(ω/5)</span></p></div>
+          <div class="fstep"><span class="n">4</span><p>查附录一公式二；考试若考到此题会直接给公式，不必如此繁琐</p></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h3>更多补充例题</h3>
+      <ul class="exlist">
+        <li><b>t·sin 2t</b>：先用微分性（把 sin 2t 暂当小 f）；考试会直接给 sin ω₀t 的公式（附录一公式二，ω₀=2），代入其导数即可——<span class="m">j²=−1</span>，会出现 <span class="m">δ′</span>。</li>
+        <li><b>带加减的函数</b>：先和差拆开、常数外提；含 t 的一项先微分性再相似性（<span class="m">a=−2</span>，取 <span class="m">1/|a|=1/2</span>），另一项单特征直接相似性。</li>
+        <li><b>t³·f(2t)</b>：微分性取三阶导（<span class="m">j³=−j</span>），再相似性 <span class="m">a=2</span>；几次方就求几阶导。</li>
+        <li><b>t·f′ 型</b>：f′ 前不能再有因子，所以先用微分性消 t，再处理 f′ 的特征；代入具体函数的变换后遇乘积求导，用乘法法则。</li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="part" id="p3">
+    <div class="part-head"><span class="part-no">三</span><h2>δ 与筛选性</h2></div>
+
+    <section class="card">
+      <h3>筛选性：唯一要背的一条</h3>
+      <div class="warnbox"><span class="m">δ(t−t₀)·f(t)</span> 的积分＝<span class="m">f(t₀)</span>——δ 与任何函数相乘，把 <span class="m">t₀</span> 代进去即得积分值。δ（Dirac 函数）是抽象函数，没有常规表达式，无法常规积分，见到它只能用筛选性。<b>这条考试不给，要自己背。</b></div>
+      <p>两道课本题一逆一正，套路相同：</p>
+      <figure class="fig" data-visual-id="delta-sifting-examples" data-visual-title="8.11 与 8.12：δ 筛选性两例" data-visual-type="步骤流程图" data-visual-relation="代入定义后出现 δ，常规积分不可行，逐项用筛选性代入取值，再以 cos 公式化简" data-visual-source="带德尔塔的积分一定是筛选性……只能用它的特殊性质……这四个正好全都是德尔塔……再来一遍cos">
+        <div class="duo" data-grid="">
+          <div>
+            <p class="duo-t">8.11 · 已知变换求 f（逆变换）</p>
+            <div class="flow mini">
+              <div class="fstep"><span class="n">1</span><p>把已知变换代入逆变换定义，出现 δ</p></div>
+              <div class="fstep"><span class="n">2</span><p>½ 外提；δ 乘函数 → 逐项筛选取值</p></div>
+              <div class="fstep"><span class="n">3</span><p>两个 δ 各代入一次，得一对指数项</p></div>
+              <div class="fstep"><span class="n">4</span><p>对照书上 40 页公式合成 <span class="m">cos ω₀t</span>——实质证明了附录一公式一</p></div>
+            </div>
+          </div>
+          <div>
+            <p class="duo-t">8.12 · 求正变换</p>
+            <div class="flow mini">
+              <div class="fstep"><span class="n">1</span><p>常数外提，代入第一重积分（乘 <span class="m">e<sup>−jωt</sup></span>）</p></div>
+              <div class="fstep"><span class="n">2</span><p>四项全含 δ，逐项筛选代入</p></div>
+              <div class="fstep"><span class="n">3</span><p>两两组合，两度用 cos 公式化简（外面恰有 ½ 可配）</p></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </section>
+  </section>
+
+  <section class="part" id="p4">
+    <div class="part-head"><span class="part-no">四</span><h2>卷积：分段讨论与定理</h2></div>
+
+    <section class="card">
+      <h3>卷积定义与交换律</h3>
+      <p><span class="m">(f∗g)(t)＝∫<sub>−∞</sub><sup>+∞</sup> f(τ)·g(t−τ) dτ</span>（∗ 代表卷积），书上用希腊字母 τ 作积分变量。两条硬规矩：<b>第二个函数的变量必被 t−τ 取代</b>，第一个照抄、只把 t 换成 τ；变量记号前后一致即可，换不换 τ 无所谓。</p>
+      <figure class="fig" data-visual-id="convolution-commutative" data-visual-title="交换律：换元证明" data-visual-type="步骤流程图" data-visual-relation="换元 s=t−τ，τ 换成 t−s，dτ=−ds 使上下限互换，负号恰好换回，得 f∗g=g∗f" data-visual-source="我打算做变量代换……把表达式里的 t 减套替换成 s……这个负号正好可以帮我把它的上下限互相颠倒">
+        <div class="flow row">
+          <div class="fstep"><span class="n">1</span><p>令 <span class="m">s=t−τ</span>（τ 是变量，t 当常量）</p></div>
+          <div class="fstep"><span class="n">2</span><p>改写：<span class="m">τ→t−s，dτ→−ds</span></p></div>
+          <div class="fstep"><span class="n">3</span><p>上对上、下对下：τ 取 +∞ 时 s 为 −∞，上下限对调</p></div>
+          <div class="fstep"><span class="n">4</span><p>负号恰好把上下限换回 → <span class="m">f∗g=g∗f</span></p></div>
+        </div>
+      </figure>
+      <p class="keybox">这个证明不只是练习——后面两道例题全靠它：把双侧闭区间换到前面，讨论才做得动。</p>
+    </section>
+
+    <section class="card">
+      <h3>核心方法：公共非零区间</h3>
+      <p>卷积是<b>乘积的积分</b>，而分段函数各自有零区间——只要一个为 0，乘积就是 0，积分自然为 0。真正有值的，只在两个函数的<b>公共非零区间</b>里。</p>
+      <p>176 页例题：<span class="m">f₁</span> 非零于 <span class="m">τ≥0</span>（固定），第二个函数换成 <span class="m">t−τ</span> 后非零于 <span class="m">τ≤t</span>。<span class="m">t＜0</span> 时无交集，卷积为 0；<span class="m">t≥0</span> 时交集 <span class="m">[0,t]</span>——把 <span class="m">e<sup>−βt</sup></span> 外提，按 <span class="m">∫e<sup>Kτ</sup>dτ＝(1/K)e<sup>Kτ</sup></span> 代入上下限即可。端点等号归哪一段无所谓，不影响积分值。</p>
+      <figure class="fig" data-visual-id="convolution-interval" data-visual-title="分段卷积：公共非零区间随 t 讨论" data-visual-type="数轴区间图" data-visual-relation="f₁ 非零于 τ≥0，g(t−τ) 非零于 τ≤t；t<0 无交集卷积为 0，t≥0 在交集 [0,t] 上积分" data-visual-source="第一个函数……套大于等于0……第二个……套小于等于T……接下来一定讨论T的取值……乘积永远为零">
+        <div class="fig-scroll">
+          <svg viewBox="0 0 640 196" role="img" aria-label="分段卷积：t 小于 0 无交集，t 大于等于 0 在交集 [0,t] 上积分">
+            <text class="tt" x="30" y="20">① t＜0：无交集 → 卷积为 0</text>
+            <line class="ax" x1="30" y1="52" x2="610" y2="52"></line>
+            <line class="ray-mov" x1="30" y1="52" x2="210" y2="52"></line>
+            <line class="ray-fix" x1="282" y1="52" x2="610" y2="52"></line>
+            <line class="tick" x1="210" y1="46" x2="210" y2="58"></line>
+            <line class="tick" x1="282" y1="46" x2="282" y2="58"></line>
+            <text class="tlab" x="210" y="74" text-anchor="middle">t</text>
+            <text class="tlab" x="282" y="74" text-anchor="middle">0</text>
+            <text class="tlab" x="616" y="44" text-anchor="end">τ</text>
+            <text class="tt" x="30" y="112">② t≥0：在交集 [0, t] 上积分</text>
+            <line class="ax" x1="30" y1="144" x2="610" y2="144"></line>
+            <line class="ray-mov" x1="30" y1="144" x2="498" y2="144"></line>
+            <line class="ray-fix" x1="282" y1="144" x2="610" y2="144"></line>
+            <line class="ovl" x1="282" y1="144" x2="498" y2="144"></line>
+            <line class="tick" x1="282" y1="138" x2="282" y2="150"></line>
+            <line class="tick" x1="498" y1="138" x2="498" y2="150"></line>
+            <text class="tlab" x="282" y="166" text-anchor="middle">0</text>
+            <text class="tlab" x="498" y="166" text-anchor="middle">t</text>
+            <text class="tlab" x="616" y="136" text-anchor="end">τ</text>
+            <text class="olab" x="390" y="130" text-anchor="middle">交集 [0, t]</text>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i><span class="m">f₁</span> 非零：τ≥0（固定）</span>
+          <span><i style="background:var(--c2)"></i><span class="m">g(t−τ)</span> 非零：τ≤t</span>
+          <span><i style="background:var(--ok)"></i>公共非零区间</span>
+          <span>· 图较宽，可左右滑动</span>
+        </div>
+      </figure>
+      <p class="note">统一骨架：固定区间把数轴分成几段，t 就分几段依次讨论。书后补充题同法：换序后交集 [0,t]，<span class="m">e<sup>−t</sup></span> 外提；指数×三角两轮分部积分必循环，移项、除系数即解出。</p>
+    </section>
+
+    <section class="card">
+      <h3>双侧闭区间先换序</h3>
+      <p>177 页 8.14 先补充了单位阶跃 <span class="m">u(t)</span> 的分段表达式。去绝对值拆开后，第二个函数非零于 <span class="m">t−1≤τ≤t+1</span>：<b>两个端点都随 t 动</b>，得同时盯两端（都在外、一内一外、都在内三种组合），能做但极易错。</p>
+      <p>用交换律把双侧闭区间 <span class="m">[−1,1]</span> 换到前面、单侧的 <span class="m">τ≤t</span> 换到后面，就只剩一个端点在动；固定区间分三段依次讨论：</p>
+      <figure class="fig" data-visual-id="convolution-commute-trick" data-visual-title="8.14：换序后按数轴三段讨论" data-visual-type="数轴区间图" data-visual-relation="双侧闭区间 [−1,1] 换到前面后只剩单端移动，数轴分三段：t<−1 无交集，−1≤t<1 交集 [−1,t]，t≥1 交集 [−1,1]" data-visual-source="双侧变换的一定要放到前面……这个区间把整个数轴分了几段三段……我只要讨论单侧就可以">
+        <div class="fig-scroll">
+          <svg viewBox="0 0 640 300" role="img" aria-label="换序后按固定区间 [−1,1] 分三段讨论">
+            <text class="tt" x="30" y="20">① t＜−1：无交集 → 卷积为 0</text>
+            <line class="ax" x1="30" y1="56" x2="610" y2="56"></line>
+            <rect class="band" x="210" y="47" width="144" height="18" rx="4"></rect>
+            <line class="ray-mov" x1="30" y1="56" x2="138" y2="56"></line>
+            <line class="tick" x1="138" y1="50" x2="138" y2="62"></line>
+            <line class="tick" x1="210" y1="50" x2="210" y2="62"></line>
+            <line class="tick" x1="354" y1="50" x2="354" y2="62"></line>
+            <text class="tlab" x="138" y="80" text-anchor="middle">t</text>
+            <text class="tlab" x="210" y="80" text-anchor="middle">−1</text>
+            <text class="tlab" x="354" y="80" text-anchor="middle">1</text>
+            <text class="tlab" x="616" y="48" text-anchor="end">τ</text>
+            <text class="tt" x="30" y="112">② −1≤t＜1：交集 [−1, t]</text>
+            <line class="ax" x1="30" y1="148" x2="610" y2="148"></line>
+            <rect class="band" x="210" y="139" width="144" height="18" rx="4"></rect>
+            <line class="ray-mov" x1="30" y1="148" x2="318" y2="148"></line>
+            <line class="ovl" x1="210" y1="148" x2="318" y2="148"></line>
+            <line class="tick" x1="210" y1="142" x2="210" y2="154"></line>
+            <line class="tick" x1="318" y1="142" x2="318" y2="154"></line>
+            <line class="tick" x1="354" y1="142" x2="354" y2="154"></line>
+            <text class="tlab" x="210" y="172" text-anchor="middle">−1</text>
+            <text class="tlab" x="318" y="172" text-anchor="middle">t</text>
+            <text class="tlab" x="354" y="172" text-anchor="middle">1</text>
+            <text class="tlab" x="616" y="140" text-anchor="end">τ</text>
+            <text class="olab" x="264" y="128" text-anchor="middle">交集 [−1, t]</text>
+            <text class="tt" x="30" y="204">③ t≥1：交集 [−1, 1]</text>
+            <line class="ax" x1="30" y1="240" x2="610" y2="240"></line>
+            <rect class="band" x="210" y="231" width="144" height="18" rx="4"></rect>
+            <line class="ray-mov" x1="30" y1="240" x2="462" y2="240"></line>
+            <line class="ovl" x1="210" y1="240" x2="354" y2="240"></line>
+            <line class="tick" x1="210" y1="234" x2="210" y2="246"></line>
+            <line class="tick" x1="354" y1="234" x2="354" y2="246"></line>
+            <line class="tick" x1="462" y1="234" x2="462" y2="246"></line>
+            <text class="tlab" x="210" y="264" text-anchor="middle">−1</text>
+            <text class="tlab" x="354" y="264" text-anchor="middle">1</text>
+            <text class="tlab" x="462" y="264" text-anchor="middle">t</text>
+            <text class="tlab" x="616" y="232" text-anchor="end">τ</text>
+            <text class="olab" x="282" y="220" text-anchor="middle">交集 [−1, 1]</text>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>固定双侧闭区间（换到前面）</span>
+          <span><i style="background:var(--c2)"></i>随 t 移动的单侧区间</span>
+          <span><i style="background:var(--ok)"></i>交集</span>
+          <span>· 图较宽，可左右滑动</span>
+        </div>
+      </figure>
+      <p>省力细节：后两段被积函数相同，第三段直接复用前面结果、只改上下限。</p>
+      <p class="keybox">口诀：双侧闭区间一定换到前面，否则做不明白。</p>
+    </section>
+
+    <section class="card">
+      <h3>卷积定理与复杂函数</h3>
+      <p>卷积定理（定理 8.4，考试提供、不必背）是求拉普拉斯与傅里叶变换的有效补充——复杂函数用定义算不动，三项乘积更不可能：</p>
+      <figure class="fig" data-visual-id="convolution-theorem" data-visual-title="卷积定理两条与拆分原则" data-visual-type="关系示意图" data-visual-relation="卷积的变换等于变换的乘积；乘积的变换等于变换的卷积；三函数乘积按拆完能查表的原则分块" data-visual-source="卷积定理……求卷积的傅列变换就代表是傅列变换的乘积……拆完以后查表能查到……拆的对">
+        <div class="thm">
+          <div class="thm-row">
+            <span class="thm-box"><span class="m">f∗g</span> 的变换</span>
+            <span class="thm-arrow" data-repair-arrow-label="al-2"><span class="arr">⟶</span>取傅里叶变换</span>
+            <span class="thm-box"><span class="m">F(ω)·G(ω)</span>（变换的乘积）</span>
+          </div>
+          <div class="thm-row">
+            <span class="thm-box"><span class="m">f·g</span> 的变换</span>
+            <span class="thm-arrow" data-repair-arrow-label="al-3"><span class="arr">⟶</span>取傅里叶变换</span>
+            <span class="thm-box"><span class="m">F(ω)∗G(ω)</span>（变换的卷积）</span>
+          </div>
+          <div class="thm-note">两边取逆变换同样成立。三函数乘积的拆分原则：拆完每块都要能查表查到，查不到就重拆（例题 2 按 1｜2+3 拆）。</div>
+        </div>
+      </figure>
+      <p>例题 2（178 页）用第二条拆成两块卷积：两块的变换考试直接给，<span class="m">π/2</span> 相互消掉，剩下卷积计算；其中含 δ，又回到筛选性。<b>对 ω 积分时，筛选是用 ω₀ 取代真实变量 ω</b>（别代成 t）；最后把 t 换回 ω——变换结果必须带 ω。</p>
+      <p>8.15（178 页）反过来求卷积：在定理第一条两边<b>加逆变换</b>（类比反函数，一加就抵消），卷积＝<span class="m">F₁·F₂</span> 的逆变换。前例已算出乘积是 <span class="m">0～γ</span> 的门函数结构，对照同构的已知变换对，逆变换即 <span class="m">sin(γt)/(πt)</span> 型函数——绕，但免了硬算。8.16 与课件例子相同，拆成 1+2 做；凡含 δ 的题都好做。</p>
+    </section>
+  </section>
+
+  <section class="card remind">
+    <h3>考前提醒</h3>
+    <ul>
+      <li>考试会发一页公式页：各条性质、附录一常用函数变换、卷积定理都在上面，撕下来对照着用；常用函数公式最多用一遍形式。</li>
+      <li>需要自己背的只有 δ 筛选性这一条。</li>
+      <li>性质按特征找：“长得像谁就找谁”——背是背不完的。</li>
+      <li>顺序口诀：多特征从外到内、一次一条；双侧闭区间先用交换律换到前面。</li>
+    </ul>
+  </section>
+
+</div>
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#f4f6fa"></rect>
+  <line x1="88" y1="150" x2="424" y2="150" stroke="#9aa3b8" stroke-width="4" stroke-linecap="round"></line>
+  <path d="M96,150 Q136,64 176,150 T256,150 T336,150 T416,150" fill="none" stroke="#3a56d4" stroke-width="11" stroke-linecap="round"></path>
+  <line x1="256" y1="224" x2="256" y2="278" stroke="#9aa3b8" stroke-width="6" stroke-linecap="round"></line>
+  <path d="M256,296 L243,275 L269,275 Z" fill="#9aa3b8"></path>
+  <line x1="132" y1="408" x2="380" y2="408" stroke="#9aa3b8" stroke-width="4" stroke-linecap="round"></line>
+  <line x1="176" y1="408" x2="176" y2="356" stroke="#3a56d4" stroke-width="9" stroke-linecap="round"></line>
+  <path d="M176,344 L165,364 L187,364 Z" fill="#3a56d4"></path>
+  <line x1="256" y1="408" x2="256" y2="320" stroke="#3a56d4" stroke-width="9" stroke-linecap="round"></line>
+  <path d="M256,308 L245,328 L267,328 Z" fill="#3a56d4"></path>
+  <line x1="336" y1="408" x2="336" y2="372" stroke="#3a56d4" stroke-width="9" stroke-linecap="round"></line>
+  <path d="M336,360 L325,380 L347,380 Z" fill="#3a56d4"></path>
+</svg></template>
+
+
+</body></html>

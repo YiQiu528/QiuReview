@@ -1,0 +1,807 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<title>恒定磁场：从电流到毕奥–萨伐尔定律</title>
+<meta name="artifact-kind" content="doc">
+<style>
+:root{
+  color-scheme: light dark;
+  --page-bg:#f3f5f9;
+  --surf:#ffffff;
+  --surf-2:#eef2f8;
+  --ink:#1c2433;
+  --mut:#5a6678;
+  --line:#dfe5ee;
+  --acc:#2563eb;
+  --acc-soft:#e7eefc;
+  --sec:#0891b2;
+  --sec-soft:#e0f3f8;
+  --warn:#b45309;
+  --warn-soft:#faf0dc;
+  --radius:12px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 26px -18px rgba(16,24,40,.22);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#0f141f;
+    --surf:#181f2e;
+    --surf-2:#141b29;
+    --ink:#e7ebf3;
+    --mut:#96a2b6;
+    --line:#2a3346;
+    --acc:#6c9bf5;
+    --acc-soft:#1d2a45;
+    --sec:#4fc3dd;
+    --sec-soft:#12333e;
+    --warn:#f0b350;
+    --warn-soft:#3a2d14;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -20px rgba(0,0,0,.7);
+  }
+}
+html,body{background-color:var(--page-bg);}
+body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.75;font-size:15.5px;}
+.wrap{max-width:880px;margin:0 auto;padding:30px 18px 64px;}
+/* ---------- 头部 ---------- */
+.kicker{color:var(--sec);font-weight:700;letter-spacing:.08em;font-size:13px;margin:0 0 10px;}
+h1{font-size:clamp(25px,5.4vw,33px);line-height:1.32;margin:0 0 12px;}
+.lede{color:var(--mut);margin:0 0 16px;max-width:46em;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surf);border:1px solid var(--line);color:var(--mut);}
+.chip.acc{background:var(--acc-soft);color:var(--acc);border-color:transparent;font-weight:600;}
+.chip.hot{background:var(--warn-soft);color:var(--warn);border-color:transparent;font-weight:600;}
+/* ---------- Part 与模块 ---------- */
+.part{margin-top:42px;}
+.part-head{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+.part-no{font-family:var(--serif);font-style:italic;color:var(--acc);font-size:14px;font-weight:700;letter-spacing:.06em;white-space:nowrap;}
+.part-head h2{font-size:20px;margin:0;font-weight:700;}
+.mod{background:var(--surf);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 16px;margin:0 0 18px;box-shadow:var(--shadow);}
+.mod-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.mod-head h3{margin:0;font-size:17px;}
+.tag{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.tag-gray{background:var(--surf-2);color:var(--mut);}
+.tag-acc{background:var(--acc-soft);color:var(--acc);}
+.tag-warn{background:var(--warn-soft);color:var(--warn);}
+p{margin:8px 0;}
+ul,ol{margin:8px 0;padding-left:1.3em;}
+li{margin:5px 0;}
+.muted{color:var(--mut);}
+small{font-size:12.5px;}
+.frm{font-family:var(--serif);white-space:nowrap;}
+.frm i{font-style:italic;}
+.frm sub,.frm sup{font-size:72%;}
+/* ---------- 公式块与推导链 ---------- */
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px;}
+.fbox{font-family:var(--serif);font-size:14.5px;background:var(--surf-2);border:1px solid var(--line);border-radius:10px;padding:7px 13px;display:inline-block;}
+.fbox i{font-style:italic;}
+.fbox sub{font-size:72%;}
+.op{color:var(--mut);font-weight:600;}
+.fbox.big{font-size:18px;padding:10px 16px;border-color:var(--warn);}
+.result-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;}
+/* ---------- 表格 ---------- */
+table.scope{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px;}
+.scope th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);}
+.scope td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
+.scope tr:last-child td{border-bottom:none;}
+/* ---------- 条形图 ---------- */
+.bars{display:grid;gap:10px;}
+.bar-row{display:grid;grid-template-columns:96px 1fr 60px;gap:10px;align-items:center;}
+.bar-name{font-size:13px;color:var(--mut);text-align:right;}
+.bar-name.hot{color:var(--acc);font-weight:600;}
+.bar-track{height:20px;background:var(--surf);border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;animation:grow .9s cubic-bezier(.25,.8,.35,1) both;}
+@keyframes grow{from{width:0}}
+.bar-val{font-size:13px;font-weight:600;}
+/* ---------- 图示 ---------- */
+figure{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);}
+figcaption{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.6;}
+.fig-row{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;margin:14px 0;}
+.fig-row figure{flex:1 1 250px;margin:0;}
+svg{display:block;max-width:100%;height:auto;}
+.svg-txt{font-family:var(--font);font-size:12.5px;fill:var(--ink);}
+.svg-serif{font-family:var(--serif);font-style:italic;}
+.svg-mut{fill:var(--mut);} .svg-acc{fill:var(--acc);} .svg-sec{fill:var(--sec);} .svg-warn{fill:var(--warn);}
+/* ---------- 交互控件 ---------- */
+.tbtns{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap;}
+.tbtn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;}
+.tbtn.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:600;}
+.ctl{display:flex;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap;}
+.ctl label{font-size:13px;color:var(--mut);white-space:nowrap;}
+.ctl input[type=range]{flex:1 1 140px;accent-color:var(--acc);min-width:120px;}
+.ctl .out{font-family:var(--serif);font-weight:700;min-width:44px;text-align:right;}
+.mag{display:flex;align-items:center;gap:10px;margin:0 0 6px;}
+.mag-track{flex:1;height:12px;border-radius:999px;background:var(--surf);border:1px solid var(--line);overflow:hidden;}
+.mag-fill{height:100%;background:var(--acc);border-radius:999px;transition:width .15s;}
+.mag-lbl{font-size:12px;color:var(--mut);white-space:nowrap;}
+.read{font-size:13px;margin:6px 0 0;}
+.oe-needle{transform-box:view-box;transform-origin:180px 115px;transition:transform .7s cubic-bezier(.3,1.3,.5,1);}
+#oe-cur{transition:opacity .4s;}
+#ang-v{transform-box:view-box;transform-origin:90px 148px;transition:transform .15s;}
+/* ---------- 洞察 ---------- */
+.insight{border:1px solid var(--line);border-left:3px solid var(--sec);background:var(--surf-2);border-radius:var(--radius);padding:14px 18px;margin-top:28px;}
+.insight-t{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--sec);font-weight:700;}
+.insight ul{margin:0;padding-left:1.2em;}
+.insight li{font-size:13.5px;color:var(--mut);margin:4px 0;}
+.insight b{color:var(--ink);font-weight:600;}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+</head>
+<body>
+<!-- 共享箭头标记 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="var(--ink)"></path></marker>
+<marker id="mB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="var(--acc)"></path></marker>
+<marker id="mC" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="var(--sec)"></path></marker>
+<marker id="mD" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="var(--mut)"></path></marker>
+</defs></svg>
+
+<div class="wrap">
+
+<header>
+  <p class="kicker">大学物理 · 第 7 章 恒定磁场 · 课堂整理</p>
+  <h1>恒定磁场：从电流到毕奥–萨伐尔定律</h1>
+  <p class="lede">本节先串讲星号内容（7-1 恒定电流、7-2 电源电动势），随后进入大纲要求的 7-3 磁感应强度与 7-4 毕奥–萨伐尔定律，并精讲必考例题——长直载流导线。老师开场提醒：磁场与电场同样重要，这块要认真学。</p>
+  <div class="chips">
+    <span class="chip acc">7-3、7-4 要求掌握</span>
+    <span class="chip">7-1、7-2 星号了解，不考</span>
+    <span class="chip hot">磁场必考一道大题</span>
+    <span class="chip">开篇核对 317—319 页习题 6 道</span>
+  </div>
+</header>
+
+<!-- ============ Part 1 ============ -->
+<section class="part">
+  <div class="part-head"><span class="part-no">Part 1</span><h2>考什么：分值、大题与范围</h2></div>
+
+  <section class="mod">
+    <div class="mod-head"><h3>分值分布与题型</h3><span class="tag tag-warn">磁场必考</span></div>
+    <figure data-visual-id="exam-weight-bars" data-visual-title="电磁学自考三部分分值占比" data-visual-type="横向条形图" data-visual-relation="电场与磁场各约占40%并列最高，电磁感应约20%" data-visual-source="电场应该是能占到40%，磁场占40%，最后一张电磁感应占20%">
+      <div class="bars">
+        <div class="bar-row" data-grid=""><span class="bar-name">电场</span><div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--sec)"></div></div><span class="bar-val">约 40%</span></div>
+        <div class="bar-row" data-grid=""><span class="bar-name hot">磁场（本章）</span><div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--acc)"></div></div><span class="bar-val">约 40%</span></div>
+        <div class="bar-row" data-grid=""><span class="bar-name">电磁感应</span><div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--mut)"></div></div><span class="bar-val">约 20%</span></div>
+      </div>
+      <figcaption>老师给出的经验比例（约数）：磁场与电场同样重要。</figcaption>
+    </figure>
+    <ul>
+      <li>三道大题：电场、磁场、电磁感应各一道——<b>磁场肯定出一道</b>。</li>
+      <li>长直导线例题的推论常出现在<b>选择、填空题</b>，占比很大（老师原话：肯定要考）。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>本讲范围与要求</h3></div>
+    <div class="table-wrap"><table class="scope">
+      <thead><tr><th>内容</th><th>要求</th></tr></thead>
+      <tbody>
+        <tr><td>7-3 磁感应强度 · 7-4 毕奥–萨伐尔定律</td><td><span class="tag tag-acc">要求掌握</span></td></tr>
+        <tr><td>7-1 恒定电流（含电流密度 j、恒定电流条件）</td><td><span class="tag tag-gray">星号了解 · 不考</span></td></tr>
+        <tr><td>7-2 电源电动势</td><td><span class="tag tag-gray">星号了解 · 不考</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>星号部分没听懂没关系，不影响后续学习——目的只是知道：<b>恒定磁场由恒定电流产生</b>。</p>
+    <p class="muted">应用背景：指南针、磁悬浮列车、高铁都用到磁场。</p>
+  </section>
+</section>
+
+<!-- ============ Part 2 ============ -->
+<section class="part">
+  <div class="part-head"><span class="part-no">Part 2</span><h2>7-1 恒定电流（星号了解）</h2></div>
+
+  <section class="mod">
+    <div class="mod-head"><h3>产生电流的两个条件</h3><span class="tag tag-gray">星号 · 不考</span></div>
+    <figure data-visual-id="current-conditions-flow" data-visual-title="产生电流的两个条件与形成过程" data-visual-type="条件汇聚示意图" data-visual-relation="自由电荷与稳定电场两个条件缺一不可，电荷定向移动形成电流" data-visual-source="产生电流的条件二者缺一不可：一个就是要有自由的电荷，第二个就是要有稳定的场">
+      <svg viewBox="0 0 360 212" role="img" aria-label="自由电荷与稳定电场汇聚形成电流">
+        <rect x="18" y="18" width="152" height="46" rx="10" fill="var(--surf-2)" stroke="var(--line)"></rect>
+        <text x="94" y="46" text-anchor="middle" class="svg-txt">① 自由移动的电荷</text>
+        <rect x="190" y="18" width="152" height="46" rx="10" fill="var(--surf-2)" stroke="var(--line)"></rect>
+        <text x="266" y="46" text-anchor="middle" class="svg-txt">② 稳定的场（就是电场）</text>
+        <line x1="94" y1="64" x2="158" y2="106" class="s-mut" stroke-width="1.4" stroke-dasharray="4 4"></line>
+        <line x1="266" y1="64" x2="202" y2="106" class="s-mut" stroke-width="1.4" stroke-dasharray="4 4"></line>
+        <rect x="84" y="108" width="192" height="42" rx="10" fill="var(--acc-soft)"></rect>
+        <text x="180" y="135" text-anchor="middle" class="svg-txt svg-acc" style="font-weight:600">电荷在电场中定向移动</text>
+        <line x1="180" y1="150" x2="180" y2="166" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></line>
+        <rect x="112" y="170" width="136" height="34" rx="8" fill="var(--acc)"></rect>
+        <text x="180" y="192" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">形成电流 I</text>
+      </svg>
+      <figcaption>两个条件缺一不可，共同指向电荷的定向移动。</figcaption>
+    </figure>
+    <ul>
+      <li>条件一：有能<b>自由移动的电荷</b>。</li>
+      <li>条件二：有<b>稳定的场</b>——这个场就是电场，驱使电荷定向移动。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>电场与磁场的源头</h3><span class="tag tag-gray">星号 · 不考</span></div>
+    <figure data-visual-id="field-source-compare" data-visual-title="电场与磁场的来源对照" data-visual-type="来源对比图" data-visual-relation="静止电荷产生电场，恒定电流在附近激发磁场，变化电流不在本单元" data-visual-source="电场它的源头是这个电荷，恒定磁场是由恒定的电流产生的，变化的电流咱们这一块不学">
+      <svg viewBox="0 0 380 190" role="img" aria-label="电场源于电荷，磁场源于电流">
+        <line x1="190" y1="16" x2="190" y2="172" stroke="var(--line)" stroke-dasharray="4 4"></line>
+        <text x="95" y="26" text-anchor="middle" class="svg-txt" style="font-weight:700">电场</text>
+        <g stroke="var(--acc)" stroke-width="1.6" fill="none" marker-end="url(#mB)">
+          <line x1="111" y1="100" x2="143" y2="100"></line><line x1="103" y1="114" x2="119" y2="142"></line>
+          <line x1="87" y1="114" x2="71" y2="142"></line><line x1="79" y1="100" x2="47" y2="100"></line>
+          <line x1="87" y1="86" x2="71" y2="58"></line><line x1="103" y1="86" x2="119" y2="58"></line>
+        </g>
+        <circle cx="95" cy="100" r="11" fill="var(--acc)"></circle>
+        <text x="95" y="105" text-anchor="middle" fill="var(--surf)" style="font-size:12px;font-weight:700">+</text>
+        <text x="95" y="166" text-anchor="middle" class="svg-txt svg-mut">源头：静止电荷</text>
+        <text x="285" y="26" text-anchor="middle" class="svg-txt" style="font-weight:700">磁场</text>
+        <line x1="285" y1="40" x2="285" y2="150" stroke="var(--ink)" stroke-width="3"></line>
+        <line x1="285" y1="124" x2="285" y2="104" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></line>
+        <text x="295" y="118" class="svg-txt svg-acc svg-serif">I</text>
+        <ellipse cx="285" cy="95" rx="26" ry="8" fill="none" stroke="var(--mut)" stroke-dasharray="4 3" marker-end="url(#mD)"></ellipse>
+        <ellipse cx="285" cy="95" rx="46" ry="14" fill="none" stroke="var(--mut)" stroke-dasharray="4 3" marker-end="url(#mD)"></ellipse>
+        <text x="285" y="166" text-anchor="middle" class="svg-txt svg-mut">源头：恒定电流（周围激发）</text>
+      </svg>
+      <figcaption>左：点电荷、点电荷系都产生电场；右：电流附近激发磁场。本单元只研究真空中的恒定磁场，变化的电流不学。</figcaption>
+    </figure>
+    <ul>
+      <li>电场的源头是<b>电荷</b>；磁场的源头是<b>电流</b>。</li>
+      <li>恒定磁场 ← 恒定电流；变化电流不在本单元范围。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>电流的定义与恒定电流</h3><span class="tag tag-gray">星号 · 不考</span></div>
+    <div class="fig-row">
+      <figure data-visual-id="current-definition" data-visual-title="电流：通过截面的电荷随时间的变化率" data-visual-type="截面示意图" data-visual-relation="单位时间 dt 内有电荷 dQ 穿过导线截面，I = dQ/dt" data-visual-source="电流就是通过截面的电荷随着时间的一个变化率，也就是 I=dQ比上DT">
+        <svg viewBox="0 0 360 178" role="img" aria-label="电流等于单位时间通过截面的电荷">
+          <path d="M61,58 V52 H99 V58" fill="none" stroke="var(--mut)" stroke-width="1.3"></path>
+          <text x="80" y="44" text-anchor="middle" class="svg-txt svg-mut">dt 内通过 dQ</text>
+          <rect x="24" y="78" width="150" height="40" rx="5" fill="var(--surf)" stroke="var(--ink)"></rect>
+          <circle cx="46" cy="90" r="3.5" fill="var(--acc)"></circle><circle cx="70" cy="106" r="3.5" fill="var(--acc)"></circle>
+          <circle cx="120" cy="106" r="3.5" fill="var(--acc)"></circle><circle cx="142" cy="90" r="3.5" fill="var(--acc)"></circle>
+          <line x1="99" y1="70" x2="99" y2="126" stroke="var(--sec)" stroke-width="2"></line>
+          <text x="99" y="64" text-anchor="middle" class="svg-txt svg-sec">截面 S</text>
+          <line x1="132" y1="98" x2="180" y2="98" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></line>
+          <text x="188" y="102" class="svg-txt svg-acc svg-serif" style="font-size:14px">I</text>
+          <text x="99" y="160" text-anchor="middle" class="svg-txt svg-serif" style="font-size:15px">I = dQ / dt</text>
+        </svg>
+        <figcaption>电流 = 单位时间通过截面的电荷量（253 页 7-1 式）。</figcaption>
+      </figure>
+      <figure data-visual-id="steady-current-line" data-visual-title="恒定电流：I 不随时间变化" data-visual-type="I-t 示意图" data-visual-relation="恒定电流的 I 为定值，电荷均匀通过截面" data-visual-source="恒定的电流就是一个定值，不随时间而变化，电荷是均匀的通过">
+        <svg viewBox="0 0 360 178" role="img" aria-label="恒定电流的 I-t 图为水平直线">
+          <line x1="216" y1="130" x2="340" y2="130" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#mD)"></line>
+          <line x1="216" y1="130" x2="216" y2="42" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#mD)"></line>
+          <text x="344" y="146" text-anchor="end" class="svg-txt svg-mut svg-serif">t</text>
+          <text x="208" y="48" text-anchor="end" class="svg-txt svg-mut svg-serif">I</text>
+          <line x1="216" y1="72" x2="330" y2="72" stroke="var(--acc)" stroke-width="2.5"></line>
+          <text x="273" y="62" text-anchor="middle" class="svg-txt svg-acc">I₀（定值）</text>
+          <text x="278" y="160" text-anchor="middle" class="svg-txt svg-mut">恒定电流：I 不随时间变化</text>
+        </svg>
+        <figcaption>对 dQ/dt 求导是常数——电荷均匀地通过截面。</figcaption>
+      </figure>
+    </div>
+    <ul>
+      <li>电流是<b>标量但有方向</b>：规定为正电荷的流向，即从高电势指向低电势。</li>
+      <li>单位：安（A），常用毫安、微安。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>漂移速度：推导 I = ne·v<sub>D</sub>·S</h3><span class="tag tag-gray">星号 · 不考</span></div>
+    <figure data-visual-id="drift-derivation-setup" data-visual-title="推导：dt 内通过的电荷 dQ" data-visual-type="推导示意图" data-visual-relation="dt内电荷前进vD·dt，乘截面S得体积，乘数密度n得电荷数，乘电量e得dQ" data-visual-source="VD×DT是不是指这个电荷在水平方向上发生的位移…再乘以截面…乘以单位数密度…再乘以每一个电荷所带的电量">
+      <svg viewBox="0 0 380 182" role="img" aria-label="dt内电荷扫过圆柱体推出dQ">
+        <line x1="130" y1="46" x2="200" y2="46" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></line>
+        <text x="165" y="34" text-anchor="middle" class="svg-txt">漂移速度 <tspan class="svg-serif">v</tspan><tspan dy="3" font-size="9">D</tspan><tspan dy="-3">（定向移动）</tspan></text>
+        <path d="M84,64 L252,64 A14,36 0 0 1 252,136 L84,136 Z" fill="var(--surf)" stroke="var(--ink)" stroke-width="1.5"></path>
+        <ellipse cx="84" cy="100" rx="14" ry="36" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1.8"></ellipse>
+        <circle cx="150" cy="88" r="3.5" fill="var(--acc)"></circle><circle cx="200" cy="116" r="3.5" fill="var(--acc)"></circle><circle cx="235" cy="86" r="3.5" fill="var(--acc)"></circle>
+        <text x="84" y="158" text-anchor="middle" class="svg-txt svg-sec">截面 S</text>
+        <path d="M140,140 v8 h60 v-8" fill="none" stroke="var(--mut)" stroke-width="1.3"></path>
+        <text x="170" y="168" text-anchor="middle" class="svg-txt svg-mut"><tspan class="svg-serif">v</tspan><tspan dy="3" font-size="9">D</tspan><tspan dy="-3">·dt（dt 内位移）</tspan></text>
+        <text x="282" y="104" class="svg-txt svg-mut">载流导线</text>
+      </svg>
+      <figcaption>取 dt 内电荷扫过的圆柱体：体积 × 数密度 × 每个电荷的电量 = dQ（254 页推导，老师讲了两遍）。</figcaption>
+    </figure>
+    <div class="chain">
+      <span class="fbox"><i>v</i><sub>D</sub>·dt 位移</span><span class="op">×</span>
+      <span class="fbox"><i>S</i> 截面</span><span class="op">→</span><span class="fbox">体积</span><span class="op">×</span>
+      <span class="fbox"><i>n</i> 数密度</span><span class="op">→</span><span class="fbox">电荷数</span><span class="op">×</span>
+      <span class="fbox"><i>e</i> 电量</span><span class="op">=</span>
+      <span class="fbox">d<i>Q</i> = <i>ne</i>·<i>v</i><sub>D</sub>·d<i>t</i>·<i>S</i></span>
+    </div>
+    <p>数密度 n = 单位体积包含的电荷数。两边除以 dt：<b><span class="frm"><i>I</i> = <i>ne</i>·<i>v</i><sub>D</sub>·<i>S</i></span></b>。</p>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>电流密度矢量 j</h3><span class="tag tag-gray">不考 · 了解</span></div>
+    <figure data-visual-id="current-density-vector" data-visual-title="电流密度矢量 j 与任意截面的电流" data-visual-type="矢量定义示意图" data-visual-relation="j=nqv=ne·vD，方向沿正电荷漂移方向；沿任意截面积分得该面电流" data-visual-source="Z是等于NQU…实际上就是等于NEVB…它的方向是正电荷漂移的方向…沿着这个截面的积分就可以得到任意面的电流">
+      <svg viewBox="0 0 360 165" role="img" aria-label="不规则截面上逐点定义电流密度j">
+        <polygon points="85,100 165,52 305,75 225,132" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1.5"></polygon>
+        <g stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)">
+          <line x1="140" y1="148" x2="175" y2="45"></line>
+          <line x1="215" y1="150" x2="250" y2="48"></line>
+          <line x1="98" y1="138" x2="128" y2="42"></line>
+        </g>
+        <text x="182" y="34" class="svg-txt svg-acc svg-serif">j<tspan dy="3" font-size="9">1</tspan></text>
+        <text x="256" y="38" class="svg-txt svg-acc svg-serif">j<tspan dy="3" font-size="9">2</tspan></text>
+        <text x="118" y="32" class="svg-txt svg-acc svg-serif">j<tspan dy="3" font-size="9">3</tspan></text>
+        <polygon points="190,95 225,82 250,92 215,108" fill="var(--sec)" opacity=".35" stroke="var(--sec)" stroke-width="1.2"></polygon>
+        <text x="256" y="102" class="svg-txt svg-sec">dS</text>
+      </svg>
+      <figcaption>截面不规则或电流不均匀（图 7-2 情形）时，逐点用 j 描述；规则导线退化为 I = ne·v<sub>D</sub>·S。</figcaption>
+    </figure>
+    <div class="chain">
+      <span class="fbox"><i>j</i> = <i>nqv</i> = <i>ne</i>·<i>v</i><sub>D</sub></span>
+      <span class="fbox">方向：正电荷漂移方向</span>
+      <span class="fbox">任意截面：<i>I</i> = ∫ <i>j</i>·d<i>S</i></span>
+    </div>
+    <p class="muted">老师说明：这一块肯定不考，听不懂也没事，目的是理解“什么是电流”。</p>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>恒定电流条件：进多少、出多少</h3><span class="tag tag-gray">星号 · 不考</span></div>
+    <figure data-visual-id="steady-current-condition" data-visual-title="恒定电流的条件：∮ j·dS = 0" data-visual-type="闭合面通量示意图" data-visual-relation="流进多少流出多少、无电荷堆积，即恒定电流" data-visual-source="ZDS为0…表示没有静电流，有多少电流流进来就会有多少电流流出去，是不是就是恒定电流">
+      <svg viewBox="0 0 360 150" role="img" aria-label="闭合面上电流流进等于流出">
+        <ellipse cx="180" cy="80" rx="92" ry="46" fill="var(--surf)" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="6 5"></ellipse>
+        <g stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)">
+          <line x1="28" y1="62" x2="96" y2="70"></line><line x1="28" y1="100" x2="96" y2="92"></line>
+          <line x1="264" y1="70" x2="332" y2="62"></line><line x1="264" y1="92" x2="332" y2="100"></line>
+        </g>
+        <text x="60" y="52" text-anchor="middle" class="svg-txt svg-mut svg-serif" style="font-size:12px">j</text>
+        <text x="60" y="116" text-anchor="middle" class="svg-txt svg-mut svg-serif" style="font-size:12px">j</text>
+        <text x="300" y="52" text-anchor="middle" class="svg-txt svg-mut svg-serif" style="font-size:12px">j</text>
+        <text x="300" y="116" text-anchor="middle" class="svg-txt svg-mut svg-serif" style="font-size:12px">j</text>
+        <text x="180" y="76" text-anchor="middle" class="svg-txt svg-serif" style="font-size:15px">∮ j·dS = 0</text>
+        <text x="180" y="102" text-anchor="middle" class="svg-txt svg-mut">进 = 出，无电荷堆积</text>
+      </svg>
+      <figcaption>类比静电场：电通量为 0 意味着进多少场线出多少；这里进多少电流出多少。</figcaption>
+    </figure>
+    <p>在 256 页 7-6B 式后标注“<b>恒定电流的条件</b>”。</p>
+    <p>顺手笔记：256 页“欧姆定律的微分形式”标题旁，补写中学学过的 <span class="frm"><i>R</i> = <i>ρl</i>/<i>S</i></span>；并把 253 页 7-1 式划出来。</p>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>电源电动势</h3><span class="tag tag-gray">星号 · 不考</span></div>
+    <figure data-visual-id="emf-nonstatic-force" data-visual-title="电动势：非静电力把正电荷由负极搬到正极" data-visual-type="回路示意图" data-visual-relation="外电路正电荷由正极流回负极；电源内非静电力克服电场力做功把正电荷从负极搬到正极" data-visual-source="单位电荷从电源的内部，电源内部从负极搬到了正极，需要克服这个非静电力所做的功">
+      <svg viewBox="0 0 380 190" role="img" aria-label="含电源的回路与非静电力做功方向">
+        <path d="M90,95 L90,40 L310,40 L310,160 L90,160 L90,130" fill="none" stroke="var(--ink)" stroke-width="2.2"></path>
+        <line x1="72" y1="95" x2="108" y2="95" stroke="var(--ink)" stroke-width="3"></line>
+        <line x1="81" y1="130" x2="99" y2="130" stroke="var(--ink)" stroke-width="3"></line>
+        <text x="116" y="100" class="svg-txt">+</text>
+        <text x="116" y="136" class="svg-txt">−</text>
+        <line x1="90" y1="126" x2="90" y2="102" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></line>
+        <text x="122" y="118" class="svg-txt svg-acc" style="font-size:11.5px">电源内部：非静电力做功</text>
+        <g stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)">
+          <line x1="200" y1="40" x2="224" y2="40"></line>
+          <line x1="310" y1="100" x2="310" y2="124"></line>
+          <line x1="200" y1="160" x2="176" y2="160"></line>
+          <line x1="90" y1="154" x2="90" y2="141"></line>
+        </g>
+        <text x="200" y="26" text-anchor="middle" class="svg-txt svg-mut" style="font-size:11.5px">外电路：正电荷由正极流回负极</text>
+      </svg>
+      <figcaption>正电荷在电源内要逆着电场方向走，必须由非静电力克服静电力搬运。</figcaption>
+    </figure>
+    <ul>
+      <li>定义：电动势 = 单位正电荷从负极移到正极，<b>非静电力所做的功</b>。</li>
+      <li>ε = ∫<sub>−</sub><sup>+</sup> E<sub>k</sub>·dl（259 页 7-9；原书漏了上下标，积分限应为 − → +）。</li>
+      <li>E<sub>k</sub> 是非静电场：E<sub>k</sub> = v×B，与 329 页 8-4 式完全一样。</li>
+    </ul>
+    <p class="muted">7-1、7-2 大纲不要求、无配套精讲，自己读 258 页了解即可。</p>
+  </section>
+</section>
+
+<!-- ============ Part 3 ============ -->
+<section class="part">
+  <div class="part-head"><span class="part-no">Part 3</span><h2>7-3 磁感应强度：从磁现象到 F = qv×B</h2></div>
+
+  <section class="mod">
+    <div class="mod-head"><h3>磁性、磁极与磁单极</h3><span class="tag tag-acc">要求掌握</span></div>
+    <div class="fig-row">
+      <figure data-visual-id="magnet-poles" data-visual-title="磁铁摔断后每段仍有 N 极与 S 极" data-visual-type="磁极分解示意图" data-visual-relation="磁铁摔成两半，每一段仍有自己的 N 极和 S 极，磁单极不存在" data-visual-source="摔成了两半之后，拿起的每一段它又有自己的一个N极和S极…磁单极是不存在的">
+        <svg viewBox="0 0 380 175" role="img" aria-label="磁铁摔断后每段仍有N极和S极">
+          <path d="M78,28 H180 V64 H78 Q70,64 70,56 V36 Q70,28 78,28 Z" fill="var(--acc)"></path>
+          <path d="M180,28 H302 Q310,28 310,36 V56 Q310,64 302,64 H180 Z" fill="var(--sec)"></path>
+          <text x="125" y="51" text-anchor="middle" fill="var(--surf)" style="font-size:15px;font-weight:700">N</text>
+          <text x="245" y="51" text-anchor="middle" fill="var(--surf)" style="font-size:15px;font-weight:700">S</text>
+          <path d="M180,24 l-7,10 l9,9 l-7,10 l7,10" fill="none" stroke="var(--surf)" stroke-width="3.5"></path>
+          <text x="180" y="86" text-anchor="middle" class="svg-txt svg-mut">完整磁铁：一个 N 极 + 一个 S 极</text>
+          <line x1="180" y1="90" x2="180" y2="104" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#mD)"></line>
+          <text x="224" y="102" class="svg-txt svg-mut">摔成两半</text>
+          <path d="M78,116 H125 V146 H78 Q70,146 70,138 V124 Q70,116 78,116 Z" fill="var(--acc)"></path>
+          <path d="M125,116 H172 Q180,116 180,124 V138 Q180,146 172,146 H125 Z" fill="var(--sec)"></path>
+          <text x="97" y="136" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">N</text>
+          <text x="152" y="136" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">S</text>
+          <path d="M208,116 H255 V146 H208 Q200,146 200,138 V124 Q200,116 208,116 Z" fill="var(--acc)"></path>
+          <path d="M255,116 H302 Q310,116 310,124 V138 Q310,146 302,146 H255 Z" fill="var(--sec)"></path>
+          <text x="227" y="136" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">N</text>
+          <text x="282" y="136" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">S</text>
+          <text x="190" y="168" text-anchor="middle" class="svg-txt" style="font-weight:600">每段仍有自己的 N 极和 S 极 —— 磁单极不存在</text>
+        </svg>
+      </figure>
+      <figure data-visual-id="magnetic-force-toggle" data-visual-title="磁极间的相互作用" data-visual-type="交互演示图" data-visual-relation="同名磁极相互排斥，异名磁极相互吸引" data-visual-source="磁极如果是一样的话就相互排斥…同号相斥，异号相吸">
+        <div class="tbtns">
+          <button type="button" class="tbtn" id="mf-btn-repel" aria-pressed="true">同名（N–N）</button>
+          <button type="button" class="tbtn" id="mf-btn-attract" aria-pressed="false">异名（N–S）</button>
+        </div>
+        <svg viewBox="0 0 360 145" role="img" aria-label="同名磁极相斥，异名磁极相吸">
+          <g id="mf-repel">
+            <rect x="36" y="50" width="120" height="42" rx="7" fill="var(--surf)" stroke="var(--ink)"></rect>
+            <path d="M114,50 H143 Q156,50 156,63 V79 Q156,92 143,92 H114 Z" fill="var(--acc)"></path>
+            <text x="135" y="77" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">N</text>
+            <rect x="204" y="50" width="120" height="42" rx="7" fill="var(--surf)" stroke="var(--ink)"></rect>
+            <path d="M246,50 H217 Q204,50 204,63 V79 Q204,92 217,92 H246 Z" fill="var(--acc)"></path>
+            <text x="225" y="77" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">N</text>
+            <line x1="178" y1="62" x2="162" y2="62" stroke="var(--ink)" stroke-width="2" marker-end="url(#mA)"></line>
+            <line x1="182" y1="86" x2="198" y2="86" stroke="var(--ink)" stroke-width="2" marker-end="url(#mA)"></line>
+            <text x="180" y="120" text-anchor="middle" class="svg-txt svg-warn" style="font-weight:700">相互排斥</text>
+          </g>
+          <g id="mf-attract" style="display:none">
+            <rect x="36" y="50" width="120" height="42" rx="7" fill="var(--surf)" stroke="var(--ink)"></rect>
+            <path d="M114,50 H143 Q156,50 156,63 V79 Q156,92 143,92 H114 Z" fill="var(--acc)"></path>
+            <text x="135" y="77" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">N</text>
+            <rect x="204" y="50" width="120" height="42" rx="7" fill="var(--surf)" stroke="var(--ink)"></rect>
+            <path d="M246,50 H217 Q204,50 204,63 V79 Q204,92 217,92 H246 Z" fill="var(--sec)"></path>
+            <text x="225" y="77" text-anchor="middle" fill="var(--surf)" style="font-size:13px;font-weight:700">S</text>
+            <line x1="158" y1="62" x2="186" y2="62" stroke="var(--ink)" stroke-width="2" marker-end="url(#mA)"></line>
+            <line x1="202" y1="86" x2="174" y2="86" stroke="var(--ink)" stroke-width="2" marker-end="url(#mA)"></line>
+            <text x="180" y="120" text-anchor="middle" class="svg-txt svg-sec" style="font-weight:700">相互吸引</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <ul>
+      <li><b>磁性</b>：能吸引铁、钴、镍等物质的性质。</li>
+      <li><b>磁极</b>：磁性最强的区域，分 N 极与 S 极；同名相斥、异名相吸。</li>
+      <li><b>磁单极不存在</b>：磁铁从中间摔断，每段仍有完整的 N、S 极。</li>
+      <li class="muted">地球本身是一个大磁体，也有南北极（了解即可）。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>电与磁的联系：奥斯特实验</h3><span class="tag tag-acc">要求掌握</span></div>
+    <figure data-visual-id="oersted-experiment" data-visual-title="奥斯特实验：通电导线使小磁针偏转" data-visual-type="交互演示图" data-visual-relation="通电导线使附近小磁针偏转，说明电流周围存在磁场" data-visual-source="在一个通电的这个导线的附近…发现这个小磁针转了一下，说明呢，通电的导线周围存在着磁场">
+      <div class="tbtns"><button type="button" class="tbtn" id="oe-btn">合上开关（通电）</button></div>
+      <svg viewBox="0 0 360 175" role="img" aria-label="通电后小磁针偏转的演示">
+        <g id="oe-cur" style="opacity:0">
+          <line x1="140" y1="36" x2="185" y2="36" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></line>
+          <text x="194" y="41" class="svg-txt svg-acc svg-serif" style="font-size:14px">I</text>
+        </g>
+        <line x1="40" y1="60" x2="320" y2="60" stroke="var(--ink)" stroke-width="3"></line>
+        <line x1="128" y1="115" x2="232" y2="115" stroke="var(--mut)" stroke-width="1.2" stroke-dasharray="4 4"></line>
+        <text x="238" y="119" class="svg-txt svg-mut" style="font-size:10.5px">地磁方向（参考）</text>
+        <g id="oe-needle" class="oe-needle">
+          <polygon points="180,105 148,115 180,125" fill="var(--mut)"></polygon>
+          <polygon points="180,105 212,115 180,125" fill="var(--acc)"></polygon>
+          <circle cx="180" cy="115" r="4" fill="var(--ink)"></circle>
+        </g>
+        <text id="oe-status" x="180" y="160" text-anchor="middle" class="svg-txt svg-mut">断电：小磁针静止（沿地磁方向）</text>
+      </svg>
+      <figcaption>点击开关演示两种状态。</figcaption>
+    </figure>
+    <ul>
+      <li>章首笔记（写在 7-3 标题上）：<b>一切磁现象源于电荷的运动</b>——电生磁、磁生电，电与磁不分家。</li>
+      <li><b>奥斯特实验（1820）</b>：通电导线附近的小磁针偏转——电流周围存在磁场，首次把电和磁联系起来，非常经典。</li>
+      <li>磁铁对电流有作用：导线放进磁铁之间会受力；电流之间也有相互作用——安培力（后面讲）。</li>
+      <li>线圈中插入磁铁会改变磁通量、影响电动势——电磁感应现象（后面讲）。</li>
+      <li>运动的电荷既能产生磁效应，也能受磁力作用。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>磁感应强度 B：定义与洛伦兹力</h3><span class="tag tag-acc">要求掌握</span></div>
+    <figure data-visual-id="b-force-angle" data-visual-title="磁场力随 v 与 B 夹角变化" data-visual-type="交互演示图" data-visual-relation="F=qvBsinθ：v∥B 时为零，v⊥B 时最大，随夹角变化" data-visual-source="试探电荷跟磁感应强度处于平行的方向的时候…磁场力是零…垂直的时候…力是最大的…F就等于QVX×B">
+      <div class="ctl">
+        <label for="ang-slider">v 与 B 的夹角 θ</label>
+        <input type="range" id="ang-slider" min="0" max="90" step="5" value="60">
+        <span class="out" id="ang-out">60°</span>
+      </div>
+      <svg viewBox="0 0 360 162" role="img" aria-label="拖动滑块观察磁场力随夹角变化">
+        <g stroke="var(--sec)" stroke-width="2" marker-end="url(#mC)">
+          <line x1="135" y1="38" x2="170" y2="38"></line><line x1="200" y1="38" x2="235" y2="38"></line><line x1="265" y1="38" x2="300" y2="38"></line>
+        </g>
+        <text x="312" y="42" class="svg-txt svg-sec svg-serif" style="font-size:14px;font-weight:700">B</text>
+        <circle cx="90" cy="148" r="3.5" fill="var(--ink)"></circle>
+        <g id="ang-v">
+          <line x1="90" y1="148" x2="200" y2="148" stroke="var(--acc)" stroke-width="3" marker-end="url(#mB)"></line>
+          <text x="206" y="152" class="svg-txt svg-acc svg-serif" style="font-size:14px;font-weight:700">v</text>
+        </g>
+        <g id="ang-fg">
+          <circle cx="252" cy="105" r="13" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"></circle>
+          <path d="M246,99 L258,111 M246,111 L258,99" stroke="var(--ink)" stroke-width="1.8"></path>
+          <text x="252" y="136" text-anchor="middle" class="svg-txt" style="font-weight:700">F</text>
+          <text x="252" y="152" text-anchor="middle" class="svg-txt svg-mut" style="font-size:10.5px">⊗：垂直纸面向里</text>
+        </g>
+      </svg>
+      <div class="mag"><div class="mag-track"><div class="mag-fill" id="ang-bar" style="width:87%"></div></div><span class="mag-lbl">F 大小</span></div>
+      <p class="read" id="ang-read"></p>
+      <figcaption>拖动滑块改变 θ：v∥B 时 F = 0，v⊥B 时最大，中间按 sinθ 变化。</figcaption>
+    </figure>
+    <ul>
+      <li>实验：试探电荷 q<sub>0</sub> 以速率 v 沿不同方向运动——<b>v∥B 时 F = 0；v⊥B 时受力最大</b>；F 只与 q<sub>0</sub>、v 成正比。</li>
+      <li>定义式（261 页 7-10，请在其后写“定义式”）：<b><span class="frm"><i>B</i> = <i>F</i><sub>max</sub>/(<i>q</i><sub>0</sub><i>v</i>)</span></b>——与试探电荷无关，是场点本身的性质；与电场 E = F/q 的定义方式相同。</li>
+      <li>方向：B 沿 <b>F<sub>max</sub>×v</b>，也等于小磁针 N 极的指向。</li>
+      <li>洛伦兹力（261 页 7-11）：<b><span class="frm"><i>F</i> = <i>qv</i>×<i>B</i></span></b>，大小 F = qvB·sinθ；F⊥v、F⊥B，三矢量两两垂直、右手螺旋。</li>
+      <li>单位：特斯拉（T），1 T = 1 N/(A·m)（261 页最下面）。<span class="muted">小记忆点：特斯拉也是车的品牌。</span></li>
+    </ul>
+    <figure data-visual-id="b-field-direction" data-visual-title="F、v、B 相互垂直与右手定则" data-visual-type="矢量方向示意图" data-visual-relation="B的方向即Fmax×v方向，F垂直于v和B构成的平面，三矢量构成右手螺旋" data-visual-source="F一定是垂直于电荷运动的速度和磁感应强度组成的平面…四指回旋的方向从第一个矢量转向第二个矢量，大拇指所指即为第三个矢量的方向">
+      <svg viewBox="0 0 360 192" role="img" aria-label="F、v、B右手螺旋关系">
+        <path d="M92,70 C135,42 160,62 166,88" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#mD)"></path>
+        <text x="150" y="32" text-anchor="middle" class="svg-txt svg-mut">四指由 F 转向 v</text>
+        <line x1="80" y1="150" x2="80" y2="58" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#mB)"></line>
+        <text x="94" y="64" class="svg-txt svg-acc svg-serif" style="font-size:14px;font-weight:700">F</text>
+        <text x="94" y="80" class="svg-txt svg-mut" style="font-size:10.5px">（最大磁场力）</text>
+        <circle cx="185" cy="105" r="15" fill="var(--surf)" stroke="var(--sec)" stroke-width="2"></circle>
+        <circle cx="185" cy="105" r="3.5" fill="var(--sec)"></circle>
+        <text x="185" y="140" text-anchor="middle" class="svg-txt svg-sec svg-serif" style="font-size:14px;font-weight:700">v</text>
+        <text x="185" y="156" text-anchor="middle" class="svg-txt svg-mut" style="font-size:10.5px">速度，指向纸外</text>
+        <line x1="215" y1="105" x2="300" y2="105" stroke="var(--ink)" stroke-width="3" marker-end="url(#mA)"></line>
+        <text x="312" y="110" class="svg-txt svg-serif" style="font-size:15px;font-weight:700">B</text>
+        <text x="180" y="184" text-anchor="middle" class="svg-txt" style="font-weight:600">B 的方向 = F</text></svg><sub>max</sub>×v；F、v、B 两两垂直（右手螺旋）
+      
+      <figcaption>叉乘回转取小于 π 的小角，别绕大角；考试要会用手比划方向。</figcaption>
+    </figure>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>分子电流假说（课外）</h3><span class="tag tag-gray">课外了解</span></div>
+    <figure data-visual-id="molecular-current-hypothesis" data-visual-title="分子电流假说与右手定则" data-visual-type="环流右手定则示意图" data-visual-relation="闭合导线视为一圈圈环形电流；四指沿电流方向，大拇指指向磁场方向" data-visual-source="分子电流假说…就认为是有一圈一圈一圈的这个电流构成的…四肢沿着这个电流的流向，让大拇指所指的就是那个磁场的方向">
+      <svg viewBox="0 0 360 175" role="img" aria-label="环形电流与右手定则判断磁场方向">
+        <text x="105" y="26" text-anchor="middle" class="svg-txt svg-mut">四指沿电流方向</text>
+        <circle cx="105" cy="92" r="46" fill="var(--surf)" stroke="var(--ink)" stroke-width="2.2"></circle>
+        <path d="M105,46 A46,46 0 0 0 61,90" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></path>
+        <path d="M105,138 A46,46 0 0 0 149,94" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#mB)"></path>
+        <circle cx="105" cy="92" r="12" fill="none" stroke="var(--acc)" stroke-width="2"></circle>
+        <circle cx="105" cy="92" r="3" fill="var(--acc)"></circle>
+        <text x="105" y="72" text-anchor="middle" class="svg-txt svg-acc svg-serif" style="font-size:13px;font-weight:700">B</text>
+        <text x="105" y="160" text-anchor="middle" class="svg-txt svg-acc" style="font-size:11px">拇指方向：指向纸外</text>
+        <circle cx="272" cy="50" r="17" fill="none" stroke="var(--mut)" stroke-width="1.6"></circle>
+        <circle cx="272" cy="90" r="17" fill="none" stroke="var(--mut)" stroke-width="1.6"></circle>
+        <circle cx="272" cy="130" r="17" fill="none" stroke="var(--mut)" stroke-width="1.6"></circle>
+        <text x="272" y="164" text-anchor="middle" class="svg-txt svg-mut">一圈圈分子电流</text>
+      </svg>
+      <figcaption>假说把磁性归于一圈圈环形电流；判断环形电流磁场方向用右手定则。感兴趣可课后搜索。</figcaption>
+    </figure>
+  </section>
+</section>
+
+<!-- ============ Part 4 ============ -->
+<section class="part">
+  <div class="part-head"><span class="part-no">Part 4</span><h2>7-4 毕奥–萨伐尔定律与必考例题</h2></div>
+
+  <section class="mod">
+    <div class="mod-head"><h3>毕奥–萨伐尔定律：电流元的磁场</h3><span class="tag tag-acc">要求掌握</span></div>
+    <p>电与磁同款思路——<b>先找“源”，写微元场量，再积分</b>：</p>
+    <p>静电场：点电荷 → <span class="frm"><i>E</i> = <i>q</i>/(4π<i>ε</i><sub>0</sub><i>r</i><sup>2</sup>)</span> → 积分求总场。</p>
+    <p>磁场：电流元 → <b><span class="frm">d<i>B</i> = (μ<sub>0</sub>/4π)·<i>I</i>d<i>l</i>×<i>e</i><sub>r</sub> / <i>r</i><sup>2</sup></span></b> → 积分求总场。</p>
+    <figure data-visual-id="biot-savart-law" data-visual-title="毕奥-萨伐尔定律：电流元的磁场" data-visual-type="矢量关系示意图" data-visual-relation="dB正比于Idl、反比于r²、正比于sinθ；方向为dl×r̂" data-visual-source="与这一段的电流源成正比，与这个矢量的平方反比，同时正比于R和I DL的夹角的正弦值">
+      <svg viewBox="0 0 380 215" role="img" aria-label="电流元在场点P产生dB的几何关系">
+        <line x1="60" y1="190" x2="150" y2="58" stroke="var(--ink)" stroke-width="3.5"></line>
+        <line x1="78" y1="166" x2="106" y2="128" stroke="var(--acc)" stroke-width="2.2" marker-end="url(#mB)"></line>
+        <text x="68" y="152" text-anchor="middle" class="svg-txt svg-acc svg-serif" style="font-size:13px">I</text>
+        <text x="48" y="208" class="svg-txt svg-mut">载流导线</text>
+        <line x1="112" y1="105" x2="126" y2="85" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"></line>
+        <text x="104" y="84" text-anchor="end" class="svg-txt svg-acc">电流元 I dl</text>
+        <line x1="119" y1="95" x2="320" y2="125" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"></line>
+        <text x="212" y="102" text-anchor="end" class="svg-txt svg-mut svg-serif" style="font-size:13px">r</text>
+        <path d="M132.7,75.3 A24,24 0 0 1 142.8,98.6" fill="none" stroke="var(--ink)" stroke-width="1.5"></path>
+        <text x="150" y="86" class="svg-txt svg-serif" style="font-size:13px">θ</text>
+        <circle cx="320" cy="125" r="4" fill="var(--ink)"></circle>
+        <text x="330" y="143" class="svg-txt" style="font-size:13px">P</text>
+        <g transform="translate(348,78)">
+          <circle r="13" fill="var(--surf)" stroke="var(--acc)" stroke-width="2"></circle>
+          <circle r="3" fill="var(--acc)"></circle>
+        </g>
+        <text x="348" y="54" text-anchor="middle" class="svg-txt svg-acc" style="font-size:13px;font-weight:700">dB</text>
+        <text x="348" y="104" text-anchor="middle" class="svg-txt svg-mut" style="font-size:10.5px">dl×r̂，指向纸外</text>
+      </svg>
+      <figcaption>dB 由 I dl 与 r̂ 叉乘决定（⊙ 表示垂直纸面向外）；θ 为 dl 与 r 的夹角。</figcaption>
+    </figure>
+    <ul>
+      <li>实验规律：dB ∝ <b>I dl</b>；∝ <b>1/r²</b>；∝ <b>sinθ</b>（dl 与 r 的夹角）。比例系数后确定为 μ<sub>0</sub>/4π。</li>
+      <li>大小形式：<span class="frm">d<i>B</i> = (μ<sub>0</sub>/4π)·<i>I</i> d<i>l</i> sin<i>θ</i>/<i>r</i><sup>2</sup></span>。</li>
+      <li>方向：dl×r̂，用右手定则；回转沿小角（0–π）。</li>
+      <li>记号：<span class="frm"><i>e</i><sub>r</sub> = <i>r</i>/<i>r</i></span> 是 r 方向的单位矢量；dl 一定沿<b>电流流向</b>画，r 从电流元指向场点。</li>
+      <li>真空磁导率：<span class="frm">μ<sub>0</sub> = 4π×10<sup>−7</sup> H/m</span>（亨利每米）。</li>
+      <li>地位：相当于电场里的“点电荷场”，凡涉及电流微元只能用它；整段导线 <span class="frm"><i>B</i> = ∫d<i>B</i></span>（263 页 7-12c）。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>求解流程：3 大步 6 小步</h3><span class="tag tag-acc">要求掌握</span></div>
+    <figure data-visual-id="b-field-steps" data-visual-title="求磁场：3 大步 6 小步" data-visual-type="求解流程图" data-visual-relation="建坐标→取电流元写dB→分解抵消→积分（统一变量）→给大小方向" data-visual-source="第一步建立合适的坐标系…第二步取电流微元…第三步把电流微元在空间一点产生的磁场给它写出来…分解…积分…给出磁力强度的大小…给出方向">
+      <ol class="flow">
+        <li><b>大步一 · 取源：</b>建立合适的坐标系；在导线上取电流微元 dl。</li>
+        <li><b>大步二 · 写场量：</b>按毕奥–萨伐尔定律写出微元的 dB；沿各方向分解分量，能抵消的抵消、不能抵消的保留。</li>
+        <li><b>大步三 · 积分：</b>统一积分变量、确定上下限；最后给出 B 的大小与方向。</li>
+      </ol>
+      <figcaption>与静电场求场完全同款流程，磁场多一步“统一积分变量”。</figcaption>
+    </figure>
+    <ul>
+      <li>难点：毕奥–萨伐尔定律含 <b>l、θ、r 三个变量</b>，积分前必须统一变量。</li>
+      <li>学完要会算：无限长载流直导线、载流圆环、载流圆盘、螺线管内部的磁场；球体不做要求（较难）。</li>
+    </ul>
+  </section>
+
+  <section class="mod">
+    <div class="mod-head"><h3>例 1：长直载流导线（必考）</h3><span class="tag tag-warn">必考 · 263 页例 1</span></div>
+    <p>题目：长直导线 CD 通电流 I，求与导线垂直距离 R<sub>0</sub> 的场点 P 处的磁感应强度。</p>
+    <figure data-visual-id="straight-wire-example" data-visual-title="例1：长直导线的变量统一与积分" data-visual-type="例题示意图" data-visual-relation="导线沿轴放置、场点P距R0，把dl、r、θ统一成θ，上下限θ₁→θ₂" data-visual-source="建立一个这样的坐标系…把场点就放在这个轴上面…统一积分变量…积分上下限西塔1和西塔2">
+      <svg viewBox="0 0 400 252" role="img" aria-label="长直导线例题几何与角度标注">
+        <polygon points="110,100 300,150 110,150" fill="var(--acc)" opacity=".07"></polygon>
+        <line x1="110" y1="240" x2="110" y2="24" stroke="var(--mut)" stroke-width="1.4" marker-end="url(#mD)"></line>
+        <text x="110" y="16" text-anchor="middle" class="svg-txt svg-mut svg-serif">z</text>
+        <line x1="110" y1="224" x2="110" y2="48" stroke="var(--ink)" stroke-width="4"></line>
+        <text x="96" y="228" text-anchor="end" class="svg-txt" style="font-size:13px">C</text>
+        <text x="96" y="46" text-anchor="end" class="svg-txt" style="font-size:13px">D</text>
+        <line x1="126" y1="150" x2="126" y2="128" stroke="var(--sec)" stroke-width="2" marker-end="url(#mC)"></line>
+        <text x="134" y="141" class="svg-txt svg-sec svg-serif" style="font-size:13px">I</text>
+        <line x1="110" y1="110" x2="110" y2="90" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"></line>
+        <text x="100" y="100" text-anchor="end" class="svg-txt svg-acc svg-serif" style="font-size:12.5px">dl</text>
+        <circle cx="300" cy="150" r="4" fill="var(--ink)"></circle>
+        <text x="309" y="146" class="svg-txt" style="font-size:13px">P</text>
+        <line x1="110" y1="150" x2="300" y2="150" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="6 4"></line>
+        <text x="205" y="164" text-anchor="middle" class="svg-txt svg-mut">R₀（垂直距离）</text>
+        <line x1="110" y1="100" x2="300" y2="150" stroke="var(--acc)" stroke-width="1.7"></line>
+        <text x="212" y="114" text-anchor="end" class="svg-txt svg-acc svg-serif" style="font-size:12.5px">r</text>
+        <path d="M110,80 A20,20 0 0 1 129.3,105.1" fill="none" stroke="var(--ink)" stroke-width="1.4"></path>
+        <text x="137" y="86" class="svg-txt svg-serif" style="font-size:13px">θ</text>
+        <line x1="110" y1="224" x2="300" y2="150" stroke="var(--mut)" stroke-width="1.3" stroke-dasharray="4 4"></line>
+        <path d="M110,204 A20,20 0 0 1 128.6,216.7" fill="none" stroke="var(--ink)" stroke-width="1.4"></path>
+        <text x="137" y="212" class="svg-txt svg-serif" style="font-size:13px">θ₁</text>
+        <line x1="110" y1="48" x2="300" y2="150" stroke="var(--mut)" stroke-width="1.3" stroke-dasharray="4 4"></line>
+        <path d="M110,28 A20,20 0 0 1 127.6,57.5" fill="none" stroke="var(--warn)" stroke-width="1.5"></path>
+        <text x="146" y="32" class="svg-txt svg-warn" style="font-size:12.5px;font-weight:700">θ₂（取补角）</text>
+        <line x1="300" y1="150" x2="300" y2="100" stroke="var(--mut)" stroke-width="1.1" stroke-dasharray="3 4"></line>
+        <path d="M300,134 A16,16 0 0 0 284.6,145.8" fill="none" stroke="var(--mut)" stroke-width="1.2"></path>
+        <text x="278" y="132" text-anchor="end" class="svg-txt svg-mut" style="font-size:10.5px">π−θ</text>
+        <g transform="translate(352,116)">
+          <circle r="12" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"></circle>
+          <path d="M-5.5,-5.5L5.5,5.5 M-5.5,5.5L5.5,-5.5" stroke="var(--ink)" stroke-width="1.8"></path>
+        </g>
+        <text x="352" y="94" text-anchor="middle" class="svg-txt" style="font-size:12.5px;font-weight:700">dB</text>
+        <text x="352" y="142" text-anchor="middle" class="svg-txt svg-mut" style="font-size:10.5px">沿 −x</text>
+      </svg>
+      <figcaption>图中为 y–z 平面：dl 沿电流方向，r 从电流元指向 P，θ 为二者夹角；⊗ 表示 dB 垂直纸面向里（沿 −x，由 dl×r̂ 右手定则得出）。</figcaption>
+    </figure>
+    <div class="chain">
+      <span class="fbox">统一变量（直角三角形）</span>
+      <span class="fbox"><i>z</i> = −<i>R</i><sub>0</sub>·cot<i>θ</i></span>
+      <span class="fbox"><i>r</i> = <i>R</i><sub>0</sub>/sin<i>θ</i></span>
+      <span class="fbox">d<i>z</i> = <i>R</i><sub>0</sub>·d<i>θ</i>/sin<sup>2</sup><i>θ</i></span>
+      <span class="fbox">上下限：θ₁ → θ₂</span>
+    </div>
+    <div class="result-row">
+      <span class="fbox big"><i>B</i> = (μ<sub>0</sub><i>I</i>/4π<i>R</i><sub>0</sub>)·(cos θ₁ − cos θ₂)</span>
+      <span class="tag tag-warn">必考公式 · 264 页</span>
+    </div>
+    <p><b>记忆要点（264 页笔记）：</b></p>
+    <ul>
+      <li>θ₁：<b>起点</b>与场点连线的夹角；</li>
+      <li>θ₂：<b>终点</b>连线夹角的<b>补角</b>——最容易取错，别取成内角；</li>
+      <li>R₀：场点到导线的<b>垂直距离</b>。</li>
+    </ul>
+    <p><b>推论</b>（由上式直接推算）：无限长导线 <span class="frm"><i>B</i> = μ<sub>0</sub><i>I</i>/(2π<i>R</i><sub>0</sub>)</span>；半无限长（起点在垂足）<span class="frm"><i>B</i> = μ<sub>0</sub><i>I</i>/(4π<i>R</i><sub>0</sub>)</span>。</p>
+    <p class="muted"><small>这类推论常考选择、填空，占比很大；老师后续会推导半无限长、无限长、半截等各种情形。例 2（265 页，载流圆盘）本节没讲完，下次课继续。</small></p>
+  </section>
+</section>
+
+<aside class="insight">
+  <p class="insight-t">课堂主线</p>
+  <ul>
+    <li>电与磁同一套路：<b>找源（电荷 / 电流元）→ 写微元场量 → 积分求总场</b>。</li>
+    <li>磁场多两件事：方向靠<b>右手定则</b>（F = qv×B、dB = dl×r̂）；积分前先<b>统一 l、θ、r</b>。</li>
+    <li>老师判断：磁场不比电场难，难在公式长、积分变量多——把例 1 的推导走熟是关键。</li>
+  </ul>
+</aside>
+
+</div>
+
+
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#f3f5f9"></rect>
+<g fill="none" stroke="#c6d2e4" stroke-width="3">
+<ellipse cx="256" cy="256" rx="150" ry="66"></ellipse>
+<ellipse cx="256" cy="256" rx="190" ry="96"></ellipse>
+</g>
+<path d="M256,160 A150,66 0 0 1 388,236" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"></path>
+<path d="M380,224 L388,236 L372,240" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M256,352 A190,96 0 0 1 90,290" fill="none" stroke="#0891b2" stroke-width="5" stroke-linecap="round"></path>
+<path d="M100,304 L90,290 L106,284" fill="none" stroke="#0891b2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+<rect x="216" y="156" width="80" height="100" rx="10" fill="#2563eb"></rect>
+<rect x="216" y="256" width="80" height="100" rx="10" fill="#0891b2"></rect>
+<circle cx="256" cy="256" r="8" fill="#f3f5f9"></circle>
+</svg></template>
+
+</body></html>

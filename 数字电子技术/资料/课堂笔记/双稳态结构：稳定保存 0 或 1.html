@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="zh-CN" data-recap-state="ok"><head><meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="content-status" content="substantive">
+<meta name="artifact-kind" content="doc">
+<title>双稳态结构：稳定保存 0 或 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:light dark;
+  --page-bg:#edf0f6;
+  --surface:#ffffff;
+  --surface-2:#f4f6fa;
+  --border:#dde3ee;
+  --border-strong:#c6d0e0;
+  --text:#1c2536;
+  --text-2:#46536a;
+  --text-3:#7d8aa0;
+  --accent:#2456c8;
+  --accent-soft:#e9eefb;
+  --accent-border:#bcccf1;
+  --high:#0e8f66;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page-bg:#0a0f19;
+    --surface:#141b2c;
+    --surface-2:#0f1626;
+    --border:#263350;
+    --border-strong:#3c4d75;
+    --text:#e4eaf6;
+    --text-2:#a9b5ca;
+    --text-3:#7e8ba3;
+    --accent:#6da0f7;
+    --accent-soft:#1c2a4a;
+    --accent-border:#3a5488;
+    --high:#3fd9a0;
+  }
+}
+html,body{background-color:var(--page-bg)}
+body{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+.container{max-width:720px;margin:0 auto;padding:30px 18px 64px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:999px;padding:4px 13px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+h1{font-size:clamp(22px,5.4vw,28px);line-height:1.4;margin-top:14px;font-weight:750;letter-spacing:.01em}
+.lede{margin-top:8px;font-size:14px;color:var(--text-3)}
+.head-rule{margin-top:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent-border),var(--border) 55%,transparent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 20px 20px;margin-top:18px;box-shadow:0 1px 2px rgba(20,32,64,.05)}
+@media (prefers-color-scheme:dark){.card{box-shadow:0 1px 2px rgba(0,0,0,.4)}}
+.kicker{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent)}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex:none}
+h2{font-size:19.5px;line-height:1.45;margin-top:10px;font-weight:700}
+.card>.body{margin-top:8px;font-size:15px;color:var(--text-2)}
+strong{color:var(--text);font-weight:650}
+.kw{color:var(--accent);font-weight:650}
+.mono{font-family:var(--mono)}
+.d0{color:var(--text-3);font-weight:700}
+.d1{color:var(--high);font-weight:700}
+figure{margin:16px 0 0;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 12px 12px}
+figure svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.fig-b{max-width:400px}
+figcaption{margin-top:10px;font-size:12.5px;color:var(--text-3);line-height:1.7;padding:0 4px}
+.insight{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--text-2);line-height:1.7}
+.insight b{flex:none;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em;border:1px solid var(--accent-border);border-radius:6px;padding:1px 8px;margin-top:3px}
+.wire{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gate{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.bubble{fill:var(--surface-2);stroke:var(--accent);stroke-width:2}
+.node{fill:var(--accent)}
+.arrf{fill:var(--accent)}
+.lbl{fill:var(--text-2);font-size:12px}
+.lbl-lg{fill:var(--text-2);font-size:13px}
+.lbl-s{fill:var(--text-3);font-size:12px}
+.num{font-weight:700}
+.num-low{fill:var(--text-3)}
+.num-high{fill:var(--high)}
+.lab-r{fill:var(--accent);font-size:14px;font-weight:700}
+.pill{fill:var(--surface);stroke:var(--border-strong);stroke-width:1.2}
+.conv{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
+.tgt{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.tgt-t{fill:var(--text);font-size:13px;font-weight:700}
+@media (max-width:480px){
+  .card{padding:18px 15px 16px;border-radius:14px}
+  h2{font-size:18px}
+}
+</style>
+<style id="recording-agent-mobile-safety">
+/* Component-name-agnostic mobile safety net.
+   Structural guarantees are expressed against CSS Grid/Flex behaviour and
+   generic attribute hooks rather than a fixed class vocabulary, so generating
+   models may invent component names freely for any recording type. */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+main, header, footer, nav, section, article, aside, figure, div, ul, ol, li, dl, dd, details { min-width: 0; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+pre, code, kbd, samp { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+h1, h2, h3, h4, h5, h6, p, li, td, th, dt, dd, blockquote, figcaption { overflow-wrap: anywhere; }
+input, textarea, select, button { max-width: 100%; font: inherit; }
+/* Any table gets a scroll container by intent or by generic hook. */
+.table-scroll, .table-wrap, .matrix-wrap, [data-table-scroll], [data-scroll-x] {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table, .table-wrap > table, .matrix-wrap > table,
+[data-table-scroll] > table, [data-scroll-x] > table { margin: 0; }
+/* Numbered step rows: keep body copy out of the counter track. */
+.step-item, [data-step-item] { grid-template-columns: 32px minmax(0, 1fr) !important; }
+.step-item::before, [data-step-item]::before { grid-column: 1 !important; grid-row: 1 !important; }
+.step-item > :empty, [data-step-item] > :empty { display: none !important; }
+.step-item > *, [data-step-item] > * { grid-column: 2 !important; min-width: 0 !important; }
+.data-value, .metric-value, [data-value] { max-width: 100%; font-variant-numeric: tabular-nums; }
+/* A single surviving child of ANY grid spans the full row. Applied to every
+   element that declares a grid, so unknown component names are covered too. */
+[class*="grid"] > :only-child,
+[class*="board"] > :only-child,
+[class*="cluster"] > :only-child,
+[class*="row"] > :only-child,
+[class*="split"] > :only-child,
+[class*="cols"] > :only-child,
+[class*="columns"] > :only-child,
+[class*="layout"] > :only-child,
+[class*="panel"] > :only-child,
+[data-grid] > :only-child,
+[data-cols] > :only-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  body { font-size: 14.5px !important; line-height: 1.62 !important; }
+  :where(body > main, body > .report-shell, body > .report, body > .container, body > [data-shell]) {
+    width: calc(100% - 40px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  h1 { font-size: 29px !important; line-height: 1.22 !important; letter-spacing: 0 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+  h3 { font-size: 16px !important; line-height: 1.42 !important; letter-spacing: 0 !important; }
+  /* Generic collapse: every multi-column grid becomes single column unless it
+     explicitly opts into staying paired (data-keep-columns) or is a table. */
+  [class*="grid"]:not([data-keep-columns]),
+  [class*="board"]:not([data-keep-columns]),
+  [class*="split"]:not([data-keep-columns]),
+  [class*="cols"]:not([data-keep-columns]),
+  [class*="columns"]:not([data-keep-columns]),
+  [class*="layout"]:not([data-keep-columns]),
+  [data-grid]:not([data-keep-columns]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Compact numeric clusters may stay two-up, but a trailing odd card must
+     span both columns so no empty half-row is left on narrow screens. */
+  [data-keep-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-keep-columns] > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  [data-span-all], [data-value-kind="formula"], [data-value-kind="range"] { grid-column: 1 / -1 !important; }
+  /* Horizontal flows become vertical. */
+  [class*="flow"], [class*="chain"], [class*="timeline"] { flex-direction: column !important; }
+  [class*="arrow"] { transform: rotate(90deg); min-height: 16px !important; }
+  table { font-size: 12.5px; }
+  th, td { padding: 9px 8px !important; }
+  nav { max-width: 100%; }
+  nav[data-scrollable] { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  button, summary, [role="button"] { min-width: 44px; min-height: 44px; }
+  nav a { display: inline-flex; min-width: 44px; min-height: 44px; padding: 6px 10px !important; align-items: center; justify-content: center; font-size: 12.5px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+<style id="recording-agent-first-viewport-safety">
+body > :first-child { margin-top: 0 !important; }
+:where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+  [class*="hero"], [class*="cover"], [data-hero]
+):first-child {
+  min-height: auto !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding-top: min(40px, 8vw) !important;
+}
+@media (max-width: 600px) {
+  :where(body, body > main, [class*="shell"], [class*="container"]) > :where(
+    [class*="hero"], [class*="cover"], [data-hero]
+  ):first-child { padding-top: 20px !important; }
+}
+</style>
+<style id="repair-safety-conflicts-v1">@media(max-width:600px){body > main:nth-child(1){padding-left:0!important;padding-right:0!important}}</style></head>
+<body>
+<main class="container">
+  <header class="page-head">
+    <span class="chip">数字电路 · 课堂讲解</span>
+    <h1>双稳态结构：稳定保存 <span class="mono d0">0</span> 或 <span class="mono d1">1</span></h1>
+    <p class="lede">从存储的本质讲起，讲到正在进行的或非门改造。</p>
+    <div class="head-rule"></div>
+  </header>
+
+  <section class="card">
+    <p class="kicker">存储的本质</p>
+    <h2><span class="mono d0">0</span> 或 <span class="mono d1">1</span>，都能稳定保存</h2>
+    <p class="body">无论写在纸上、存到别的介质上，还是做成电路——<strong class="kw">把状态维持住</strong>，就是成果。</p>
+    <figure>
+      <svg class="fig-svg" viewBox="0 0 340 186" role="img" aria-label="不同存储手段汇聚为维持状态" data-visual-id="state-keep-convergence" data-visual-title="不同手段，同一本质：维持状态" data-visual-type="收敛示意图" data-visual-relation="写在纸上、存到别的介质、做成电路，三种手段都归结为把状态维持住，即保存成果" data-visual-source="写到纸上也好……还是说做出的一个……把这个状态维持住，那就是成果">
+        <defs><marker id="arrC" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" class="arrf"></path></marker></defs>
+        <rect class="pill" x="14" y="12" width="104" height="32" rx="16"></rect>
+        <rect class="pill" x="14" y="76" width="104" height="32" rx="16"></rect>
+        <rect class="pill" x="14" y="140" width="104" height="32" rx="16"></rect>
+        <text class="lbl" x="66" y="33" text-anchor="middle">写在纸上</text>
+        <text class="lbl" x="66" y="97" text-anchor="middle">存到别的介质上</text>
+        <text class="lbl" x="66" y="161" text-anchor="middle">做成电路</text>
+        <path class="conv" d="M120,28 C166,28 170,84 216,84" marker-end="url(#arrC)"></path>
+        <path class="conv" d="M120,92 C158,92 178,94 216,94" marker-end="url(#arrC)"></path>
+        <path class="conv" d="M120,156 C166,156 170,104 216,104" marker-end="url(#arrC)"></path>
+        <rect class="tgt" x="222" y="72" width="104" height="44" rx="13"></rect>
+        <text class="tgt-t" x="274" y="99" text-anchor="middle">把状态维持住</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="card">
+    <p class="kicker">电路实现</p>
+    <h2>用电路做，就是非门的特性</h2>
+    <p class="body">靠的是之前学过的<strong class="kw">反相器（非门）</strong>知识——这部分课上不再展开讨论，知道就好，不必多讲。</p>
+    <figure>
+      <svg class="fig-svg" viewBox="0 30 340 128" role="img" aria-label="双稳态环：两个非门首尾相连" data-visual-id="bistable-not-loop" data-visual-title="双稳态环：两个非门首尾相连" data-visual-type="电路结构示意图" data-visual-relation="两个非门输出接入对方输入构成环路，0 或 1 都能在环内稳定保持" data-visual-source="如果你用电路做的话……就是非门的这个特性；零或者一在双稳态结构里面能够稳定地保存">
+        <defs><marker id="arrA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" class="arrf"></path></marker></defs>
+        <path class="wire" d="M135,86 H234" marker-end="url(#arrA)"></path>
+        <path class="wire" d="M285,86 H306 V146 H44 V86 H84" marker-end="url(#arrA)"></path>
+        <path class="gate" d="M88,65 L124,86 L88,107 Z"></path>
+        <circle class="bubble" cx="130" cy="86" r="4.5"></circle>
+        <path class="gate" d="M238,65 L274,86 L238,107 Z"></path>
+        <circle class="bubble" cx="280" cy="86" r="4.5"></circle>
+        <text class="lbl" x="106" y="57" text-anchor="middle">非门</text>
+        <text class="lbl" x="256" y="57" text-anchor="middle">非门</text>
+        <text class="lbl-lg" x="176" y="126" text-anchor="middle"><tspan class="mono num num-low">0</tspan>&nbsp;或&nbsp;<tspan class="mono num num-high">1</tspan>&nbsp;都能稳定保持</text>
+      </svg>
+      <figcaption>两个非门首尾相连：输出接入对方输入，构成双稳态环。</figcaption>
+    </figure>
+  </section>
+
+  <section class="card">
+    <p class="kicker">改造进行中</p>
+    <h2>换上或非门，交叉连接</h2>
+    <p class="body">在双稳态环的基础上稍作改动：内部器件用学过的<strong>或非门</strong>，做所谓的<strong class="kw">交叉</strong>连接，<strong class="kw">上端是 <span class="mono">R</span> 端</strong>。</p>
+    <figure>
+      <svg class="fig-svg fig-b" viewBox="0 22 300 182" role="img" aria-label="或非门交叉连接改造" data-visual-id="nor-cross-coupled" data-visual-title="双稳态改造：或非门交叉连接" data-visual-type="电路结构示意图" data-visual-relation="两个或非门输出交叉接入对方输入，上端输入为 R 端，另一输入端名称未提及" data-visual-source="这种所谓的交叉……上端是 R 端……就是或非啊……把这个或非做成一个连接">
+        <defs><marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" class="arrf"></path></marker></defs>
+        <path class="wire" d="M64,50 H156" marker-end="url(#arrB)"></path>
+        <path class="wire" d="M64,180 H156" marker-end="url(#arrB)"></path>
+        <path class="wire" d="M205,60 H240 V115 H125 V160 H156" marker-end="url(#arrB)"></path>
+        <path class="wire" d="M205,170 H262 V95 H246 A6,6 0 0 0 234,95 H135 V70 H156" marker-end="url(#arrB)"></path>
+        <circle class="node" cx="64" cy="50" r="3.5"></circle>
+        <circle class="node" cx="64" cy="180" r="3.5"></circle>
+        <path class="gate" d="M150,38 Q166,60 150,82 Q184,82 196,60 Q184,38 150,38 Z"></path>
+        <circle class="bubble" cx="200.5" cy="60" r="4.5"></circle>
+        <path class="gate" d="M150,148 Q166,170 150,192 Q184,192 196,170 Q184,148 150,148 Z"></path>
+        <circle class="bubble" cx="200.5" cy="170" r="4.5"></circle>
+        <text class="lbl" x="178" y="64" text-anchor="middle">或非门</text>
+        <text class="lbl" x="178" y="174" text-anchor="middle">或非门</text>
+        <text class="lab-r mono" x="64" y="40" text-anchor="middle">R</text>
+        <text class="lbl-s" x="72" y="169" text-anchor="middle">另一输入端</text>
+      </svg>
+      <figcaption>两个或非门输出交叉接入对方输入；上端输入为 R，另一输入端未命名。完整接法录音尚未讲到。</figcaption>
+    </figure>
+    <p class="insight"><b>提示</b><span>改动是渐进的：保留双稳态环，只把非门换成或非门、再加连接，不推翻已有结构。</span></p>
+  </section>
+</main>
+
+<template id="share-cover"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#edf1f8"></rect><circle cx="256" cy="256" r="194" fill="#dee7f4"></circle><path d="M237,324 H152 V188 H164" fill="none" stroke="#0e8f66" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path><path d="M275,188 H352 V324 H336" fill="none" stroke="#2456c8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path><path d="M170,152 L252,188 L170,224 Z" fill="#2456c8"></path><circle cx="264" cy="188" r="11" fill="#edf1f8" stroke="#2456c8" stroke-width="9"></circle><path d="M342,288 L260,324 L342,360 Z" fill="#2456c8"></path><circle cx="248" cy="324" r="11" fill="#edf1f8" stroke="#2456c8" stroke-width="9"></circle><circle cx="352" cy="324" r="13" fill="#0e8f66"></circle><circle cx="152" cy="188" r="13" fill="#2456c8"></circle></svg></template>
+
+</body></html>
