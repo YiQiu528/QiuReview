@@ -1,0 +1,22 @@
+
+ORG 0000H
+LJMP MAIN
+ORG 0030H
+
+MAIN:
+    CLR P2.0
+    LCALL DELAY
+    SETB P2.0
+    LCALL DELAY
+    SJMP MAIN
+
+DELAY:
+    MOV R6, #200
+D1:
+    MOV R7, #250
+D2:
+    DJNZ R7, D2
+    DJNZ R6, D1
+    RET
+
+END

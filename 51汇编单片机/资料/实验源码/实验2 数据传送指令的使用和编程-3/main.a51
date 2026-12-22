@@ -1,0 +1,19 @@
+ORG 0000H
+LJMP MAIN
+ORG 0030H
+
+MAIN:
+    MOV SP, #60H
+    MOV R0, #30H
+    MOV P1, #0EFH
+    MOV @R0, P1
+    MOV C, P1.1
+    MOV P1.7, C
+    PUSH PSW
+    MOV PSW, #08H
+    MOV R0, #40H
+    MOV @R0, P1
+    POP PSW
+    SJMP $
+
+END

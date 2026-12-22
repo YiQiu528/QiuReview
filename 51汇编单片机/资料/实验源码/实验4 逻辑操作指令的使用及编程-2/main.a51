@@ -1,0 +1,19 @@
+ORG 0000H
+LJMP MAIN
+ORG 0030H
+
+MAIN:
+    MOV A, #55H
+    MOV P1, #0FEH
+    MOV 31H, #37H
+    XRL A, #0CCH
+    RR A
+    RLC A
+    SWAP A
+    ANL P1, #68H
+    ANL P1, A
+    ORL A, #56H
+    ORL 31H, A
+    SJMP $
+
+END

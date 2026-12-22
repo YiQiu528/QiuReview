@@ -1,0 +1,28 @@
+
+ORG 0000H
+    AJMP MAIN
+
+ORG 0013H
+    AJMP PINT1
+
+ORG 0100H
+MAIN:
+    MOV SP, #40H
+    SETB P3.3
+    SETB P2.3
+    CLR IT1
+    SETB EX1
+    SETB EA
+
+H:
+    SJMP H
+
+ORG 0200H
+PINT1:
+    CPL P2.3
+
+WAIT:
+    JNB P3.3, WAIT
+    RETI
+
+END

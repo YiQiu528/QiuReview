@@ -1,0 +1,20 @@
+ORG 0000H
+LJMP MAIN
+ORG 0030H
+
+MAIN:
+    MOV DPTR, #1A33H
+    MOV A, #80H
+    MOVX @DPTR, A
+    MOV A, #66H
+    MOV P2, #1AH
+    MOV R0, #34H
+    MOV R1, #35H
+    MOVX @R0, A
+    MOVX A, @DPTR
+    MOVX @R1, A
+    MOVX A, @R0
+    MOVX A, @R1
+    SJMP $
+
+END
